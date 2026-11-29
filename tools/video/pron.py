@@ -25,6 +25,7 @@ _TERMS: dict[str, str] = {
     "custom brainstorm card": "kˈastəm bɹˈeɪnstɔɹm kˈaːɐt",
     "ha underscore brainstorm": "hˈaː ˈaː ˈandɐskɔːɐ bɹˈeɪnstɔɹm",
     "Media Player": "mˈiːdiːa plˈeːɐ",
+    "Mealie": "mˈiːliː",
     "github punkt com": "ɡˈɪt hˈab pˈʊŋkt kˈɔm",
     "Start from Scratch": "stˈaːɐt frɔm skrˈɛtʃ",
     "Interaction Model": "ɪntɐrˈɛkʃən mˈɔdəl",

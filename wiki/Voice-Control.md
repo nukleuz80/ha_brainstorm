@@ -60,7 +60,7 @@ Without a skill, Alexa often reports an error first when you say *"Alexa, note .
 
 The skill belongs to you and only talks to your own Home Assistant. **Requirements:** a free [Amazon developer account](https://developer.amazon.com/alexa/console/ask) on the same account as your Echos and a Home Assistant reachable over public HTTPS (for example through Home Assistant Cloud). Home Assistant offers the voice model in its own language. German and English exist, and other languages get the English one. The skill answers in the language of the request.
 
-<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-alexa-skill-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-alexa-skill-en.jpg" width="480" alt="Video"></a>
+<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-alexa-skill-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-alexa-skill-en.jpg" width="480" alt="Video"></a>
 
 > 🎬 **Prefer to watch?** The [setup video](https://github.com/nukleuz80/ha_brainstorm/blob/main/docs/videos_en.md#your-own-alexa-skill-6-minutes) shows every setting in its own chapter (6 minutes, English narration). A [German version](https://github.com/nukleuz80/ha_brainstorm/blob/main/docs/video-alexa-skill.md) is available too.
 
@@ -86,7 +86,7 @@ The skill belongs to you and only talks to your own Home Assistant. **Requiremen
 
 The fastest way from an iPhone: trigger, speak, done, without opening an app. It needs the Home Assistant companion app.
 
-<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-iphone-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-iphone-en.jpg" width="480" alt="Video"></a>
+<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-iphone-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-iphone-en.jpg" width="480" alt="Video"></a>
 
 > 🎬 **Prefer to watch?** The [iPhone video](https://github.com/nukleuz80/ha_brainstorm/blob/main/docs/videos_en.md#iphone-shortcut-2-minutes) builds the shortcut step by step.
 

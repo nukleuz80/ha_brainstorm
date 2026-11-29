@@ -6,15 +6,15 @@ Alle Videos sind deutsch gesprochen (alle gibt es auch [auf Englisch](videos_en.
 
 ## Brainstorm in einer Minute (Teaser)
 
-[![Brainstorm in einer Minute](video/poster-teaser.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-teaser.mp4)
+[![Brainstorm in einer Minute](video/poster-teaser.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-teaser.mp4)
 
-**[▶️ Teaser ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-teaser.mp4)**: Liste, Mindmap und KI-Vorschläge in 52 Sekunden.
+**[▶️ Teaser ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-teaser.mp4)**: Liste, Mindmap, KI-Vorschläge, Zurückstellen und Vorlagen in einer Minute.
 
-## Die wichtigsten Funktionen (5 Minuten)
+## Die wichtigsten Funktionen (6 Minuten)
 
-[![Die wichtigsten Funktionen](video/poster-features.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-features.mp4)
+[![Die wichtigsten Funktionen](video/poster-features.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-features.mp4)
 
-**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-features.mp4)**
+**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-features.mp4)**
 
 | Zeit | Kapitel |
 | :--- | :--- |
@@ -23,21 +23,22 @@ Alle Videos sind deutsch gesprochen (alle gibt es auch [auf Englisch](videos_en.
 | 0:32 | Versteht ganze Sätze: Text, Termin, Priorität, Kategorie |
 | 0:51 | Die Listenkarte und die Bedienstufen Einsteiger, Normal, Profi |
 | 1:21 | Unteraufgaben & Details |
-| 1:35 | Die Mindmap: Marker, Ansichten, Suche, Regeln, Präsentation, Export |
-| 2:20 | Gemeinsam & mit KI: Abstimmen, Reaktionen, Minimap, Kommentare, Map aus Thema |
-| 2:59 | Erinnerungen und wiederkehrende Aufgaben |
-| 3:14 | Alexa-Skill & Echo Show |
-| 3:28 | Erledigt & Ergebnis |
-| 3:41 | Verbunden mit allem: To-do, Bring!, Markdown, JSON |
-| 3:54 | Privatsphäre & Freigaben |
-| 4:07 | Neu dazugekommen: Echo Show, Mindmap aus Webseite oder PDF, Kalender, Messenger & Mail, Batterien, Satz-Tester |
-| 4:41 | Loslegen |
+| 1:35 | Vorlagen & Zurückstellen: Packliste anlegen, „Hecke schneiden ab März“ |
+| 2:04 | Die Mindmap: Marker, Ansichten, Suche, Regeln, Präsentation, Export |
+| 2:48 | Gemeinsam & mit KI: Abstimmen, Reaktionen, Minimap, Kommentare, Map aus Thema |
+| 3:27 | Erinnerungen und wiederkehrende Aufgaben |
+| 3:42 | Alexa-Skill & Echo Show |
+| 3:56 | Erledigt & Ergebnis |
+| 4:10 | Verbunden mit allem: To-do, Bring!, Markdown, JSON |
+| 4:22 | Privatsphäre & Freigaben |
+| 4:35 | Neu dazugekommen: Echo Show, Mindmap aus Webseite oder PDF, Kalender, Messenger & Mail, Batterien, Satz-Tester, Rezept-Import, mehrere Artikel, Doppelte, lernende Kategorien, Feiertage, Mealie |
+| 5:30 | Loslegen |
 
 ## Installation (3 Minuten)
 
-[![Installation](video/poster-installation.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-installation.mp4)
+[![Installation](video/poster-installation.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-installation.mp4)
 
-**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-installation.mp4)** · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Installation-und-Einrichtung)
+**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-installation.mp4)** · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Installation-und-Einrichtung)
 
 | Zeit | Kapitel |
 | :--- | :--- |
@@ -63,9 +64,9 @@ Ein Kapitel pro Einstellung in der Alexa-Entwicklerkonsole, mit Kapitelliste auf
 
 ## Erinnerungen & Benachrichtigungen
 
-[![Erinnerungen & Benachrichtigungen](video/poster-erinnerungen.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-erinnerungen.mp4)
+[![Erinnerungen & Benachrichtigungen](video/poster-erinnerungen.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-erinnerungen.mp4)
 
-**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-erinnerungen.mp4)** (3½ Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Erinnerungen)
+**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-erinnerungen.mp4)** (knapp 4 Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Erinnerungen)
 
 | Zeit | Kapitel |
 | :--- | :--- |
@@ -75,19 +76,20 @@ Ein Kapitel pro Einstellung in der Alexa-Entwicklerkonsole, mit Kapitelliste auf
 | 0:56 | Einschalten: Alexa-Ansage, Benachrichtigungen, Wartezeit |
 | 1:23 | Aufs Handy: Erledigt, 1 Stunde später, Morgen |
 | 1:37 | Ruhezeit, Briefing, Rückblick und Sperrzeiten pro Echo |
-| 2:04 | Regeln pro Liste |
-| 2:16 | Orte & Heimkommen |
-| 2:30 | Für andere Personen |
-| 2:43 | Antworten per Sprache: erledigt, später |
-| 2:53 | Kalender & echte Alexa-Erinnerungen |
-| 3:09 | Eigene Automationen |
-| 3:20 | Zusammenfassung |
+| 2:04 | Zurückstellen & Feiertage: heute ohne Uhrzeit, Feiertage, „am 24.“, „Heute wieder da“ |
+| 2:21 | Regeln pro Liste |
+| 2:33 | Orte & Heimkommen |
+| 2:46 | Für andere Personen |
+| 2:59 | Antworten per Sprache: erledigt, später |
+| 3:09 | Kalender & echte Alexa-Erinnerungen |
+| 3:24 | Eigene Automationen |
+| 3:35 | Zusammenfassung |
 
 ## iPhone-Kurzbefehl
 
-[![iPhone-Kurzbefehl](video/poster-iphone.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-iphone.mp4)
+[![iPhone-Kurzbefehl](video/poster-iphone.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-iphone.mp4)
 
-**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-iphone.mp4)** (2 Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Sprachsteuerung#iphone-kurzbefehl-mit-siri-action-taste-oder-rückseite)
+**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-iphone.mp4)** (2 Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Sprachsteuerung#iphone-kurzbefehl-mit-siri-action-taste-oder-rückseite)
 
 | Zeit | Kapitel |
 | :--- | :--- |
@@ -100,9 +102,9 @@ Ein Kapitel pro Einstellung in der Alexa-Entwicklerkonsole, mit Kapitelliste auf
 
 ## Privatsphäre, Freigaben & KI-Backlog
 
-[![Privatsphäre, Freigaben & KI-Backlog](video/poster-privatsphaere.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-privatsphaere.mp4)
+[![Privatsphäre, Freigaben & KI-Backlog](video/poster-privatsphaere.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-privatsphaere.mp4)
 
-**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-privatsphaere.mp4)** (2 Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Zusammenarbeit)
+**[▶️ Video ansehen](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-privatsphaere.mp4)** (2 Minuten) · 📄 [Schriftlich im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Zusammenarbeit)
 
 | Zeit | Kapitel |
 | :--- | :--- |

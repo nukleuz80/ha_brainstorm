@@ -110,6 +110,33 @@ CHAPTERS: list[dict] = [
         ],
     },
     {
+        "title": "Vorlagen & Zurückstellen",
+        "scenes": [
+            {
+                "v": ("shot", "crop_templates.png", 450, [
+                    ("📋", "<b>Eigene Vorlagen</b>: Packliste, Grillabend, Wochenputz"),
+                    ("💾", "Im Menü einer Notiz <b>Als Vorlage speichern</b>, mit allen Unteraufgaben"),
+                    ("➕", "<b>Anlegen</b> macht eine frische Kopie, alles offen"),
+                    ("🗣️", "Gesprochen: <b>„Packliste Urlaub anlegen“</b>"),
+                ], "Mit Privatsphäre hat jede Person ihre eigenen Vorlagen."),
+                "say": "Was du immer wieder brauchst, speicherst du als Vorlage, etwa eine Packliste "
+                       "mit allen Unteraufgaben. Ein Klick auf Anlegen macht daraus eine frische "
+                       "Kopie, und per Stimme sagst du einfach: Packliste Urlaub anlegen.",
+            },
+            {
+                "v": ("shot", "crop_snooze.png", 400, [
+                    ("💤", "<b>Zurückstellen</b> bis zu einem Tag: nächste Woche, Frühling, Datum"),
+                    ("🗣️", "Gesprochen: <b>„Hecke schneiden ab März“</b>"),
+                    ("🙈", "Bis dahin <b>zählt sie nicht</b> und wird nicht vorgelesen"),
+                    ("🌅", "An ihrem Tag steht sie <b>wieder oben</b>, das Briefing sagt es dir"),
+                ], "Unten in der Liste klappen die zurückgestellten Notizen auf."),
+                "say": "Was erst später dran ist, stellst du zurück. Sag: Hecke schneiden ab März. "
+                       "Bis dahin verschwindet die Notiz aus der Liste, und an ihrem Tag steht sie "
+                       "wieder oben. Das Morgen-Briefing sagt dir, was heute zurück ist.",
+            },
+        ],
+    },
+    {
         "title": "Die Mindmap",
         "scenes": [
             {
@@ -291,6 +318,21 @@ CHAPTERS: list[dict] = [
                        "Kalender und Notizen per WhatsApp, Telegram oder Mail. Leere Batterien "
                        "werden zur Aufgabe, und der Satz-Tester zeigt dir, was Brainstorm aus "
                        "einem Satz macht.",
+            },
+            {
+                "v": ("grid", "Brainstorm lernt dazu", [
+                    ("🍝", "Rezept-Import", "Link von Chefkoch und Co. wird zur Einkaufsliste"),
+                    ("🛒", "Mehrere Artikel", "„Butter, Eier und Mehl“ landen einzeln auf der Liste"),
+                    ("👯", "Doppelte erkennen", "Steht Milch schon drauf, sagt Brainstorm Bescheid"),
+                    ("🧭", "Lernende Kategorien", "Einmal verschoben, künftig richtig einsortiert"),
+                    ("🎄", "Feiertage", "„am ersten Advent“ oder „an Heiligabend“ als Termin"),
+                    ("🍲", "Mealie", "Der Essensplan der Woche wird eine Notiz"),
+                ], "Neue Nutzer führt eine kurze Tour durch die Karte."),
+                "say": "Und Brainstorm lernt ständig dazu. Ein Rezept-Link wird zur Einkaufsliste, "
+                       "mehrere Artikel in einem Satz landen einzeln auf der Liste, und doppelte "
+                       "Einträge fallen auf. Verschiebst du eine Notiz, merkt sich Brainstorm die "
+                       "Kategorie. Feiertage wie der erste Advent zählen als Termin, und der "
+                       "Essensplan aus Mealie wird eine Notiz.",
             },
             {
                 "v": ("bullets", "Aufgaben im Haushalt", [

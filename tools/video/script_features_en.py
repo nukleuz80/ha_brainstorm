@@ -116,6 +116,33 @@ CHAPTERS: list[dict] = [
         ],
     },
     {
+        "title": "Templates & putting off",
+        "scenes": [
+            {
+                "v": ("shot", "crop_templates.png", 450, [
+                    ("📋", "<b>Your own templates</b>: packing list, BBQ evening, weekly cleaning"),
+                    ("💾", "<b>Save as template</b> in a note's menu, with all subtasks"),
+                    ("➕", "<b>Create</b> makes a fresh copy, everything open"),
+                    ("🗣️", "By voice: <b>“create packing list holiday”</b>"),
+                ], "With privacy, everyone has their own templates."),
+                "say": "Anything you need again and again, you save as a template, like a packing "
+                       "list with all its subtasks. One click on Create makes a fresh copy, and by "
+                       "voice you simply say: create packing list holiday.",
+            },
+            {
+                "v": ("shot", "crop_snooze.png", 400, [
+                    ("💤", "<b>Put off</b> until a day: next week, spring, a date"),
+                    ("🗣️", "By voice: <b>“trim the hedge from March”</b>"),
+                    ("🙈", "Until then it <b>doesn't count</b> and isn't read out"),
+                    ("🌅", "On its day it is <b>back on top</b>, the briefing tells you"),
+                ], "Put-off notes fold open at the bottom of the list."),
+                "say": "Whatever is due later, you put off. Say: trim the hedge from March. Until "
+                       "then the note leaves the list, and on its day it is back on top. The morning "
+                       "briefing tells you what is back today.",
+            },
+        ],
+    },
+    {
         "title": "The mind map",
         "scenes": [
             {
@@ -296,6 +323,20 @@ CHAPTERS: list[dict] = [
                        "from a web page or a PDF, calendar sync, and notes by WhatsApp, Telegram or "
                        "mail. Empty batteries become tasks, and the sentence tester shows you what "
                        "Brainstorm makes of a sentence.",
+            },
+            {
+                "v": ("grid", "Brainstorm keeps learning", [
+                    ("🍝", "Recipe import", "A recipe link becomes a shopping list"),
+                    ("🛒", "Several items", "“Butter, eggs and flour” become separate entries"),
+                    ("👯", "Duplicates", "Milk already on the list? Brainstorm tells you"),
+                    ("🧭", "Learning categories", "Move a note once, sorted right from then on"),
+                    ("🎄", "Holidays", "“on Christmas Eve” or “on Easter” as a due date"),
+                    ("🍲", "Mealie", "The week's meal plan becomes a note"),
+                ], "New users get a short tour of the card."),
+                "say": "And Brainstorm keeps learning. A recipe link becomes a shopping list, several "
+                       "items in one sentence become separate entries, and duplicates are spotted. "
+                       "Move a note once, and Brainstorm remembers the category. Holidays like "
+                       "Christmas Eve count as due dates, and the meal plan from Mealie becomes a note.",
             },
             {
                 "v": ("bullets", "Household chores", [

@@ -147,6 +147,23 @@ CHAPTERS: list[dict] = [
         ],
     },
     {
+        "title": "Zurückstellen & Feiertage",
+        "scenes": [
+            {
+                "v": ("bullets", "Neu bei Terminen", [
+                    ("🕐", "<b>„Heute“ ohne Uhrzeit</b>: nach 9 Uhr die nächste volle Stunde"),
+                    ("🎄", "<b>Feiertage</b>: „am ersten Advent um 15 Uhr“, „an Heiligabend“"),
+                    ("📅", "<b>„Am 24.“</b> ohne Monat: der nächste 24."),
+                    ("💤", "<b>„Ab März“</b> stellt zurück, das Briefing sagt <b>„Heute wieder da“</b>"),
+                ], "Der Wochenrückblick nennt, was in den nächsten 7 Tagen zurückkommt."),
+                "say": "Sagst du heute ohne Uhrzeit, erinnert Brainstorm zur nächsten vollen Stunde. "
+                       "Feiertage wie der erste Advent oder Heiligabend zählen als Termin, ebenso "
+                       "am vierundzwanzigsten ohne Monat. Und was du zurückstellst, meldet das "
+                       "Briefing an seinem Tag: Heute wieder da.",
+            },
+        ],
+    },
+    {
         "title": "Regeln pro Liste",
         "scenes": [
             {

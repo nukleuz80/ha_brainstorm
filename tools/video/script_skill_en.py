@@ -324,6 +324,17 @@ CHAPTERS: list[dict] = [
         "title": "Troubleshooting",
         "scenes": [
             {
+                "v": ("bullets", "Home Assistant briefly away?", [
+                    ("📦", "The skill <b>keeps sentences</b> in its own storage"),
+                    ("🔁", "With the next sentence it <b>delivers them</b>, each only once"),
+                    ("🔌", "Device commands like <b>“kitchen light on”</b> are not stored"),
+                    ("📊", "Intercepted commands show up in the <b>statistics</b>"),
+                ], "After an update with new skill code: copy it again and deploy."),
+                "say": "If Home Assistant can't be reached, for example during a restart, the skill "
+                       "keeps your sentence and delivers it next time. Device commands like kitchen "
+                       "light on are not stored, you find them in the statistics.",
+            },
+            {
                 "v": ("bullets", "“I don't know how to help with that”", [
                     ("🔨", "The <b>Build</b> in the JSON Editor is missing"),
                     ("🧪", "The Test tab isn't set to <b>Development</b>"),

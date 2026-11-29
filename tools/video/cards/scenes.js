@@ -1,4 +1,4 @@
-// Extra demo states for single video shots: index.html?scene=social|comments|aimap|cluster|round
+// Extra demo states for single video shots: index.html?scene=social|comments|aimap|cluster|round|templates|snooze
 // Texts follow ?lang=en through window.demoL from demo.js.
 const L = window.demoL || ((de) => de);
 const PEOPLE = { u1: "Olaf", u2: "Frida", u3: "Ben" };
@@ -31,6 +31,13 @@ const THEMES = [
   { title: L("Haus & Reparaturen", "House & repairs"), ideas: [L("Dachrinne reinigen", "Clean the gutter"), L("Tür quietscht", "Door squeaks"), L("Fenster abdichten", "Seal the windows")] },
   { title: L("Smarthome", "Smart Home"), ideas: [L("Bewegungsmelder im Flur", "Motion sensor in the hallway"), L("Rollläden automatisieren", "Automate the shutters")] },
 ].map((theme, t) => ({ title: theme.title, ideas: theme.ideas.map((text, i) => ({ idea_id: `c${t}${i}`, text })) }));
+
+const TEMPLATES = [
+  { id: "t1", name: L("Packliste Urlaub", "Packing list holiday"), category: L("Alltag", "Daily Life"), count: 14, private: false },
+  { id: "t2", name: L("Grillabend", "BBQ evening"), category: L("Alltag", "Daily Life"), count: 7, private: false },
+  { id: "t3", name: L("Wochenputz", "Weekly cleaning"), category: L("Haus & Garten", "House & Garden"), count: 9, private: false },
+  { id: "t4", name: L("Geburtstag vorbereiten", "Prepare a birthday"), category: L("Projekte", "Projects"), count: 11, private: true },
+];
 
 let n = 900;
 const note = (text, extra = {}) => ({
@@ -77,7 +84,19 @@ export function setup(scene, hass) {
     attrs.category_icons = { ...attrs.category_icons, [PARTY]: "mdi:party-popper" };
     attrs.category_colors = { ...attrs.category_colors, [PARTY]: "#ffb300" };
   }
+  if (scene === "snooze") {
+    const garden = L("Haus & Garten", "House & Garden");
+    const day = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const year = new Date().getFullYear() + 1;
+    const later = [
+      [L("Hecke schneiden", "Trim the hedge"), day(year, 3, 1)],
+      [L("Pool öffnen", "Open the pool"), day(year, 6, 1)],
+      [L("Rasen vertikutieren", "Scarify the lawn"), day(year, 4, 1)],
+    ].map(([text, until]) => ({ ...note(text, { category: garden, source: "alexa", device: L("Echo Küche", "Kitchen Echo") }), snoozed_until: until }));
+    attrs.ideas = [...attrs.ideas, ...later];
+  }
   hass.callWS = async (msg) => {
+    if (msg.type === "brainstorm/templates") return { templates: TEMPLATES };
     if (msg.type === "brainstorm/comments") return { comments: COMMENTS, can_edit: true };
     if (msg.type === "brainstorm/generate_map") return { nodes: MAP };
     if (msg.type === "brainstorm/cluster_ideas") return { themes: THEMES };
@@ -93,6 +112,13 @@ export async function after(scene, el, hass) {
   if (scene === "comments") el._showComments(hass._sceneIdea);
   if (scene === "cluster") el._showClusterDialog();
   if (scene === "round") el._showBrainstorm();
+  if (scene === "templates") el.shadowRoot.getElementById("templatesBtn").click();
+  if (scene === "snooze") {
+    await wait(1200);
+    const btn = el.shadowRoot.querySelector(".snoozed-toggle");
+    console.log("snooze toggle " + (btn ? btn.textContent : "missing"));
+    if (btn) btn.click();
+  }
   if (scene === "aimap") {
     el._showGenerateMapDialog(L("Sommerfest im Garten planen", "Plan a summer party in the garden"));
     await wait(100);

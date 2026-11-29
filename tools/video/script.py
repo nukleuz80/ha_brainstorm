@@ -324,6 +324,17 @@ CHAPTERS: list[dict] = [
         "title": "Fehlerbehebung",
         "scenes": [
             {
+                "v": ("bullets", "Home Assistant kurz weg?", [
+                    ("📦", "Der Skill <b>merkt sich Sätze</b> in seinem eigenen Speicher"),
+                    ("🔁", "Beim nächsten Satz liefert er sie <b>nach</b>, jeder nur einmal"),
+                    ("🔌", "Gerätebefehle wie <b>„Küche Licht an“</b> speichert er nicht"),
+                    ("📊", "Abgefangene Befehle stehen in der <b>Statistik</b>"),
+                ], "Nach einem Update mit neuem Skill-Code: einmal neu kopieren und Deploy."),
+                "say": "Ist Home Assistant gerade nicht erreichbar, etwa beim Neustart, merkt sich "
+                       "der Skill deinen Satz und liefert ihn beim nächsten Mal nach. Gerätebefehle "
+                       "wie Küche Licht an speichert er nicht, du findest sie in der Statistik.",
+            },
+            {
                 "v": ("bullets", "„Ich weiß nicht, wie ich dabei helfen soll“", [
                     ("🔨", "<b>Build</b> im JSON Editor fehlt"),
                     ("🧪", "Tab Test steht nicht auf <b>Development</b>"),

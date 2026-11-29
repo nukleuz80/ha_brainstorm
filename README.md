@@ -16,7 +16,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Vibe Coding](https://img.shields.io/badge/Vibe%20Coding-100%25%20with%20Devotion-ff69b4?logo=sparkles&logoColor=white)](https://github.com/nukleuz80/ha_brainstorm)
 
-[![Brainstorm Hub for Home Assistant: list card and interactive mind map card with ideas captured by Alexa – watch the 4-minute feature video](docs/video/poster-features-en.jpg)](docs/videos_en.md)
+[![Brainstorm Hub for Home Assistant: list card and interactive mind map card with ideas captured by Alexa – watch the 6-minute feature video](docs/video/poster-features-en.jpg)](docs/videos_en.md)
 
 </div>
 

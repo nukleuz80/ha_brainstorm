@@ -2,9 +2,9 @@
 
 ⬅️ [Alle Videos](videos.md) · [Beispiele](https://github.com/nukleuz80/ha_brainstorm/wiki/Sprachsteuerung#alexa-mit-eigenem-skill) · 📄 [Schriftliche Anleitung im Wiki](https://github.com/nukleuz80/ha_brainstorm/wiki/Sprachsteuerung#variante-c-eigener-alexa-skill-optional-ein-satz-eine-antwort)
 
-[![Video starten](video/poster-alexa-skill.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-alexa-skill.mp4)
+[![Video starten](video/poster-alexa-skill.jpg)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-alexa-skill.mp4)
 
-**[▶️ Video ansehen (MP4, 6 Minuten, Full HD, deutsch mit Untertiteln)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-alexa-skill.mp4)**
+**[▶️ Video ansehen (MP4, 6 Minuten, Full HD, deutsch mit Untertiteln)](https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-alexa-skill.mp4)**
 
 Das Video führt in 18 Kapiteln durch die Alexa-Entwicklerkonsole, ein Kapitel pro Einstellung. Die markierten Felder zeigen, was du einstellen musst. Die Konsole ist schematisch nachgezeichnet, Amazon ändert ihre Oberfläche gelegentlich, die Bezeichnungen bleiben aber gleich. Die MP4-Datei enthält Kapitelmarken, die die meisten Player (VLC, QuickTime, Plex) anzeigen.
 
@@ -30,7 +30,7 @@ Das Video führt in 18 Kapiteln durch die Alexa-Entwicklerkonsole, ein Kapitel p
 | 5:00 | 15. Alexa-App | Skill unter den Entwickler-Skills, Berechtigung *Erinnerungen* |
 | 5:14 | 16. Alte Routinen aufräumen | Routinen für *„öffne Brainstorm“* im Modus **Skill** löschen |
 | 5:27 | 17. Fehlerbehebung | *„Ich weiß nicht, wie ich dabei helfen soll“* und *„nicht gespeichert“* |
-| 5:42 | 18. Zusammenfassung | Alle Einstellungen auf einen Blick |
+| 5:56 | 18. Zusammenfassung | Alle Einstellungen auf einen Blick |
 
 ## Intro für weitere Videos
 

@@ -21,12 +21,14 @@ SHOTS = [
     ("outline", "1100,700", 'card=mindmap&w=1060&cfg={"layout":"tree"}&click=Projekte', None),
     ("social", "1100,700", 'card=mindmap&w=1060&cfg={"default_category":"Ausflug"}&scene=social', None),
     ("comments", "700,760", 'card=list&w=640&cfg={"default_category":"Ausflug"}&scene=comments', None),
+    ("templates", "700,900", "card=list&w=640&scene=templates", None),
+    ("snooze", "640,1100", "card=list&w=560&click=Haus & Garten&scene=snooze", None),
     ("aimap", "1000,800", 'card=mindmap&w=900&cfg={"default_category":"Sommerfest","height":"700px"}&scene=aimap', None),
 ]
 
 
 # English labels for the queries above, used with ``shots.py en`` (output in cards/en)
-EN = {"Projekte": "Projects", "Erledigt": "Completed", "Ausflug": "Day trip", "Sommerfest": "Summer party"}
+EN = {"Haus & Garten": "House & Garden", "Projekte": "Projects", "Erledigt": "Completed", "Ausflug": "Day trip", "Sommerfest": "Summer party"}
 
 
 def main() -> None:

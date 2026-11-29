@@ -47,6 +47,15 @@ CHAPTERS: list[dict] = [
         "actions": [(1.0, "point", "Neue Vorschläge"), (3.0, "point", "übernehmen")],
         "say": "Und auf Wunsch baut dir die KI eine ganze Mindmap, aus einem Thema, einem PDF oder einer Webseite.",
     }]},
+    {"title": "Denkt mit", "scenes": [{
+        "v": ("shot", "crop_snooze.png", 400, [
+            ("💤", "<b>Zurückstellen</b>: „Hecke schneiden ab März“"),
+            ("📋", "<b>Vorlagen</b> wie die Packliste"),
+            ("🍝", "<b>Rezepte</b> werden zur Einkaufsliste"),
+        ], ""),
+        "say": "Was erst später an der Reihe ist, stellst du zurück. Für die Packliste gibt es "
+               "eine Vorlage, und aus einem Rezept wird die Einkaufsliste.",
+    }]},
     {"title": "Überall dabei", "scenes": [{
         "v": ("grid", "Überall, wo du bist", [
             ("📺", "Echo Show", "Liste und Mindmap am Display"),

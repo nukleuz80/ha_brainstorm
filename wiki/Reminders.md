@@ -1,6 +1,6 @@
 🏠 [Home](Home) · 🇩🇪 [Deutsche Version](Erinnerungen)
 
-<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.20.7/brainstorm-reminders-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-reminders-en.jpg" width="480" alt="Video"></a>
+<a href="https://github.com/nukleuz80/ha_brainstorm/releases/download/v1.30.6/brainstorm-reminders-en.mp4"><img src="https://raw.githubusercontent.com/nukleuz80/ha_brainstorm/main/docs/video/poster-reminders-en.jpg" width="480" alt="Video"></a>
 
 > 🎬 **Prefer to watch?** The [reminders video](https://github.com/nukleuz80/ha_brainstorm/blob/main/docs/videos_en.md#reminders--notifications-3-minutes) shows due dates, announcements, places and quiet hours in three minutes.
 

@@ -147,6 +147,23 @@ CHAPTERS: list[dict] = [
         ],
     },
     {
+        "title": "Putting off & holidays",
+        "scenes": [
+            {
+                "v": ("bullets", "New for due dates", [
+                    ("🕐", "<b>“Today” without a time</b>: after 9 am the next full hour"),
+                    ("🎄", "<b>Holidays</b>: “on Christmas Eve at 3 pm”, “on Easter”"),
+                    ("📅", "<b>“On the 24th”</b> without a month: the next 24th"),
+                    ("💤", "<b>“From March”</b> puts it off, the briefing says <b>“Back today”</b>"),
+                ], "The weekly review names what comes back in the next 7 days."),
+                "say": "Say today without a time, and Brainstorm reminds you at the next full hour. "
+                       "Holidays like Christmas Eve count as due dates, and so does the 24th "
+                       "without a month. Whatever you put off, the briefing announces on its day: "
+                       "back today.",
+            },
+        ],
+    },
+    {
         "title": "Rules per list",
         "scenes": [
             {

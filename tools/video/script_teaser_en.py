@@ -49,6 +49,15 @@ CHAPTERS: list[dict] = [
         "actions": [(1.0, "point", "New suggestions"), (3.0, "point", "Add 11")],
         "say": "If you like, the AI builds a whole mind map for you, from a topic, a PDF or a web page.",
     }]},
+    {"title": "Thinks ahead", "scenes": [{
+        "v": ("shot", "crop_snooze.png", 400, [
+            ("💤", "<b>Put off</b>: “trim the hedge from March”"),
+            ("📋", "<b>Templates</b> like a packing list"),
+            ("🍝", "<b>Recipes</b> become a shopping list"),
+        ], ""),
+        "say": "Whatever is due later, you put off. Your packing list comes from a template, "
+               "and a recipe turns into a shopping list.",
+    }]},
     {"title": "Wherever you are", "scenes": [{
         "v": ("grid", "Wherever you are", [
             ("📺", "Echo Show", "List and mind map on the display"),
