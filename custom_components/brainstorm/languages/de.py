@@ -19,6 +19,8 @@ from .common import (
     capitalize_first,
     holiday_date,
     merge_glossary,
+    move_to_next_day_of_month,
+    next_day_of_month,
     snooze_day,
     snooze_month,
     snooze_next,
@@ -898,6 +900,19 @@ _RE_HOLIDAY = re.compile(
 )
 
 
+# 'am 24.' or 'am vierundzwanzigsten um 14 Uhr': a day of the month without the
+# month. It only counts before a time, 'an', a part of the day said as an adverb,
+# a punctuation mark or the end: 'am dritten Fenster', 'zum 2. Mal' and 'am ersten
+# Abend' are no dates (v1.30.4)
+_RE_DAY_OF_MONTH = re.compile(
+    r"\b(?:(?:bis\s+)?spätestens\s+|bis\s+)?(?:am|zum)\s+"
+    rf"(?:(3[01]|[12]\d|0?[1-9])\.(?!\s?\d)|({_ORDINAL}))"
+    r"(?=\s+(?:um|gegen|ab|an|früh|morgens|vormittags|mittags|nachmittags|abends"
+    r"|nachts)\b|\s*[,.!?]|\s*$)",
+    re.I,
+)
+
+
 def _holiday_key(name: str) -> str:
     """Return the holiday key of a spoken holiday name."""
     return next(key for pattern, key in _HOLIDAYS if re.fullmatch(pattern, name, re.I))
@@ -959,6 +974,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             due = _combine(now, day, take)
     else:
         day = None
+        month_day = 0
         if match := take(_RE_DATE):
             day = _date_in_future(now, int(match.group(1)), int(match.group(2)), match.group(3))
         elif match := take(_RE_MONTH_DATE):
@@ -978,7 +994,14 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         elif match := take(_RE_WEEKDAY):
             ahead = (_WEEKDAYS.index(match.group(1).lower()) - now.weekday()) % 7
             day = now.date() + timedelta(days=ahead or 7)
+        elif match := take(_RE_DAY_OF_MONTH):
+            # last: 'morgen' or 'am Montag' said in the same sentence wins
+            month_day = _day_number(match.group(1) or match.group(2))
+            day = next_day_of_month(now.date(), month_day)
         due = _combine(now, day, take)
+        if month_day and due is not None and due < now:
+            # 'am 29. um 5:30' at 6:00 on the 29th: the next month with a 29th
+            due = move_to_next_day_of_month(due, month_day)
 
     if due is None:
         return None, text.strip()
@@ -1092,7 +1115,8 @@ _RE_SPOKEN_DATE = re.compile(
     r"|\b\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?(?![\d.])"
     rf"|{_RE_MONTH_DATE.pattern}"
     rf"|{_RE_ORDINAL_DATE.pattern}"
-    rf"|{_RE_HOLIDAY.pattern}",
+    rf"|{_RE_HOLIDAY.pattern}"
+    rf"|{_RE_DAY_OF_MONTH.pattern}",
     re.IGNORECASE,
 )
 _RE_NO_DUE_DATE = re.compile(

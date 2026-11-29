@@ -105,6 +105,34 @@ def holiday_date(key: str, today: date) -> date:
     return day if day >= today else _holiday_in_year(key, today.year + 1)
 
 
+def next_day_of_month(today: date, day: int) -> date | None:
+    """Return the next date with that day of the month, today included (v1.30.4).
+
+    'am 24.' on the 29th means the 24th of next month; a month without that day,
+    like the 31st in November, moves on to the next one that has it.
+    """
+    if not 1 <= day <= 31:
+        return None
+    year, month = today.year, today.month
+    for _step in range(13):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            candidate = None
+        if candidate is not None and candidate >= today:
+            return candidate
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return None
+
+
+def move_to_next_day_of_month(due: datetime, day: int) -> datetime:
+    """Move a due time that has passed today on to the next month with that day."""
+    later = next_day_of_month(due.date() + timedelta(days=1), day)
+    if later is None:
+        return due
+    return due.replace(year=later.year, month=later.month, day=later.day)
+
+
 def snooze_next(today: date, unit: str) -> date:
     """Return the start of the next week, month or year."""
     if unit == "week":
