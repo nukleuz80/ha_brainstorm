@@ -31,5 +31,17 @@ form.querySelector("#editSnooze").value = "";
 check("cleared", readSnooze(form, { snoozed_until: "2027-03-01" }), null);
 form.querySelector("#editSnooze").value = "2027-04-01";
 check("changed", readSnooze(form, {}), "2027-04-01");
+// The 💤 toggle redraws although the sensor did not change
+await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
+const Card = customElements.get("brainstorm-card");
+const fake = { _showSnoozed: false, _lastUpdated: "2026-11-29T10:00:00", _myDayOnly: false,
+  _updateContent() { this.redrawnWith = this._lastUpdated; } };
+const list = document.createElement("div");
+Card.prototype._renderSnoozedToggle.call(fake, list, 3, false);
+const toggle = list.querySelector(".snoozed-toggle");
+check("toggle text", toggle && toggle.textContent, "💤 3 zurückgestellt");
+toggle.click();
+check("toggle open", fake._showSnoozed, true);
+check("toggle redraw", fake.redrawnWith, null);
 document.getElementById("out").textContent = fails.length ? fails.join("\n") : "PASS";
 </script>

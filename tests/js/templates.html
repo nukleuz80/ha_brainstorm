@@ -21,6 +21,9 @@ renderTemplates(body, { hass, category: "Projekte", close: () => {}, created: (t
 await wait();
 const rows = [...body.querySelectorAll(".bs-template-row")];
 check("two rows", rows.length, 2);
+// Same look as the trash: card rows with the buttons on the right
+check("row style", rows.every((row) => row.classList.contains("bs-trash-item") && row.querySelector(".bs-trash-main")), true);
+check("list style", rows[0].parentElement.classList.contains("bs-trash"), true);
 check("target list", rows[0].textContent.includes("kommt nach Projekte"), true);
 check("private lock", rows[1].textContent.includes("🔒"), true);
 body.querySelector('.bs-template-use[data-id="t1"]').click();

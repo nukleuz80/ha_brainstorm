@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.5-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.6-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.6`** | 2026-11-29 | **💤 Put-off notes fold open at once.** A click on *💤 3 put off* below the list showed the put-off notes only with the next sensor update, often minutes later. Now they fold open and closed at once. **📋 Templates dialog tidied up:** the templates were listed without a frame, *Create* and 🗑 slipped below the name. Now each template looks like an entry in the trash, with the buttons to its right. |
 | **`v1.30.5`** | 2026-11-29 | **🕐 Today without a time: the next full hour.** *"Remind me today about the trash"*, or on the holiday itself *"on Christmas Eve …"*, after 9 am was set to 9:00, a time already gone. Now it is the next full hour. **🔋 Sensor jumps:** If the level of a battery with an open task goes from low to good and back several times, the task says so once, e.g. *"⚠️ The sensor keeps jumping between 18 % and 42 %"*. Plus small code clean-ups. |
 | **`v1.30.4`** | 2026-11-29 | **📅 "On the 24th" without a month as a due date.** *„Erinnere mich am 24. um 14 Uhr an die Bescherung“* ended up today at 14:00, because a day without a month was not recognised. Now *„am 24.“*, *„zum 15.“*, *„bis zum 15.“* and *„am vierundzwanzigsten um 14 Uhr“* count as the next day with that number, today included; a month without that day (the 31st in November) moves on to the next one that has it. It only counts before a time, *an*, a part of the day, a punctuation mark or the end, so *„am dritten Fenster Dichtung tauschen“* or *„zum 2. Mal“* keep no due date. In English the same works with *"on the 24th"* or *"by the 1st"*; *"on the 3rd floor"* stays text. |
 | **`v1.30.3`** | 2026-11-28 | **🔋 A battery task no longer ticks itself off after minutes.** An Aqara door contact took turns at 19 % and 42 %: its task was made after 3 hours below the threshold and ticked off 25 minutes later by the next 42 %. Now the good level has to last 3 hours too before the task counts as done; a level of 90 % or more still counts as a new battery at once. Devices with only a weak flag also wait 3 hours after a change. |
 | **`v1.30.2`** | 2026-11-27 | **🎄 Holidays as due dates.** *"Erinnere mich am ersten Advent um 15 Uhr …"* (remind me on the first Sunday of Advent at 3 pm) ended up today at 15:00, because Brainstorm did not know holidays. Now the first to fourth Advent, St. Nicholas, Christmas Eve, Christmas, New Year's Eve, New Year's Day, Easter, Pentecost and more count as a day after *on*, *at*, *by* or *until* (German *an*, *am*, *bis*): *"call grandma on Christmas Eve"* → 24 Dec 09:00. *"Buy presents for Christmas"* keeps its words and gets no due date. |
-| **`v1.30.1`** | 2026-11-25 | **📱 The menu scrolls again.** The menu of a note had grown taller than a phone screen and was cut off at the top and bottom. Now it stays on screen, the header and reactions stay put and the entries below scroll. |
 
 ---
 

@@ -3046,9 +3046,9 @@ export function renderTemplates(body, { hass, category = null, close, created = 
   const draw = (error = "", notice = "") => {
     if (!body.isConnected) return;
     const rows = (templates || []).map((tpl) => `
-      <div class="bs-trash-row bs-template-row" data-id="${escapeHtml(tpl.id)}">
-        <div class="bs-trash-text">
-          <div>📋 ${escapeHtml(tpl.name)}${tpl.private ? ` <span title="${escapeHtml(t("Nur für dich"))}">🔒</span>` : ""}</div>
+      <div class="bs-trash-item bs-template-row" data-id="${escapeHtml(tpl.id)}">
+        <div class="bs-trash-main">
+          <div class="bs-trash-text">📋 ${escapeHtml(tpl.name)}${tpl.private ? ` <span title="${escapeHtml(t("Nur für dich"))}">🔒</span>` : ""}</div>
           <div class="bs-trash-meta">${escapeHtml(t("{count} Notizen · kommt nach {category}", { count: tpl.count, category: category || tpl.category }))}</div>
         </div>
         <button class="bs-trash-btn bs-template-use" data-id="${escapeHtml(tpl.id)}" title="${escapeHtml(t("Frische Kopie anlegen, alles offen"))}">${t("Anlegen")}</button>
@@ -3056,7 +3056,7 @@ export function renderTemplates(body, { hass, category = null, close, created = 
       </div>`).join("");
     body.innerHTML = `
       <div class="${c("hint")}">${t("Eine Notiz mit Unteraufgaben, die immer wieder gebraucht wird, z. B. eine Packliste. Speichern geht im Menü einer Notiz mit „Als Vorlage speichern“, gesprochen legt „Packliste Urlaub anlegen“ sie an.")}</div>
-      ${templates === null ? `<div class="${c("hint")}">${t("Lädt …")}</div>` : templates.length ? `<div class="bs-trash-list">${rows}</div>` : `<div class="${c("hint")}">${t("Noch keine Vorlagen.")}</div>`}
+      ${templates === null ? `<div class="${c("hint")}">${t("Lädt …")}</div>` : templates.length ? `<div class="bs-trash">${rows}</div>` : `<div class="${c("hint")}">${t("Noch keine Vorlagen.")}</div>`}
       <div class="bs-trash-notice" style="display: ${notice ? "block" : "none"};">${escapeHtml(notice)}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
