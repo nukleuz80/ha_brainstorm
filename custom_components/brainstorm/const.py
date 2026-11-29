@@ -409,6 +409,8 @@ ATTR_BRING_SENT = "bring_sent"
 # The device (or sensor) a battery task is for, and whether it got a new battery
 ATTR_BATTERY = "battery"
 ATTR_BATTERY_DONE = "battery_done"
+# Set once the battery task says that its sensor keeps jumping
+ATTR_BATTERY_JUMPS = "battery_jumps"
 # Battery Notes: the battery type of a device and when it was replaced
 BATTERY_NOTES_DOMAIN = "battery_notes"
 CONF_BATTERY_NOTES = "battery_notes_enabled"

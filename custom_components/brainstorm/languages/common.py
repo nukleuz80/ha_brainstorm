@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from difflib import SequenceMatcher
 import re
 from typing import Any
@@ -131,6 +131,20 @@ def move_to_next_day_of_month(due: datetime, day: int) -> datetime:
     if later is None:
         return due
     return due.replace(year=later.year, month=later.month, day=later.day)
+
+
+def default_due(day: date, clock: time, now: datetime) -> datetime:
+    """Return a day without a spoken time at the usual hour.
+
+    Said on that very day after the hour, as in 'heute' or 'an Heiligabend'
+    on Christmas Eve at noon, it means the next full hour of today instead of
+    a time already gone. Late in the evening it stays as it was.
+    """
+    due = datetime.combine(day, clock, now.tzinfo)
+    if day != now.date() or due > now:
+        return due
+    next_hour = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    return next_hour if next_hour.date() == day else due
 
 
 def snooze_next(today: date, unit: str) -> date:

@@ -15,7 +15,8 @@ import uuid
 from pathlib import Path
 from datetime import date, datetime, time, timedelta
 from difflib import SequenceMatcher
-from typing import Any, Callable, TYPE_CHECKING
+from collections.abc import Callable
+from typing import Any, TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, callback
@@ -78,6 +79,7 @@ from .const import (
     ATTR_BATTERY,
     ATTR_ATTACHMENTS,
     ATTR_BATTERY_DONE,
+    ATTR_BATTERY_JUMPS,
     ATTR_WASTE,
     ATTR_WASTE_DONE,
     ATTR_SENSOR_RULE,
@@ -313,6 +315,7 @@ EXPORT_SKIPPED_FIELDS = (
     ATTR_BRING_SENT,
     ATTR_BATTERY,
     ATTR_BATTERY_DONE,
+    ATTR_BATTERY_JUMPS,
     ATTR_SENSOR_RULE,
     ATTR_SENSOR_RULE_DONE,
     ATTR_WASTE,
@@ -925,8 +928,8 @@ class BrainstormStore:
                     listener(context)
                 except TypeError:
                     listener()
-            except Exception as err:
-                _LOGGER.exception("Error notifying brainstorm listener: %s", err)
+            except Exception:
+                _LOGGER.exception("Error notifying brainstorm listener")
 
     async def async_load(self) -> None:
         """Load ideas and categories from storage."""
@@ -4877,10 +4880,14 @@ class BrainstormStore:
                                 prio_str = ""
                             f.write(f"- [ ] {item.get(ATTR_TEXT)}{prio_str}{src_str} _({created})_\n")
                             if description := item.get(ATTR_DESCRIPTION):
-                                for line in str(description).splitlines():
-                                    f.write(f"  > {line}\n")
-                            for attachment in item.get(ATTR_ATTACHMENTS) or []:
-                                f.write(f"  - 📎 {attachment.get('name')}\n")
+                                f.writelines(
+                                    f"  > {line}\n"
+                                    for line in str(description).splitlines()
+                                )
+                            f.writelines(
+                                f"  - 📎 {attachment.get('name')}\n"
+                                for attachment in item.get(ATTR_ATTACHMENTS) or []
+                            )
                         f.write("\n")
 
                     if completed:

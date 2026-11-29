@@ -31,6 +31,8 @@ from homeassistant.util import dt as dt_util
 from .const import (
     ATTR_BATTERY,
     ATTR_BATTERY_DONE,
+    ATTR_BATTERY_JUMPS,
+    ATTR_DESCRIPTION,
     ATTR_ID,
     ATTR_STATUS,
     CONF_BATTERY_CATEGORY,
@@ -60,6 +62,9 @@ RECOVER_MARGIN = 10
 # A battery must stay low this long before it gets a task: some sensors send a
 # single wrong level now and then, and the next report an hour later is fine
 CONFIRM_DELAY = timedelta(hours=3)
+# How often a battery with a task may look good and then low again before the
+# task says that the sensor jumps, like an Aqara contact at 19 % and 42 %
+JUMPS_FOR_HINT = 2
 # A good level must also last that long before a task counts as done, unless it is
 # clearly a fresh battery: an Aqara door contact took turns at 19 % and 42 % and
 # had its task ticked off 25 minutes after it was made (v1.30.3)
@@ -137,6 +142,10 @@ class BatteryWatcher:
         # Since when a battery with a task has looked good again, and its re-check
         self._good_since: dict[str, datetime] = {}
         self._good_timers: dict[str, CALLBACK_TYPE] = {}
+        # Per battery with a task: how often it jumped back and its lowest and
+        # highest level meanwhile
+        self._jumps: dict[str, int] = {}
+        self._range: dict[str, tuple[float, float]] = {}
         self._unsub_started: CALLBACK_TYPE | None = None
 
     async def async_start(self) -> None:
@@ -311,6 +320,14 @@ class BatteryWatcher:
         task = next(
             (idea for idea in self._open_tasks() if idea[ATTR_BATTERY] == key), None
         )
+        if task is None:
+            self._jumps.pop(key, None)
+            self._range.pop(key, None)
+        else:
+            self._remember_range(key, [state for state, _low in levels])
+            if low and key in self._good_since:
+                # Good for a while and low again before it counted: a jump
+                await self._async_note_jump(key, task)
         if low or task is None:
             self._forget_good(key)
         if low and task is None:
@@ -334,6 +351,36 @@ class BatteryWatcher:
             )
             if task.get(ATTR_STATUS) == "active":
                 await self.store.async_update_idea(task[ATTR_ID], status="completed")
+
+    def _remember_range(self, key: str, states: list[State]) -> None:
+        """Keep the lowest and highest level of a battery with a task."""
+        values = [level for state in states if (level := battery_level(state)) is not None]
+        if not values:
+            return
+        lowest, highest = self._range.get(key, (min(values), max(values)))
+        self._range[key] = (min(lowest, *values), max(highest, *values))
+
+    async def _async_note_jump(self, key: str, task: dict[str, Any]) -> None:
+        """Count a jump and, once it keeps happening, say so in the task."""
+        jumps = self._jumps[key] = self._jumps.get(key, 0) + 1
+        if jumps < JUMPS_FOR_HINT or task.get(ATTR_BATTERY_JUMPS):
+            return
+        pack = get_pack(self.hass.config.language)
+        lowest, highest = self._range.get(key, (None, None))
+        if lowest is not None and highest is not None and highest > lowest:
+            hint = pack.msg(
+                "battery_jumps_range", low=round(lowest), high=round(highest)
+            )
+        else:
+            hint = pack.msg("battery_jumps")
+        old = (task.get(ATTR_DESCRIPTION) or "").strip()
+        await self.store.async_set_fields({task[ATTR_ID]: {ATTR_BATTERY_JUMPS: True}})
+        await self.store.async_update_idea(
+            task[ATTR_ID],
+            description=f"{old}\n\n{hint}" if old else hint,
+            update_description=True,
+        )
+        _LOGGER.info("Battery of %s keeps jumping, hint added to its task", key)
 
     def _low_confirmed(self, key: str, low_states: list[State]) -> bool:
         """Return whether a battery has been low long enough for a task.

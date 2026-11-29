@@ -1290,9 +1290,9 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         cat_options = []
         for c in current_cats:
             details = []
-            if c in current_icons and current_icons[c]:
+            if current_icons.get(c):
                 details.append(f"Icon: {current_icons[c]}")
-            if c in current_colors and current_colors[c]:
+            if current_colors.get(c):
                 details.append(f"Farbe: {current_colors[c]}")
             label = f"{c} ({', '.join(details)})" if details else f"{c} (Standard)"
             cat_options.append({"value": c, "label": label})

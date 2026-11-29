@@ -18,6 +18,7 @@ from .common import (
     ReminderWords,
     apply_glossary,
     capitalize_first,
+    default_due,
     holiday_date,
     merge_glossary,
     move_to_next_day_of_month,
@@ -575,7 +576,7 @@ def _combine(
     if day is None and hour is None:
         return None
     if hour is None:
-        return datetime.combine(day, _DEFAULT_DUE_TIME, now.tzinfo)
+        return default_due(day, _DEFAULT_DUE_TIME, now)
     if meridiem == "known":
         clock = time(hour, minute)
         if day is None:
@@ -1020,6 +1021,8 @@ INTERACTION_MODEL: dict = {
 MESSAGES: dict[str, str] = {
     "and": "and",
     "reminder_spoken": "Reminder: {text}.",
+    "battery_jumps": "⚠️ The sensor keeps jumping between low and good. The battery is probably close to empty, so the task stays open.",
+    "battery_jumps_range": "⚠️ The sensor keeps jumping between {low} % and {high} %. The battery is probably close to empty, so the task stays open.",
     "battery_task": "Replace the battery: {name}",
     "message_saved": "✅ Noted in {category}: {text}",
     "battery_task_level": "Replace the battery: {name} ({level} %)",

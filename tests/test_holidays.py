@@ -106,3 +106,23 @@ def test_english_holiday_is_a_due_date(spoken: str, due: datetime, text: str) ->
 def test_english_holiday_without_preposition_stays_text(spoken: str) -> None:
     """Without 'on', 'by' or 'until' the holiday stays in the note."""
     assert en.extract_spoken_due(spoken, NOW) == (None, spoken)
+
+
+@pytest.mark.parametrize(
+    ("now", "due"),
+    [
+        # Said before 09:00 the day keeps its usual hour
+        (datetime(2026, 12, 24, 7, 0, tzinfo=timezone.utc), datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc)),
+        # After 09:00 it is the next full hour of that day, not a time gone
+        (datetime(2026, 12, 24, 12, 20, tzinfo=timezone.utc), datetime(2026, 12, 24, 13, 0, tzinfo=timezone.utc)),
+        # Late at night there is no full hour left, the day stays as it was
+        (datetime(2026, 12, 24, 23, 30, tzinfo=timezone.utc), datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc)),
+    ],
+)
+def test_same_day_without_time_is_the_next_full_hour(now: datetime, due: datetime) -> None:
+    """Test 'heute' or the holiday itself without a time on that very day."""
+    assert de.parse_due("an heiligabend die kerzen", now) == (due, "die kerzen")
+    assert de.parse_due("heute müll rausbringen", now)[0] == due
+    assert en.parse_due("take out trash today", now)[0] == due
+    # Another day keeps 09:00
+    assert de.parse_due("morgen müll rausbringen", now)[0].hour == 9

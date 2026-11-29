@@ -8,7 +8,6 @@ refused, so the card cannot be used to read devices behind the router.
 
 from __future__ import annotations
 
-import asyncio
 import io
 import ipaddress
 import logging
@@ -304,7 +303,7 @@ async def async_fetch(
                 content_type = str(response.headers.get("Content-Type") or "")
                 kind = content_type.split(";", 1)[0].strip().lower()
                 data = await _async_read(response)
-        except (aiohttp.ClientError, TimeoutError, asyncio.TimeoutError) as err:
+        except (aiohttp.ClientError, TimeoutError) as err:
             raise SourceError(ERR_SOURCE_UNREACHABLE, f"Not loaded: {err}") from err
         return kind, data, content_type
     raise SourceError(ERR_SOURCE_UNREACHABLE, "Too many redirects")

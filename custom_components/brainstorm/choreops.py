@@ -80,7 +80,7 @@ def rewards_available(hass: HomeAssistant) -> bool:
 
 
 def _round_to(value: float, step: int) -> int:
-    return max(step, int(round(value / step)) * step)
+    return max(step, round(value / step) * step)
 
 
 def rule_points(idea: dict[str, Any], kind: str, base: int, open_subtasks: int = 0) -> int:

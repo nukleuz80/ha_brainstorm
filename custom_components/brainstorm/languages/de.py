@@ -17,6 +17,7 @@ from .common import (
     ReminderWords,
     apply_glossary,
     capitalize_first,
+    default_due,
     holiday_date,
     merge_glossary,
     move_to_next_day_of_month,
@@ -120,7 +121,6 @@ PARTIZIP_TO_INFINITIVE: dict[str, str] = {
     "verbunden": "verbinden",
     "vergraben": "vergraben",
     "übertragen": "übertragen",
-    "unterschrieben": "unterschreiben",
 }
 
 # Frequent speech-to-text and typing misspellings in German
@@ -948,7 +948,8 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a spoken German date and time, returning it and the remaining text.
 
     Without a date, a time in the past means tomorrow. Without a time, a day
-    means 09:00. The result carries the time zone of now.
+    means 09:00, or the next full hour when that is today and 09:00 has
+    passed. The result carries the time zone of now.
     """
     spans: list[tuple[int, int]] = []
 
@@ -1094,9 +1095,8 @@ def _combine(
     if day is None and hour is None:
         return None
     if hour is None:
-        clock = _DEFAULT_DUE_TIME
-    else:
-        clock = time(hour % 24, minute)
+        return default_due(day, _DEFAULT_DUE_TIME, now)
+    clock = time(hour % 24, minute)
     if day is None:
         day = now.date()
         if datetime.combine(day, clock, now.tzinfo) <= now:
@@ -1793,6 +1793,8 @@ INTERACTION_MODEL: dict = {
 MESSAGES: dict[str, str] = {
     "and": "und",
     "reminder_spoken": "Erinnerung: {text}.",
+    "battery_jumps": "⚠️ Der Sensor springt zwischen schwach und gut. Die Batterie ist vermutlich wirklich bald leer, deshalb bleibt die Aufgabe offen.",
+    "battery_jumps_range": "⚠️ Der Sensor springt zwischen {low} % und {high} %. Die Batterie ist vermutlich wirklich bald leer, deshalb bleibt die Aufgabe offen.",
     "battery_task": "Batterie wechseln: {name}",
     "message_saved": "✅ Notiert in {category}: {text}",
     "battery_task_level": "Batterie wechseln: {name} ({level} %)",

@@ -179,6 +179,8 @@ NOW = datetime(2026, 11, 1, 20, 0, tzinfo=timezone.utc)
         ("termin für übermorgen um 14 uhr machen", (2026, 11, 3, 14, 0), "termin machen"),
         ("hecke schneiden in zwei wochen", (2026, 11, 15, 9, 0), "hecke schneiden"),
         ("heute abend um 22 uhr müll raus", (2026, 11, 1, 22, 0), "müll raus"),
+        # 09:00 is over: the next full hour of today (v1.30.5)
+        ("heute arzt anrufen", (2026, 11, 1, 21, 0), "arzt anrufen"),
     ],
 )
 def test_spoken_due_is_found(
@@ -193,8 +195,6 @@ def test_spoken_due_is_found(
 @pytest.mark.parametrize(
     "raw",
     [
-        # Already over, it would remind at once
-        "heute arzt anrufen",
         # Describe the task and not the day
         "am morgen brötchen holen",
         "früh aufstehen",

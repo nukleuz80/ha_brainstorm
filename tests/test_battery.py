@@ -633,3 +633,50 @@ async def test_level_back_in_the_gap_restarts_the_wait(
     _set_level(hass, "42")
     await hass.async_block_till_done()
     assert _tasks(store)[0]["status"] == "active"
+
+
+async def test_jumping_sensor_gets_a_hint_in_the_task(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    freezer: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that a level taking turns says so in the open task, once."""
+    monkeypatch.setattr(
+        "custom_components.brainstorm.battery.CONFIRM_DELAY", timedelta(hours=3)
+    )
+    store = await _setup(setup_entry)
+    _set_level(hass, "19")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(hours=3, minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    task_id = _tasks(store)[0]["id"]
+
+    def jump(level: str) -> None:
+        freezer.tick(timedelta(minutes=25))
+        _set_level(hass, "42")
+        async_fire_time_changed(hass)
+        freezer.tick(timedelta(hours=1))
+        _set_level(hass, level)
+        async_fire_time_changed(hass)
+
+    jump("19")
+    await hass.async_block_till_done()
+    # One jump back can be a radio gap: no hint yet
+    assert not store.get_idea(task_id).get("description")
+    jump("18")
+    await hass.async_block_till_done()
+    task = store.get_idea(task_id)
+    assert task["description"] == (
+        "⚠️ Der Sensor springt zwischen 18 % und 42 %. Die Batterie ist vermutlich "
+        "wirklich bald leer, deshalb bleibt die Aufgabe offen."
+    )
+    assert task["battery_jumps"] is True
+    assert task["status"] == "active"
+
+    # Further jumps leave the hint as it is
+    jump("19")
+    jump("19")
+    await hass.async_block_till_done()
+    assert store.get_idea(task_id)["description"].count("⚠️") == 1

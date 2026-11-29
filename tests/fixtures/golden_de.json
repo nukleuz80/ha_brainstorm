@@ -1982,7 +1982,7 @@ null,
 "Die Hecke schneiden sollte man heute": {
 "clean": "Hecke schneiden heute",
 "parse_due": [
-"2026-03-10T09:00:00+00:00",
+"2026-03-10T11:00:00+00:00",
 "Die Hecke schneiden sollte man"
 ],
 "priority": [
@@ -1996,8 +1996,8 @@ null
 "medium"
 ],
 "spoken_due": [
-null,
-"Die Hecke schneiden sollte man heute"
+"2026-03-10T11:00:00+00:00",
+"Die Hecke schneiden sollte man"
 ],
 "strip": "Die Hecke schneiden sollte man heute",
 "typed": "Die Hecke schneiden sollte man heute",
@@ -3400,7 +3400,7 @@ null,
 "Heute stehen 2 Dinge an:": {
 "clean": "Heute stehen 2 Dinge an",
 "parse_due": [
-"2026-03-10T09:00:00+00:00",
+"2026-03-10T11:00:00+00:00",
 "stehen 2 Dinge an:"
 ],
 "priority": [
@@ -3414,8 +3414,8 @@ null
 "medium"
 ],
 "spoken_due": [
-null,
-"Heute stehen 2 Dinge an:"
+"2026-03-10T11:00:00+00:00",
+"stehen 2 Dinge an:"
 ],
 "strip": "Heute stehen 2 Dinge an:",
 "typed": "Heute stehen 2 Dinge an:",
@@ -4000,7 +4000,7 @@ null,
 "Kürbisse heute schnitzen": {
 "clean": "Kürbisse heute schnitzen",
 "parse_due": [
-"2026-03-10T09:00:00+00:00",
+"2026-03-10T11:00:00+00:00",
 "Kürbisse schnitzen"
 ],
 "priority": [
@@ -4014,8 +4014,8 @@ null
 "medium"
 ],
 "spoken_due": [
-null,
-"Kürbisse heute schnitzen"
+"2026-03-10T11:00:00+00:00",
+"Kürbisse schnitzen"
 ],
 "strip": "Kürbisse heute schnitzen",
 "typed": "Kürbisse heute schnitzen",
@@ -20316,7 +20316,7 @@ null
 "heute arzt anrufen": {
 "clean": "Heute Arzt anrufen",
 "parse_due": [
-"2026-03-10T09:00:00+00:00",
+"2026-03-10T11:00:00+00:00",
 "arzt anrufen"
 ],
 "priority": [
@@ -20330,8 +20330,8 @@ null
 "medium"
 ],
 "spoken_due": [
-null,
-"heute arzt anrufen"
+"2026-03-10T11:00:00+00:00",
+"arzt anrufen"
 ],
 "strip": "heute arzt anrufen",
 "typed": "Heute arzt anrufen",
@@ -24340,7 +24340,7 @@ null,
 "kürbisse müssen wir heute schnitzen": {
 "clean": "Kürbisse heute schnitzen",
 "parse_due": [
-"2026-03-10T09:00:00+00:00",
+"2026-03-10T11:00:00+00:00",
 "kürbisse müssen wir schnitzen"
 ],
 "priority": [
@@ -24354,8 +24354,8 @@ null
 "medium"
 ],
 "spoken_due": [
-null,
-"kürbisse müssen wir heute schnitzen"
+"2026-03-10T11:00:00+00:00",
+"kürbisse müssen wir schnitzen"
 ],
 "strip": "kürbisse müssen wir heute schnitzen",
 "typed": "Kürbisse müssen wir heute schnitzen",

@@ -271,7 +271,7 @@ Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach *
 | „an Heiligabend Oma anrufen“, „bis Silvester …“ | 24.12. bzw. 31.12. 09:00 |
 | „… am 24. um 14 Uhr“, „am vierundzwanzigsten“, „bis zum 15.“ | nächster 24. bzw. 15. (seit v1.30.4) |
 
-Tageszeiten ohne Uhrzeit: früh/morgens 8:00, vormittags 10:00, mittags 12:00, nachmittags 15:00, abends 19:00, nachts 22:00. Ohne jede Zeit gilt **9:00**.
+Tageszeiten ohne Uhrzeit: früh/morgens 8:00, vormittags 10:00, mittags 12:00, nachmittags 15:00, abends 19:00, nachts 22:00. Ohne jede Zeit gilt **9:00**; ist das heute schon vorbei (z. B. *„heute“* oder am Feiertag selbst *„an Heiligabend …“* um 12:20), gilt die nächste volle Stunde, hier 13:00 (seit v1.30.5).
 
 Uhrzeiten von **1 bis 5 Uhr** gelten ohne Tageszeit als Nachmittag (seit v1.28.2): *„um halb drei“* ist 14:30, *„um 3 Uhr“* 15:00. Mit *früh*, *morgens* oder *nachts* bleibt es bei der Nacht (*„um 3 Uhr nachts“* 03:00), ebenso bei einer geschriebenen Zeit wie *„03:00“* oder *„4:45“*; *„12 Uhr nachts“* ist Mitternacht. Ab 6 Uhr bleibt die Uhrzeit, wie sie ist. *Halb* und *viertel* gehen auch bei einem *Termin* ohne Tag.
 
