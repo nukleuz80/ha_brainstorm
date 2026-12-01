@@ -32,7 +32,7 @@ Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol 
 
 ## Enthalten aus 1.30.x
 
-1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend), 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen), 1.30.11 (eine gelöschte Kategorie vergisst ihre Freigaben) und 1.30.12 (nach dem Löschen bleibt keine Notiz verdeckt).
+1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend), 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen), 1.30.11 (eine gelöschte Kategorie vergisst ihre Freigaben), 1.30.12 (nach dem Löschen bleibt keine Notiz verdeckt) und 1.30.13 (eine Kategorie pro Name, egal wie geschrieben).
 
 ---
 
@@ -58,4 +58,4 @@ Every standard waste type of Waste Collection Schedule 3.0 gets its sign.
 
 ## Included from 1.30.x
 
-1.30.8 (empty list with reactions under privacy), 1.30.9 (times like "five to one", "today at eleven" in the evening), 1.30.10 (renaming a category keeps its notes and settings), 1.30.11 (a removed category forgets its shares) and 1.30.12 (no note stays hidden after removing).
+1.30.8 (empty list with reactions under privacy), 1.30.9 (times like "five to one", "today at eleven" in the evening), 1.30.10 (renaming a category keeps its notes and settings), 1.30.11 (a removed category forgets its shares), 1.30.12 (no note stays hidden after removing) and 1.30.13 (one category per name, whatever the capitals).
