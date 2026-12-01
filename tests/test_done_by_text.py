@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 
 from custom_components.brainstorm import voice_dialog, voice_done
@@ -93,3 +95,26 @@ async def test_guesses_tick_off_nothing(
 
         assert response["result"] == "ask"
         assert store.get_idea(bank["id"])["status"] == "active"
+
+
+@pytest.mark.parametrize("text", ["erledigt", "   "])
+async def test_naming_nothing_says_how_it_works(
+    hass: HomeAssistant, setup_entry: SetupEntry, text: str
+) -> None:
+    """A lone 'erledigt' gets the help text instead of 'Zu ? …'."""
+    await setup_entry()
+
+    response = await _done(hass, text)
+
+    assert response["result"] == "none"
+    assert "Milch erledigt" in response["speech"]
+
+
+async def test_a_whole_document_is_refused(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """More than 500 characters is no spoken sentence."""
+    await setup_entry()
+
+    with pytest.raises(vol.Invalid):
+        await _done(hass, "Milch " * 100)

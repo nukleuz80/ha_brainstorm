@@ -500,7 +500,8 @@ SERVICE_TEST_SENTENCE_SCHEMA = vol.Schema(
 
 SERVICE_DONE_BY_TEXT_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_TEXT): vol.All(cv.string, vol.Length(min=1)),
+        # A spoken sentence, not a document: the answer repeats it
+        vol.Required(ATTR_TEXT): vol.All(cv.string, vol.Length(min=1, max=500)),
         vol.Optional(ATTR_LANGUAGE): cv.string,
     }
 )
@@ -1395,15 +1396,15 @@ def _register_services(hass: HomeAssistant) -> None:
                 "idea": _entry(match),
             }
         if decision.kind == voice_done.KIND_NONE:
+            said = voice_done.trim_filler(
+                decision.spoken, voice_dialog.done_words(pack)
+            )
             return {
                 "result": "none",
-                "speech": pack.msg(
-                    "done_not_found",
-                    text=voice_done.trim_filler(
-                        decision.spoken, voice_dialog.done_words(pack)
-                    )
-                    or "?",
-                ),
+                # A lone "erledigt" names nothing: say how it works
+                "speech": pack.msg("done_not_found", text=said)
+                if said
+                else pack.msg("done_what"),
             }
         return {
             "result": "ask",
