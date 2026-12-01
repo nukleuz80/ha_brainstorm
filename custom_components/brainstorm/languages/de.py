@@ -1,11 +1,17 @@
 """German rules and words of Brainstorm Hub."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
-import re
 
-from ..const import DEFAULT_CATEGORIES, PRIORITY_HIGH, PRIORITY_LOW, PRIORITY_MEDIUM, PRIORITY_URGENT
+from ..const import (
+    DEFAULT_CATEGORIES,
+    PRIORITY_HIGH,
+    PRIORITY_LOW,
+    PRIORITY_MEDIUM,
+    PRIORITY_URGENT,
+)
 from .common import (
     CATEGORY_BRAINSTORM,
     CATEGORY_DAILY,
@@ -375,16 +381,7 @@ BUILTIN_GLOSSARY: dict[str, str] = {
 # Adjectives that end like a compound of "Tisch" or "Fisch"; a list instead of
 # an ending rule, since 'Glastisch' or 'Haifisch' end the same way
 ADJECTIVES_LIKE_COMPOUNDS: frozenset[str] = frozenset(
-    """
-    analytisch aromatisch authentisch automatisch bürokratisch chaotisch
-    demokratisch diplomatisch didaktisch dramatisch drastisch egoistisch elastisch
-    energetisch enthusiastisch exotisch fantastisch genetisch gigantisch hektisch
-    hypothetisch identisch idiotisch journalistisch klimatisch kosmetisch kritisch
-    logistisch magnetisch mathematisch optimistisch optisch pazifisch pessimistisch
-    plastisch politisch pragmatisch praktisch problematisch realistisch romantisch
-    sarkastisch schematisch semantisch skeptisch spezifisch statistisch stilistisch
-    synthetisch systematisch taktisch thematisch theoretisch touristisch ästhetisch
-    """.split()
+    ["analytisch", "aromatisch", "authentisch", "automatisch", "bürokratisch", "chaotisch", "demokratisch", "diplomatisch", "didaktisch", "dramatisch", "drastisch", "egoistisch", "elastisch", "energetisch", "enthusiastisch", "exotisch", "fantastisch", "genetisch", "gigantisch", "hektisch", "hypothetisch", "identisch", "idiotisch", "journalistisch", "klimatisch", "kosmetisch", "kritisch", "logistisch", "magnetisch", "mathematisch", "optimistisch", "optisch", "pazifisch", "pessimistisch", "plastisch", "politisch", "pragmatisch", "praktisch", "problematisch", "realistisch", "romantisch", "sarkastisch", "schematisch", "semantisch", "skeptisch", "spezifisch", "statistisch", "stilistisch", "synthetisch", "systematisch", "taktisch", "thematisch", "theoretisch", "touristisch", "ästhetisch"]
 )
 
 
@@ -621,13 +618,7 @@ _NOT_ADJECTIVES = {
 
 # Stems of adjectives that stand in front of a plural ('neue decken')
 _COMMON_ADJECTIVES = frozenset(
-    """
-    alt neu groß gross klein warm kalt dick dünn weich hart schön gut schlecht
-    rot blau grün gelb weiß weiss schwarz grau braun bunt hell dunkel frisch
-    sauber lang kurz breit schmal billig teur günstig leer voll weit nah hoch
-    tief leicht schwer stark schwach ganz halb ander weiter extra letzt nächst
-    erst zweit dritt eigen best fest dicht glatt rund eckig flach
-    """.split()
+    ["alt", "neu", "groß", "gross", "klein", "warm", "kalt", "dick", "dünn", "weich", "hart", "schön", "gut", "schlecht", "rot", "blau", "grün", "gelb", "weiß", "weiss", "schwarz", "grau", "braun", "bunt", "hell", "dunkel", "frisch", "sauber", "lang", "kurz", "breit", "schmal", "billig", "teur", "günstig", "leer", "voll", "weit", "nah", "hoch", "tief", "leicht", "schwer", "stark", "schwach", "ganz", "halb", "ander", "weiter", "extra", "letzt", "nächst", "erst", "zweit", "dritt", "eigen", "best", "fest", "dicht", "glatt", "rund", "eckig", "flach"]
 )
 _ADJECTIVE_SUFFIXES = ("ig", "isch", "lich", "bar", "sam", "haft", "los", "ell", "iv")
 
@@ -678,9 +669,7 @@ def _format_words(text: str) -> str:
             lower_w = clean_w.lower()
 
         # Capitalization rules
-        if idx == 0:
-            word_cap = capitalize_first(clean_w)
-        elif _is_noun(lower_w) or _is_ambiguous_plural_noun(lower_w, words[idx - 1]):
+        if idx == 0 or _is_noun(lower_w) or _is_ambiguous_plural_noun(lower_w, words[idx - 1]):
             word_cap = capitalize_first(clean_w)
         elif (
             idx > 1
@@ -841,14 +830,15 @@ _NUMBER_WORDS: dict[str, int] = {
     "siebzehn": 17,
     "achtzehn": 18,
     "neunzehn": 19,
-    "zwanzig": 20,
-    "einundzwanzig": 21,
-    "zweiundzwanzig": 22,
-    "dreiundzwanzig": 23,
-    "vierundzwanzig": 24,
-    "dreißig": 30,
-    "fünfundvierzig": 45,
 }
+# Minutes up to 59: 'zwölf Uhr fünfundfünfzig' (v1.30.9)
+for _tens, _value in (("zwanzig", 20), ("dreißig", 30), ("vierzig", 40), ("fünfzig", 50)):
+    _NUMBER_WORDS[_tens] = _value
+    for _unit, _add in (
+        ("ein", 1), ("zwei", 2), ("drei", 3), ("vier", 4), ("fünf", 5),
+        ("sechs", 6), ("sieben", 7), ("acht", 8), ("neun", 9),
+    ):
+        _NUMBER_WORDS[f"{_unit}und{_tens}"] = _value + _add
 _NUMBER = r"\d{1,2}|" + "|".join(
     sorted(_NUMBER_WORDS, key=len, reverse=True)
 )
@@ -922,22 +912,22 @@ _DEFAULT_DUE_TIME = time(9, 0)
 _DAY_PART = "|".join(sorted(_DAY_PARTS, key=len, reverse=True))
 
 _RE_RELATIVE = re.compile(
-    rf"\bin\s+({_NUMBER}|ner)\s+(minuten?|stunden?|tag(?:en)?|wochen?)\b", re.I
+    rf"\bin\s+({_NUMBER}|ner)\s+(minuten?|stunden?|tag(?:en)?|wochen?)\b", re.IGNORECASE
 )
-_RE_DAY = re.compile(r"\b(übermorgen|morgen|heute)\b", re.I)
-_RE_NEXT_WEEK = re.compile(r"\b(?:nächste|kommende)\s+woche\b", re.I)
+_RE_DAY = re.compile(r"\b(übermorgen|morgen|heute)\b", re.IGNORECASE)
+_RE_NEXT_WEEK = re.compile(r"\b(?:nächste|kommende)\s+woche\b", re.IGNORECASE)
 _RE_WEEKDAY = re.compile(
-    r"\b(?:am\s+|nächsten\s+|kommenden\s+)?(" + "|".join(_WEEKDAYS) + r")\b", re.I
+    r"\b(?:am\s+|nächsten\s+|kommenden\s+)?(" + "|".join(_WEEKDAYS) + r")\b", re.IGNORECASE
 )
-_RE_DATE = re.compile(r"\b(?:am\s+)?(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{2,4}))?", re.I)
+_RE_DATE = re.compile(r"\b(?:am\s+)?(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{2,4}))?", re.IGNORECASE)
 _RE_MONTH_DATE = re.compile(
     rf"\b(?:am\s+|den\s+|der\s+)?(\d{{1,2}}(?=\.?\s)|{_ORDINAL})\.?\s+(" + "|".join(_MONTHS) + r")\b",
-    re.I,
+    re.IGNORECASE,
 )
 # 'am zweiten zwölften': both day and month spoken as ordinal numbers
 _RE_ORDINAL_DATE = re.compile(
     rf"\b(?:am\s+|den\s+|der\s+)?({_ORDINAL})\s+({_ORDINAL_MONTH})\b(?!\s+(?:{_ORDINAL}))",
-    re.I,
+    re.IGNORECASE,
 )
 # Named holidays count as a date only after 'an', 'am' or 'bis': 'Geschenke zu
 # Weihnachten kaufen' or 'Silvester Raketen kaufen' keep the word (v1.30.2)
@@ -968,7 +958,7 @@ _RE_HOLIDAY = re.compile(
     r"(?<!mich\s)(?<!dich\s)(?<!uns\s)(?<!euch\s)(?<!denk\s)(?<!denke\s)(?<!dran\s)"
     rf"an(?!\s+nikolaus\b)\s+{_HOLIDAY_NAMES}\b(?!\s+(?:zu\s+)?denken\b)"
     rf"|(?:am|bis(?:\s+spätestens)?(?:\s+(?:zum|an))?)\s+{_HOLIDAY_NAMES}\b)",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -981,25 +971,33 @@ _RE_DAY_OF_MONTH = re.compile(
     rf"(?:(3[01]|[12]\d|0?[1-9])\.(?!\s?\d)|({_ORDINAL}))"
     r"(?=\s+(?:um|gegen|ab|an|früh|morgens|vormittags|mittags|nachmittags|abends"
     r"|nachts)\b|\s*[,.!?]|\s*$)",
-    re.I,
+    re.IGNORECASE,
 )
 
 
 def _holiday_key(name: str) -> str:
     """Return the holiday key of a spoken holiday name."""
-    return next(key for pattern, key in _HOLIDAYS if re.fullmatch(pattern, name, re.I))
+    return next(key for pattern, key in _HOLIDAYS if re.fullmatch(pattern, name, re.IGNORECASE))
 
 
-_RE_HALF = re.compile(rf"\b(?:um\s+)?halb\s+({_NUMBER})\b", re.I)
-_RE_QUARTER = re.compile(rf"\b(?:um\s+)?viertel\s+(vor|nach)\s+({_NUMBER})\b", re.I)
+_RE_HALF = re.compile(rf"\b(?:um\s+)?halb\s+({_NUMBER})\b", re.IGNORECASE)
+_RE_QUARTER = re.compile(rf"\b(?:um\s+)?viertel\s+(vor|nach)\s+({_NUMBER})\b", re.IGNORECASE)
+# 'fünf vor eins', 'zehn nach drei', 'fünf nach halb vier' (v1.30.9)
+_MINUTE = "|".join(word for word, value in _NUMBER_WORDS.items() if 1 <= value <= 29)
+_HOUR = "|".join(word for word, value in _NUMBER_WORDS.items() if 1 <= value <= 12)
+_RE_MINUTES = re.compile(
+    rf"\b(?:um\s+)?([12]?\d|{_MINUTE})\s+(?:minuten\s+)?(vor|nach)\s+(halb\s+)?"
+    rf"(1[0-2]|[1-9]|{_HOUR})\b(?!\s*uhr)",
+    re.IGNORECASE,
+)
 _RE_CLOCK = re.compile(
     rf"\bum\s+({_NUMBER})(?:[:.](\d{{2}}))?(?:\s*uhr)?(?:\s+({_NUMBER}))?(?=\s|$|[,.])"
     rf"|\b({_NUMBER})(?:[:.](\d{{2}}))?\s*uhr(?:\s+({_NUMBER}))?(?=\s|$|[,.])",
-    re.I,
+    re.IGNORECASE,
 )
-_RE_DAY_PART = re.compile(rf"\b(?:am\s+|in\s+der\s+)?({_DAY_PART})\b", re.I)
-_RE_LEADING_WORDS = re.compile(r"^(?:an|am|um|dass|daran|zu|bitte|mich|ans?)\b\s*", re.I)
-_RE_TRAILING_WORDS = re.compile(r"\s*\b(?:an|erinnern|bitte)$", re.I)
+_RE_DAY_PART = re.compile(rf"\b(?:am\s+|in\s+der\s+)?({_DAY_PART})\b", re.IGNORECASE)
+_RE_LEADING_WORDS = re.compile(r"^(?:an|am|um|dass|daran|zu|bitte|mich|ans?)\b\s*", re.IGNORECASE)
+_RE_TRAILING_WORDS = re.compile(r"\s*\b(?:an|erinnern|bitte)$", re.IGNORECASE)
 
 
 def _number(value: str) -> int:
@@ -1122,7 +1120,15 @@ def _combine(
     minute = 0
     # 'um 03:00' or 'um 4:45' is a deliberate time, 'um 3' or 'halb drei' is not
     written_24h = False
-    if match := take(_RE_HALF):
+    if match := take(_RE_MINUTES):
+        minutes, before, half, base = (
+            _number(match.group(1)), match.group(2).lower() == "vor",
+            bool(match.group(3)), _number(match.group(4)),
+        )
+        start = (base - 1) * 60 + 30 if half else base * 60
+        total = (start - minutes if before else start + minutes) % (24 * 60)
+        hour, minute = divmod(total, 60)
+    elif match := take(_RE_HALF):
         hour = (_number(match.group(1)) - 1) % 24
         minute = 30
     elif match := take(_RE_QUARTER):
@@ -1169,6 +1175,17 @@ def _combine(
     if hour is None:
         return default_due(day, _DEFAULT_DUE_TIME, now)
     clock = time(hour % 24, minute)
+    if (
+        day == now.date()
+        and part is None
+        and not written_24h
+        and hour < 12
+        and datetime.combine(day, clock, now.tzinfo) <= now
+    ):
+        # 'heute um elf' said at noon means 23:00, not a time already gone
+        later = time(hour + 12, minute)
+        if datetime.combine(day, later, now.tzinfo) > now:
+            clock = later
     if day is None:
         day = now.date()
         if datetime.combine(day, clock, now.tzinfo) <= now:
@@ -1208,7 +1225,7 @@ _RE_APPOINTMENT = re.compile(r"\btermin\b", re.IGNORECASE)
 _RE_SPOKEN_TIME = re.compile(
     rf"\b(?:{_NUMBER})\s+uhr\b|\bum\s+(?:{_NUMBER})\b"
     rf"|{_RE_HALF.pattern}|{_RE_QUARTER.pattern}",
-    re.I,
+    re.IGNORECASE,
 )
 _RE_APPOINTMENT_WORDS = re.compile(
     r"^(?:(?:ein(?:en)?|neue[nr]?)\s+)?termin(?:\s+(?:für|am|um))?\s+", re.IGNORECASE
