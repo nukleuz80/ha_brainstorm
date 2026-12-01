@@ -44,7 +44,21 @@ def _intents(language: str) -> Intents:
         ("de", "rückgängig", "BrainstormUndo", {}),
         ("de", "ja", "BrainstormAnswer", {"answer": "yes"}),
         ("de", "die zweite", "BrainstormAnswer", {"answer": "zweite"}),
-        ("de", "liste alltag", "BrainstormAnswer", {"brainstorm_category": "Alltag"}),
+        ("de", "liste alltag", "BrainstormAnswer", {"brainstorm_list": "alltag"}),
+        ("de", "liste einkauf", "BrainstormAnswer", {"brainstorm_list": "einkauf"}),
+        ("de", "alltag", "BrainstormAnswer", {"brainstorm_category": "Alltag"}),
+        (
+            "de",
+            "liste einkauf milch erledigt",
+            "BrainstormDone",
+            {"text": "liste einkauf milch"},
+        ),
+        (
+            "en",
+            "the list shopping",
+            "BrainstormAnswer",
+            {"brainstorm_list": "shopping"},
+        ),
         ("de", "notiere zahnarzt", "BrainstormAddIdea", {"text": "zahnarzt"}),
         ("de", "milch gekauft", "BrainstormDone", {"text": "milch"}),
         (
@@ -167,3 +181,16 @@ async def test_list_name_without_question_reads_the_list(
     answer = await _say(hass, assist.INTENT_ANSWER, brainstorm_category="Alltag")
 
     assert "Zahnarzt anrufen" in answer
+
+
+async def test_any_list_name_after_liste_reads_that_list(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """'Liste Einkauf' works for a list the sentence file does not know."""
+    entry = await setup_entry()
+    await entry.runtime_data.async_add_category("Einkauf")
+    await entry.runtime_data.async_add_idea("Milch", category="Einkauf")
+
+    answer = await _say(hass, assist.INTENT_ANSWER, brainstorm_list="einkauf")
+
+    assert "Milch" in answer

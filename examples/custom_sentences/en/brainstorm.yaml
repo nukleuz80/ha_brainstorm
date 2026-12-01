@@ -39,10 +39,12 @@ intents:
     data:
       - sentences:
           - "{answer}"
-          - "[the] list {brainstorm_category}"
+          - "[the] list {brainstorm_list}"
           - "{brainstorm_category}"
 lists:
   text:
+    wildcard: true
+  brainstorm_list:
     wildcard: true
   answer:
     values:

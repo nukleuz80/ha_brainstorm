@@ -29,6 +29,8 @@ INTENTS = (INTENT_DONE, INTENT_UNDO, INTENT_ANSWER)
 SLOT_TEXT = "text"
 SLOT_ANSWER = "answer"
 SLOT_CATEGORY = "brainstorm_category"
+# Any list name after "Liste …", so lists made later need no new sentences
+SLOT_LIST = "brainstorm_list"
 
 # What the sentences hand over for a yes or a no
 ANSWER_WORDS = {"yes": voice_dialog.ANSWER_YES, "no": voice_dialog.ANSWER_NO}
@@ -125,7 +127,7 @@ class AnswerIntent(_BrainstormIntent):
         pack = get_pack(intent_obj.language)
         said = _slot(intent_obj, SLOT_ANSWER)
         answer = ANSWER_WORDS.get(said.lower(), voice_dialog.ANSWER_TEXT)
-        text = _slot(intent_obj, SLOT_CATEGORY) or said
+        text = _slot(intent_obj, SLOT_CATEGORY) or _slot(intent_obj, SLOT_LIST) or said
         user_id = self._user(intent_obj)
         reply = await self._dialog.async_answer(
             answer, text, user_id, pack, self._key(intent_obj)
