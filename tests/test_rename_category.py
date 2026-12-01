@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
 import pytest
@@ -300,3 +301,36 @@ async def test_open_cards_learn_of_the_rename(
         "Vorhaben": "Pläne",
     }
     assert store.get_public_attributes()["category_renames"]["Projekte"] == "Pläne"
+
+
+def test_rename_detection_on_random_list_edits() -> None:
+    """Only a real rename is taken for one, in 2000 seeded random edits."""
+    rnd = random.Random(42)
+    pool = ["Alltag", "Projekte", "Einkauf", "Reisen", "Garten", "Arbeit", "Familie"]
+    for _ in range(2000):
+        old = ["Inbox", *rnd.sample(pool, rnd.randint(1, 5))]
+        new = list(old)
+        kind = rnd.choice(["rename", "rename_move", "move", "add", "remove"])
+        own = new[1:]
+        if kind.startswith("rename"):
+            before = rnd.choice(own)
+            after = f"{before}Neu"
+            new[new.index(before)] = after
+            if kind == "rename_move":
+                rest = new[1:]
+                rnd.shuffle(rest)
+                new = ["Inbox", *rest]
+            expected = [(before, after)]
+        elif kind == "move":
+            rest = new[1:]
+            rnd.shuffle(rest)
+            new = ["Inbox", *rest]
+            expected = []
+        elif kind == "add":
+            new.insert(rnd.randint(1, len(new)), "Neuland")
+            expected = []
+        else:
+            new.remove(rnd.choice(own))
+            expected = []
+
+        assert renamed_categories(old, new) == expected, (kind, old, new)
