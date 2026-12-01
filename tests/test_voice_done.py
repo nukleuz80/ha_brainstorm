@@ -454,7 +454,11 @@ def test_english_participles_and_numbers() -> None:
 
 @pytest.mark.parametrize(
     ("pack", "sample"),
-    [(GERMAN, "{text} gekauft"), (GERMAN, "ich habe {text} angerufen"), (ENGLISH, "i bought {text}")],
+    [
+        (GERMAN, "{text} gekauft"),
+        (GERMAN, "ich habe {text} angerufen"),
+        (ENGLISH, "i bought {text}"),
+    ],
 )
 def test_skill_knows_natural_done_sentences(pack: Any, sample: str) -> None:
     """'Milch gekauft' reaches the done intent, not a new note (v2.0.0-beta.9)."""
@@ -494,3 +498,32 @@ def test_whole_wording_wins_over_a_longer_entry() -> None:
     assert milk.matches[0].text == "Milch"
     assert oat.matches[0].text == "Hafermilch"
     assert either.kind == voice_done.KIND_CHOOSE_LIST
+
+
+@pytest.mark.parametrize(
+    ("pack", "spoken", "entry"),
+    [
+        (GERMAN, "angerufen", "Zahnarzt anrufen"),
+        (ENGLISH, "called", "Call the dentist"),
+    ],
+)
+def test_a_done_form_alone_is_never_ticked_off_at_once(
+    pack: Any, spoken: str, entry: str
+) -> None:
+    """'Angerufen' on its own asks first, even with a single fitting entry."""
+    words = voice_done.DoneWords.from_messages(pack.messages)
+    ideas = _ideas((entry, "Alltag"), ("Milch", "Einkauf"))
+
+    decision = voice_done.decide(ideas, spoken, CATEGORIES, words)
+
+    assert decision.kind != voice_done.KIND_DONE
+
+
+def test_the_done_form_of_the_entry_verb_counts_in_full() -> None:
+    """'Bathroom cleaned' is 'Clean the bathroom' without asking."""
+    words = voice_done.DoneWords.from_messages(ENGLISH.messages)
+    ideas = _ideas(("Clean the bathroom", "Home"), ("Milk", "Shopping"))
+
+    decision = voice_done.decide(ideas, "bathroom cleaned", ["Home", "Shopping"], words)
+
+    assert decision.kind == voice_done.KIND_DONE

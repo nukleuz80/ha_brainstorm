@@ -215,6 +215,12 @@ def score(
         first + second for first, second in itertools.pairwise(entry_words)
     ]
     scores = [_word_score(word, candidates) for word in spoken]
+    # 'cleaned' for 'clean', 'angerufen' for 'anrufen': the done form of the
+    # entry's own verb counts in full
+    scores = [
+        1.0 if value >= SHORT_WORD_SCORE and words.is_participle(word) else value
+        for word, value in zip(spoken, scores, strict=True)
+    ]
     kept = [
         (word, value)
         for word, value in zip(spoken, scores, strict=True)
@@ -394,7 +400,37 @@ def decide(
     categories: list[str],
     words: DoneWords,
 ) -> Decision:
-    """Decide what a spoken "done" means."""
+    """Decide what a spoken "done" means.
+
+    A sentence of nothing but a done form ("angerufen") names no entry
+    clearly enough to tick it off at once, so it gets a question at most.
+    """
+    decision = _decide(ideas, spoken, categories, words)
+    if decision.kind != KIND_DONE:
+        return decision
+    # A word the entry holds as it is ('Bericht') is no done form
+    entry = set(words.normalize(words_of(decision.matches[0].text)))
+    only_done_forms = all(
+        words.is_participle(word) and word not in entry
+        for word in words.normalize(content_words(decision.spoken or spoken, words))
+    )
+    if only_done_forms:
+        return Decision(
+            KIND_CONFIRM,
+            matches=decision.matches,
+            category=decision.category,
+            spoken=decision.spoken,
+        )
+    return decision
+
+
+def _decide(
+    ideas: list[dict[str, Any]],
+    spoken: str,
+    categories: list[str],
+    words: DoneWords,
+) -> Decision:
+    """Decide what a spoken "done" means, before the check on done forms."""
     category, rest = find_list(spoken, categories, words)
     spoken_words = content_words(rest, words)
     if not spoken_words:
