@@ -201,7 +201,7 @@ Erzeugt einen flüssigen, gesprochenen Ansagetext für Alexa oder Assist über a
 
 ▶️ [In Home Assistant ausprobieren](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.done_by_text)
 
-Ab 2.0. Hakt den Eintrag ab, den ein Satz nennt, mit demselben unscharfen Abgleich wie [Erledigen per Sprache](Sprachsteuerung#-erledigen-per-sprache-ab-20). Gedacht für Siri-Kurzbefehle, NFC-Tags und Automationen, bei denen niemand eine Rückfrage beantworten kann: Abgehakt wird nur ein klarer Treffer. Sonst ändert sich nichts. Die Antwort enthält `result` (`done`, `ask` oder `none`), `speech` (der Satz, den Alexa sagen würde, bei `ask` die Rückfrage), bei `done` den Eintrag `idea` und bei `ask` die `candidates` mit `id`, `text`, `category` und `score` sowie `lists`. Mit Privatsphäre zählen nur Einträge, die die aufrufende Person bearbeiten darf.
+Ab 2.0. Hakt den Eintrag ab, den ein Satz nennt, mit demselben unscharfen Abgleich wie [Erledigen per Sprache](Sprachsteuerung#-erledigen-per-sprache-ab-20). Gedacht für Siri-Kurzbefehle, NFC-Tags und Automationen, bei denen niemand eine Rückfrage beantworten kann: Abgehakt wird nur ein klarer Treffer. Sonst ändert sich nichts. Die Antwort enthält `result` (`done`, `ask` oder `none`), `speech` (der Satz, den Alexa sagen würde, bei `ask` die Rückfrage), bei `done` den Eintrag `idea` und bei `ask` die `candidates` mit `id`, `text`, `category` und `score` sowie `lists`. Mit Privatsphäre zählen nur Einträge, die die aufrufende Person bearbeiten darf. Ein Kurzbefehl der Companion-App läuft als die angemeldete Person; eine Automation ohne Person gilt wie bei den übrigen Aktionen als System und sieht alle Einträge.
 
 | Feld | Pflicht | Bedeutung |
 | :--- | :--- | :--- |

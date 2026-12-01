@@ -201,7 +201,7 @@ Returns a spoken text about all categories or one of them as a response, for Ale
 
 ▶️ [Try it in Home Assistant](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.done_by_text)
 
-From 2.0. Ticks off the entry a sentence names, with the same fuzzy matching as [tick off by voice](Voice-Control#-tick-off-by-voice-from-20). Meant for Siri shortcuts, NFC tags and automations where nobody can answer a question: only a clear match is ticked off, otherwise nothing changes. The response holds `result` (`done`, `ask` or `none`), `speech` (what Alexa would say, the question for `ask`), the entry `idea` for `done`, and for `ask` the `candidates` with `id`, `text`, `category` and `score` plus `lists`. With privacy on, only entries the calling person may edit count.
+From 2.0. Ticks off the entry a sentence names, with the same fuzzy matching as [tick off by voice](Voice-Control#-tick-off-by-voice-from-20). Meant for Siri shortcuts, NFC tags and automations where nobody can answer a question: only a clear match is ticked off, otherwise nothing changes. The response holds `result` (`done`, `ask` or `none`), `speech` (what Alexa would say, the question for `ask`), the entry `idea` for `done`, and for `ask` the `candidates` with `id`, `text`, `category` and `score` plus `lists`. With privacy on, only entries the calling person may edit count. A shortcut of the companion app runs as the signed-in person; an automation without a person counts as the system, as with the other actions, and sees every entry.
 
 | Field | Required | Meaning |
 | :--- | :--- | :--- |
