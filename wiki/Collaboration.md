@@ -10,7 +10,7 @@ By default, all users of your Home Assistant see all ideas. Change this under **
 
 - **When on:** Every idea belongs to its creator, and only they and people it is shared with can see it.
 - **Single ideas:** Long-press an idea ➔ **Share**, for each person to view or edit, or for all users.
-- **Categories:** Select a category ➔ **👥 Share …**. This covers your own ideas in it, including later ones.
+- **Categories:** Select a category ➔ **👥 Share …**. This covers your own ideas in it, including later ones. Renaming keeps the share; removing the category ends it, and a new category under the same name starts private again (since v1.30.11).
 - **Several ideas:** **☑️ Select**, then complete, move, share or delete them at once. This also works without privacy.
 - **Rights:** Edit allows changing and completing. Deleting and passing on stay with the owner.
 - **Writing into someone else's list:** If someone shares a category with you personally to *edit*, your new ideas in it go into their list and belong to them. The same goes for subtasks of their ideas. A share with *all users* does not count, and if several people shared the same category with you, the idea stays yours.
