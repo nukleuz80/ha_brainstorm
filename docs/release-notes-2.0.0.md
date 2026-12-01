@@ -24,7 +24,7 @@ Jede Kategorie hat einen Sensor mit ihren offenen Einträgen (`sensor.brainstorm
 
 ## 🏷️ Einstellungen
 
-„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst. Eine umbenannte Kategorie behält ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID, Dashboards und Automationen laufen weiter. Umbenennen geht jetzt auch direkt in der Karte: im 🎨-Dialog einer Kategorie steht oben ihr Name. Für Automationen gibt es dazu den Dienst `brainstorm.rename_category`.
+„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst. Eine umbenannte Kategorie behält ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID, Dashboards und Automationen laufen weiter. Offene Karten auf anderen Geräten springen mit auf den neuen Namen. Umbenennen geht jetzt auch direkt in der Karte: im 🎨-Dialog einer Kategorie steht oben ihr Name. Für Automationen gibt es dazu den Dienst `brainstorm.rename_category`.
 
 ## 🗑️ Abfallkalender
 
@@ -32,7 +32,7 @@ Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol 
 
 ## Enthalten aus 1.30.x
 
-1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend) und 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen).
+1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend), 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen), 1.30.11 (eine gelöschte Kategorie vergisst ihre Freigaben) und 1.30.12 (nach dem Löschen bleibt keine Notiz verdeckt).
 
 ---
 
@@ -50,8 +50,12 @@ Just say what you have done, on an Echo with your own skill or with Home Assista
 
 ## 🏷️ Settings
 
-"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**. A renamed category keeps its to-do list and counter with the same entity ID. Renaming now also works right in the card, in the 🎨 dialog of a category, and through the new action `brainstorm.rename_category`.
+"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**. A renamed category keeps its to-do list and counter with the same entity ID. Open cards on other devices follow the new name. Renaming now also works right in the card, in the 🎨 dialog of a category, and through the new action `brainstorm.rename_category`.
 
 ## 🗑️ Waste calendar
 
 Every standard waste type of Waste Collection Schedule 3.0 gets its sign.
+
+## Included from 1.30.x
+
+1.30.8 (empty list with reactions under privacy), 1.30.9 (times like "five to one", "today at eleven" in the evening), 1.30.10 (renaming a category keeps its notes and settings), 1.30.11 (a removed category forgets its shares) and 1.30.12 (no note stays hidden after removing).
