@@ -2,18 +2,18 @@
 from __future__ import annotations
 
 import asyncio
-from collections import deque
-from dataclasses import dataclass, field
-from datetime import timedelta
+import copy
 import json
 import logging
 import re
 import secrets
 import time
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import hdrs, web
-
 from homeassistant.components import persistent_notification, webhook
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -21,6 +21,7 @@ from homeassistant.helpers.network import get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import voice_done
 from .alexa_display import build_directive
 from .const import (
     ATTR_ALEXA_NATIVE,
@@ -77,6 +78,12 @@ ACTION_DONE = "done"
 ACTION_SNOOZE = "snooze"
 ACTION_NATIVE_CONFIRM = "native_confirm"
 ACTION_FALLBACK = "fallback"
+ACTION_YES = "yes"
+ACTION_NO = "no"
+ACTION_ANSWER = "answer"
+ACTION_UNDO = "undo"
+# Any other intent, so that new ones need no new skill code
+ACTION_INTENT = "intent"
 ACTIONS = (
     ACTION_NATIVE_CONFIRM,
     ACTION_CAPTURE,
@@ -89,7 +96,17 @@ ACTIONS = (
     ACTION_DONE,
     ACTION_SNOOZE,
     ACTION_FALLBACK,
+    ACTION_YES,
+    ACTION_NO,
+    ACTION_ANSWER,
+    ACTION_UNDO,
+    ACTION_INTENT,
 )
+# A question about which entry is done waits this long for its answer
+DONE_QUESTION_SECONDS = 60
+# "Undo" brings back an entry ticked off by voice within this time
+UNDO_SECONDS = 300
+ANSWER_SLOT_TYPE = "BRAINSTORM_ANSWER"
 SNOOZE_TIME = timedelta(hours=1)
 # What the skill has to be able to say without Home Assistant
 SKILL_CODE_TEXTS = (
@@ -319,6 +336,14 @@ def lambda_handler(event, context):
         return _call_home_assistant(event, "remind", slots.get("text", {}).get("value") or "")
     if intent.get("name") == "DoneIntent":
         return _call_home_assistant(event, "done", slots.get("text", {}).get("value") or "")
+    if intent.get("name") == "UndoIntent":
+        return _call_home_assistant(event, "undo")
+    if intent.get("name") == "AnswerIntent":
+        return _call_home_assistant(event, "answer", slots.get("answer", {}).get("value") or "")
+    if intent.get("name") == "AMAZON.YesIntent":
+        return _call_home_assistant(event, "yes")
+    if intent.get("name") == "AMAZON.NoIntent":
+        return _call_home_assistant(event, "no")
     if intent.get("name") == "SnoozeIntent":
         return _call_home_assistant(event, "snooze")
     if intent.get("name") == "ReadIdeasIntent":
@@ -335,7 +360,10 @@ def lambda_handler(event, context):
         return _call_home_assistant(event, "fallback")
     if intent.get("name") == "AMAZON.HelpIntent":
         return _response(_text(event, "skill_help"), False)
-    return _response("Okay.")
+    if intent.get("name", "").startswith("AMAZON."):
+        return _response("Okay.")
+    values = [slot.get("value") or "" for slot in slots.values()]
+    return _call_home_assistant(event, "intent", " ".join([intent.get("name", "")] + values).strip())
 '''
 SKILL_CODE_TEMPLATE = _SKILL_CODE.replace(
     "__TEXTS__",
@@ -484,6 +512,42 @@ class _FallbackRequest:
     created: float = field(default_factory=time.monotonic)
 
 
+@dataclass
+class _DoneQuestion:
+    """A question about which entry is done, waiting for its answer."""
+
+    kind: str
+    idea_ids: list[str]
+    question: str
+    lists: list[str] = field(default_factory=list)
+    asked: float = field(default_factory=time.monotonic)
+    asked_again: bool = False
+
+
+@dataclass
+class _LastDone:
+    """The entry last ticked off by voice on an Echo, for "undo"."""
+
+    idea_id: str
+    done: float = field(default_factory=time.monotonic)
+
+
+_DONE_WORDS: dict[str, voice_done.DoneWords] = {}
+
+
+def done_words(pack: LanguagePack) -> voice_done.DoneWords:
+    """Return the words for ticking off by voice of a language."""
+    if pack.code not in _DONE_WORDS:
+        _DONE_WORDS[pack.code] = voice_done.DoneWords.from_messages(pack.messages)
+    return _DONE_WORDS[pack.code]
+
+
+def _slot_value(name: str, pack: LanguagePack) -> str:
+    """Return a list name the way Alexa accepts it as a slot value."""
+    spoken = name.replace("&", f" {pack.messages['and']} ")
+    return " ".join(re.findall(r"[^\W_]+", spoken))
+
+
 class AlexaSkill:
     """Accept ideas from the Alexa skill the user built for this installation."""
 
@@ -506,6 +570,8 @@ class AlexaSkill:
         self._fallbacks: list[_FallbackRequest] = []
         self._fallback_tasks: set[asyncio.Task[None]] = set()
         self.last_request: dict[str, str] | None = None
+        self._done_questions: dict[str, _DoneQuestion] = {}
+        self._last_done: dict[str, _LastDone] = {}
 
     @property
     def is_linked(self) -> bool:
@@ -599,7 +665,18 @@ class AlexaSkill:
     def get_interaction_model(self, language: str | None = None) -> str:
         """Return the voice model for the Alexa developer console."""
         pack = get_pack(language or self.hass.config.language)
-        return json.dumps(pack.skill_model, indent=2, ensure_ascii=False)
+        model = copy.deepcopy(pack.skill_model)
+        types = model["interactionModel"]["languageModel"].get("types", [])
+        for slot_type in types:
+            if slot_type.get("name") != ANSWER_SLOT_TYPE:
+                continue
+            known = {value["name"]["value"] for value in slot_type["values"]}
+            for category in self._ideas.categories:
+                value = _slot_value(category, pack)
+                if value and value not in known:
+                    known.add(value)
+                    slot_type["values"].append({"name": {"value": value}})
+        return json.dumps(model, indent=2, ensure_ascii=False)
 
     def known_device_names(self) -> set[str]:
         """Return the names of all devices the skill has seen."""
@@ -1052,19 +1129,177 @@ class AlexaSkill:
         )
 
     async def _async_done(
-        self, text: str, user_id: str | None, pack: LanguagePack
+        self, text: str, user_id: str | None, pack: LanguagePack, key: str
     ) -> web.Response:
-        """Complete the idea a person named, or the last one reminded of."""
+        """Complete the entry a person named, or the last one reminded of.
+
+        A clear match is ticked off at once, "undo" brings it back. Otherwise
+        one question settles which entry or which list is meant.
+        """
+        self._done_questions.pop(key, None)
         cleaned = text.strip()
-        idea = (
-            self._ideas.find_open_idea(cleaned, user_id)
-            if cleaned
-            else self._ideas.last_reminded_idea(user_id)
+        if not cleaned:
+            idea = self._ideas.last_reminded_idea(user_id)
+            if idea is None or not self._ideas.can_edit(idea, user_id):
+                return self._speech(pack.msg("skill_not_found"))
+            return await self._async_complete(idea, key, pack)
+        ideas = [
+            idea
+            for idea in self._ideas.visible_ideas(user_id)
+            if self._ideas.can_edit(idea, user_id)
+        ]
+        decision = voice_done.decide(
+            ideas, cleaned, self._ideas.categories, done_words(pack)
         )
-        if idea is None or not self._ideas.can_edit(idea, user_id):
-            return self._speech(pack.msg("skill_not_found"))
+        return await self._async_act_on(decision, key, pack)
+
+    async def _async_act_on(
+        self, decision: voice_done.Decision, key: str, pack: LanguagePack
+    ) -> web.Response:
+        """Tick off, ask or report, as the decision says."""
+        if decision.kind == voice_done.KIND_DONE:
+            return await self._async_complete(decision.matches[0].idea, key, pack)
+        if decision.kind == voice_done.KIND_NONE:
+            spoken = decision.spoken or "?"
+            if decision.category:
+                return self._speech(
+                    pack.msg("done_not_found_in", category=decision.category, text=spoken)
+                )
+            return self._speech(pack.msg("done_not_found", text=spoken))
+        if decision.kind == voice_done.KIND_CONFIRM:
+            match = decision.matches[0]
+            if decision.other_list:
+                question = pack.msg(
+                    "done_confirm_other_list",
+                    category=decision.category,
+                    other=match.category,
+                    text=match.spoken,
+                )
+            else:
+                question = pack.msg("done_confirm", text=match.spoken)
+        elif decision.kind == voice_done.KIND_CHOOSE_LIST:
+            question = pack.msg("done_choose_list", lists=pack.join(decision.lists))
+        else:
+            question = pack.msg(
+                "done_choose_item", choices=self._join_or([m.spoken for m in decision.matches], pack)
+            )
+        self._done_questions[key] = _DoneQuestion(
+            decision.kind,
+            voice_done.idea_ids(decision.matches),
+            question,
+            lists=decision.lists,
+        )
+        return self._speech(question, end_session=False)
+
+    @staticmethod
+    def _join_or(items: list[str], pack: LanguagePack) -> str:
+        """Return choices as spoken: 'a, b or c'."""
+        if len(items) < 2:
+            return "".join(items)
+        return f"{', '.join(items[:-1])} {pack.messages['or']} {items[-1]}"
+
+    async def _async_complete(
+        self, idea: dict[str, Any], key: str, pack: LanguagePack
+    ) -> web.Response:
+        """Tick off an entry and remember it for "undo"."""
         await self._ideas.async_update_idea(idea[ATTR_ID], status="completed")
-        return self._speech(pack.msg("skill_done", text=idea.get(ATTR_TEXT)))
+        self._last_done[key] = _LastDone(idea[ATTR_ID])
+        spoken = voice_done.spoken_text(str(idea.get(ATTR_TEXT, "")))
+        return self._speech(pack.msg("skill_done", text=spoken))
+
+    def _open_question(self, key: str) -> _DoneQuestion | None:
+        """Return the question still waiting for an answer on an Echo."""
+        question = self._done_questions.get(key)
+        if question is None:
+            return None
+        if time.monotonic() - question.asked > DONE_QUESTION_SECONDS:
+            del self._done_questions[key]
+            return None
+        return question
+
+    async def _async_answer(
+        self,
+        action: str,
+        text: str,
+        user_id: str | None,
+        pack: LanguagePack,
+        key: str,
+    ) -> web.Response | None:
+        """Take the answer to a question about which entry is done.
+
+        Returns None for a spoken answer without a question, which the caller
+        handles like any other sentence.
+        """
+        question = self._open_question(key)
+        if question is None:
+            return None if action == ACTION_ANSWER else self._speech(pack.msg("done_okay"))
+        words = done_words(pack)
+        if action == ACTION_NO or (action == ACTION_ANSWER and voice_done.is_no(text, words)):
+            del self._done_questions[key]
+            return self._speech(pack.msg("done_cancelled"))
+        matches = [
+            voice_done.Match(idea, 1.0)
+            for idea_id in question.idea_ids
+            if (idea := self._ideas.get_idea(idea_id)) is not None
+            and idea.get(ATTR_STATUS) == "active"
+            and self._ideas.can_edit(idea, user_id)
+        ]
+        if not matches:
+            del self._done_questions[key]
+            return self._speech(pack.msg("skill_not_found"))
+        says_yes = action == ACTION_YES or (
+            action == ACTION_ANSWER and voice_done.is_yes(text, words)
+        )
+        chosen: voice_done.Match | None = None
+        if question.kind == voice_done.KIND_CONFIRM:
+            chosen = matches[0] if says_yes else None
+        elif question.kind == voice_done.KIND_CHOOSE_ITEM:
+            chosen = voice_done.pick_item(text, matches, words) if text else None
+        elif question.kind == voice_done.KIND_CHOOSE_LIST and text:
+            category = voice_done.pick_list(text, question.lists, words)
+            if category is not None:
+                in_list = [m for m in matches if m.category == category]
+                del self._done_questions[key]
+                if len(in_list) == 1:
+                    return await self._async_complete(in_list[0].idea, key, pack)
+                return await self._async_act_on(
+                    voice_done.Decision(
+                        voice_done.KIND_CHOOSE_ITEM,
+                        matches=in_list[: voice_done.MAX_CHOICES],
+                        category=category,
+                    ),
+                    key,
+                    pack,
+                )
+        if chosen is not None:
+            del self._done_questions[key]
+            return await self._async_complete(chosen.idea, key, pack)
+        if question.asked_again:
+            del self._done_questions[key]
+            return self._speech(pack.msg("done_cancelled"))
+        question.asked_again = True
+        question.asked = time.monotonic()
+        return self._speech(
+            pack.msg("done_not_understood", question=question.question),
+            end_session=False,
+        )
+
+    async def _async_undo(
+        self, user_id: str | None, pack: LanguagePack, key: str
+    ) -> web.Response:
+        """Bring back the entry last ticked off by voice on this Echo."""
+        self._done_questions.pop(key, None)
+        last = self._last_done.pop(key, None)
+        idea = self._ideas.get_idea(last.idea_id) if last else None
+        if (
+            last is None
+            or idea is None
+            or time.monotonic() - last.done > UNDO_SECONDS
+            or not self._ideas.can_edit(idea, user_id)
+        ):
+            return self._speech(pack.msg("done_nothing_to_undo"))
+        await self._ideas.async_update_idea(idea[ATTR_ID], status="active")
+        return self._speech(pack.msg("done_undone", text=idea.get(ATTR_TEXT)))
 
     async def _async_display_done(
         self, idea_id: str, user_id: str | None, pack: LanguagePack
@@ -1254,8 +1489,22 @@ class AlexaSkill:
             )
         if action == ACTION_REMIND:
             return await self._async_remind(text, echo, pending, pack)
+        key = device_id or ""
         if action == ACTION_DONE:
-            return await self._async_done(text, voice_user, pack)
+            return await self._async_done(text, voice_user, pack, key)
+        if action == ACTION_UNDO:
+            return await self._async_undo(voice_user, pack, key)
+        if action in (ACTION_YES, ACTION_NO, ACTION_ANSWER):
+            answer = await self._async_answer(action, text, voice_user, pack, key)
+            if answer is not None:
+                return answer
+            # Said without a question: a list name reads that list
+            category = voice_done.pick_list(text, self._ideas.categories, done_words(pack))
+            if category is not None:
+                return self._read(category, wants_display, voice_user, pack)
+            return await self._async_fallback(device_id, echo, pack)
+        if action == ACTION_INTENT:
+            return self._speech(pack.msg("done_okay"))
         if action == ACTION_SNOOZE:
             return await self._async_snooze(voice_user, pack)
         return await self._async_capture(text, echo, pending, pack)

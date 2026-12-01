@@ -1,0 +1,384 @@
+"""Find the open entry a person means when they say it is done.
+
+People say "Alltag, Zahnarzt anrufen, erledigt" or only "Zahnarzt erledigt".
+The list is optional and the words need not be exact: the entry that matches
+best is ticked off at once when it clearly stands out. Only when it does not,
+one short question settles it: is it this entry, which of two, or which list.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+from typing import Any
+
+from .const import ATTR_CATEGORY, ATTR_ID, ATTR_STATUS, ATTR_TEXT
+
+# A match this good, and this far ahead of the next one, needs no question
+SURE_SCORE = 0.8
+CLEAR_LEAD = 0.15
+# Below this an entry is not offered at all
+MIN_SCORE = 0.45
+# Two words count as the same from this similarity on, to forgive mishearing
+WORD_SIMILAR = 0.8
+MIN_PREFIX = 4
+# A spoken word counts as the word of a list name from this similarity on
+LIST_SIMILAR = 0.85
+# Questions offer at most this many choices, more cannot be remembered by ear
+MAX_CHOICES = 3
+
+KIND_DONE = "done"
+KIND_CONFIRM = "confirm"
+KIND_CHOOSE_ITEM = "choose_item"
+KIND_CHOOSE_LIST = "choose_list"
+KIND_NONE = "none"
+
+_WORD = re.compile(r"[^\W_]+")
+
+
+def spoken_text(text: str) -> str:
+    """Return an entry without details that only make sense to read.
+
+    "Batterie wechseln: Bewässerung (5 %) · 2× AA" is read as
+    "Batterie wechseln: Bewässerung".
+    """
+    text = text.split(" · ")[0]
+    text = re.sub(r"\s*\([^)]*\)", "", text)
+    return re.sub(r"\s+", " ", text).strip() or text
+
+
+def words_of(text: str) -> list[str]:
+    """Return the lowercase words of a text."""
+    return _WORD.findall(text.lower())
+
+
+def _word_list(value: str) -> set[str]:
+    """Split a '|' separated word list of a language pack."""
+    return {word.strip() for word in value.split("|") if word.strip()}
+
+
+@dataclass(frozen=True)
+class DoneWords:
+    """The words of one language that matter for ticking off by voice."""
+
+    filler: frozenset[str]
+    list_words: frozenset[str]
+    yes: frozenset[str]
+    no: frozenset[str]
+    ordinals: tuple[frozenset[str], ...]
+
+    @classmethod
+    def from_messages(cls, messages: dict[str, str]) -> DoneWords:
+        """Read the words from the texts of a language pack."""
+        return cls(
+            filler=frozenset(_word_list(messages["done_filler_words"])),
+            list_words=frozenset(_word_list(messages["done_list_words"])),
+            yes=frozenset(_word_list(messages["done_yes_words"])),
+            no=frozenset(_word_list(messages["done_no_words"])),
+            ordinals=tuple(
+                frozenset(word.strip() for word in group.split(",") if word.strip())
+                for group in messages["done_ordinal_words"].split("|")
+            ),
+        )
+
+
+@dataclass
+class Match:
+    """An open entry and how well it fits what was said."""
+
+    idea: dict[str, Any]
+    score: float
+
+    @property
+    def text(self) -> str:
+        """Return the text of the entry."""
+        return str(self.idea.get(ATTR_TEXT, ""))
+
+    @property
+    def spoken(self) -> str:
+        """Return the text of the entry as it is read aloud."""
+        return spoken_text(self.text)
+
+    @property
+    def category(self) -> str:
+        """Return the list of the entry."""
+        return str(self.idea.get(ATTR_CATEGORY, ""))
+
+
+@dataclass
+class Decision:
+    """What to do with a spoken "done": tick off, ask, or report nothing found."""
+
+    kind: str
+    matches: list[Match] = field(default_factory=list)
+    # The list that was named, or that the entry was looked for in
+    category: str | None = None
+    # A list was named, but the entry was only found in another one
+    other_list: bool = False
+    # The lists to choose from, for KIND_CHOOSE_LIST
+    lists: list[str] = field(default_factory=list)
+    # What was said without the list, to repeat it when nothing was found
+    spoken: str = ""
+
+
+def _word_score(word: str, candidates: list[str]) -> float:
+    """Return how well one spoken word appears among the words of an entry."""
+    best = 0.0
+    for other in candidates:
+        if word == other:
+            return 1.0
+        shorter, longer = sorted((word, other), key=len)
+        if len(shorter) >= MIN_PREFIX and (
+            longer.startswith(shorter) or longer.endswith(shorter)
+        ):
+            if shorter == word:
+                # Said less: Zahnarzt for Zahnarzttermin
+                best = max(best, 0.9)
+            else:
+                # Said more: Spielhaus is not Haus
+                best = max(best, 0.9 * len(shorter) / len(longer))
+            continue
+        ratio = SequenceMatcher(None, word, other).ratio()
+        if ratio >= WORD_SIMILAR:
+            best = max(best, ratio)
+    return best
+
+
+def score(spoken_words: list[str], text: str, filler: frozenset[str]) -> float:
+    """Return how well an entry fits the spoken words, from 0 to 1.
+
+    Mostly it counts how many of the spoken words the entry contains, as
+    people say less than the entry holds ("Zahnarzt" for "Zahnarzt anrufen").
+    A small share compares the whole wording, so that the shorter of two
+    otherwise equal entries wins.
+    """
+    entry_words = [word for word in words_of(text) if word not in filler] or words_of(
+        text
+    )
+    if not spoken_words or not entry_words:
+        return 0.0
+    coverage = sum(_word_score(word, entry_words) for word in spoken_words) / len(
+        spoken_words
+    )
+    whole = SequenceMatcher(None, " ".join(spoken_words), " ".join(entry_words)).ratio()
+    return round(0.8 * coverage + 0.2 * whole, 3)
+
+
+def content_words(spoken: str, words: DoneWords) -> list[str]:
+    """Return the spoken words that can name an entry."""
+    return [word for word in words_of(spoken) if word not in words.filler]
+
+
+def _list_names(category: str, words: DoneWords) -> list[list[str]]:
+    """Return the ways a list may be said: its full name, then single long words."""
+    name = [w for w in words_of(category) if w not in words.filler]
+    if not name:
+        return []
+    names = [name]
+    if len(name) > 1:
+        # "Garten" for "Haus & Garten"
+        names += [[word] for word in name if len(word) > MIN_PREFIX]
+    return names
+
+
+def _find_name(
+    spoken: list[str], start: int, name: list[str], filler: frozenset[str]
+) -> int | None:
+    """Return where a list name ends, if it starts at this word."""
+    position = start
+    for index, part in enumerate(name):
+        if index:
+            # Words like 'und' between the parts may be said or left out
+            while position < len(spoken) and spoken[position] in filler:
+                position += 1
+        if position >= len(spoken) or not _same_word(spoken[position], part):
+            return None
+        position += 1
+    return position
+
+
+def _same_word(said: str, wanted: str) -> bool:
+    """Return whether a spoken word is the word of a list name."""
+    if said == wanted:
+        return True
+    return (
+        len(wanted) >= MIN_PREFIX
+        and SequenceMatcher(None, said, wanted).ratio() >= LIST_SIMILAR
+    )
+
+
+def find_list(
+    spoken: str, categories: list[str], words: DoneWords, keep_rest: bool = True
+) -> tuple[str | None, str]:
+    """Find a named list in what was said and return it with the rest.
+
+    The list counts when it stands at the start ("Alltag Zahnarzt anrufen")
+    or after a list word ("Zahnarzt anrufen in Alltag", "Liste Alltag ...").
+    With keep_rest, a list whose removal would leave nothing is part of the
+    entry instead ("Garten gießen erledigt").
+    """
+    spoken_words = words_of(spoken)
+    best: tuple[int, int, int, str] | None = None
+    for category in categories:
+        for name in _list_names(category, words):
+            for start in range(len(spoken_words)):
+                end = _find_name(spoken_words, start, name, words.filler)
+                if end is None:
+                    continue
+                first = start
+                # A list word just before, like 'in' or 'liste', goes with it
+                while first > 0 and spoken_words[first - 1] in words.list_words:
+                    first -= 1
+                at_start = all(w in words.filler for w in spoken_words[:first])
+                if not at_start and first == start:
+                    continue
+                rest = spoken_words[:first] + spoken_words[end:]
+                if keep_rest and not [w for w in rest if w not in words.filler]:
+                    continue
+                if best is None or len(name) > best[2]:
+                    best = (first, end, len(name), category)
+                break
+    if best is None:
+        return None, spoken
+    first, end, _length, category = best
+    return category, " ".join(spoken_words[:first] + spoken_words[end:])
+
+
+def find_matches(
+    ideas: list[dict[str, Any]],
+    spoken_words: list[str],
+    filler: frozenset[str],
+    category: str | None = None,
+) -> list[Match]:
+    """Return the open entries that fit, best first."""
+    matches = [
+        Match(idea, score(spoken_words, str(idea.get(ATTR_TEXT, "")), filler))
+        for idea in ideas
+        if idea.get(ATTR_STATUS) == "active"
+        and (category is None or idea.get(ATTR_CATEGORY) == category)
+    ]
+    matches = [match for match in matches if match.score >= MIN_SCORE]
+    matches.sort(key=lambda match: (-match.score, len(match.text)))
+    return matches
+
+
+def _close(matches: list[Match]) -> list[Match]:
+    """Return the matches that are about as good as the best one."""
+    if not matches:
+        return []
+    top = matches[0].score
+    return [match for match in matches if match.score > top - CLEAR_LEAD]
+
+
+def decide(
+    ideas: list[dict[str, Any]],
+    spoken: str,
+    categories: list[str],
+    words: DoneWords,
+) -> Decision:
+    """Decide what a spoken "done" means."""
+    category, rest = find_list(spoken, categories, words)
+    spoken_words = content_words(rest, words)
+    if not spoken_words:
+        return Decision(KIND_NONE, category=category, spoken=rest)
+    if category is not None:
+        matches = find_matches(ideas, spoken_words, words.filler, category)
+        if matches:
+            return _decide_among(matches, category)
+        # Perhaps the list was misheard or the entry sits somewhere else
+        elsewhere = find_matches(ideas, spoken_words, words.filler)
+        if elsewhere:
+            return Decision(
+                KIND_CONFIRM,
+                matches=elsewhere[:1],
+                category=category,
+                other_list=True,
+                spoken=rest,
+            )
+        return Decision(KIND_NONE, category=category, spoken=rest)
+
+    matches = find_matches(ideas, spoken_words, words.filler)
+    if not matches:
+        return Decision(KIND_NONE, spoken=rest)
+    close = _close(matches)
+    lists = list(dict.fromkeys(match.category for match in close))
+    if len(close) > 1 and len(lists) > 1:
+        return Decision(
+            KIND_CHOOSE_LIST, matches=close, lists=lists[:MAX_CHOICES], spoken=rest
+        )
+    return _decide_among(matches, None)
+
+
+def _decide_among(matches: list[Match], category: str | None) -> Decision:
+    """Decide among the matches of one list."""
+    close = _close(matches)
+    if len(close) > 1:
+        return Decision(
+            KIND_CHOOSE_ITEM, matches=close[:MAX_CHOICES], category=category
+        )
+    best = matches[0]
+    if best.score >= SURE_SCORE:
+        return Decision(KIND_DONE, matches=[best], category=category)
+    return Decision(KIND_CONFIRM, matches=[best], category=category)
+
+
+def pick_list(answer: str, lists: list[str], words: DoneWords) -> str | None:
+    """Return the list an answer names, by name or by its place in the question."""
+    index = pick_ordinal(answer, words)
+    if index is not None and index < len(lists):
+        return lists[index]
+    category, _rest = find_list(answer, lists, words, keep_rest=False)
+    if category is not None:
+        return category
+    said = content_words(answer, words) or words_of(answer)
+    best: tuple[float, str] | None = None
+    for name in lists:
+        value = score(said, name, words.filler)
+        if value >= MIN_SCORE and (best is None or value > best[0]):
+            best = (value, name)
+    return best[1] if best else None
+
+
+def pick_item(answer: str, matches: list[Match], words: DoneWords) -> Match | None:
+    """Return the entry an answer names, by its place in the question or its words."""
+    index = pick_ordinal(answer, words)
+    if index is not None and index < len(matches):
+        return matches[index]
+    said = content_words(answer, words)
+    if not said:
+        return None
+    scored = sorted(
+        ((score(said, match.text, words.filler), match) for match in matches),
+        key=lambda pair: -pair[0],
+    )
+    if not scored or scored[0][0] < MIN_SCORE:
+        return None
+    if len(scored) > 1 and scored[0][0] - scored[1][0] < 0.05:
+        return None
+    return scored[0][1]
+
+
+def pick_ordinal(answer: str, words: DoneWords) -> int | None:
+    """Return the place an answer names, like 'die zweite', counted from 0."""
+    for word in words_of(answer):
+        for index, group in enumerate(words.ordinals):
+            if word in group:
+                return index
+    return None
+
+
+def is_yes(answer: str, words: DoneWords) -> bool:
+    """Return whether an answer means yes."""
+    said = words_of(answer)
+    return bool(said) and said[0] in words.yes and not any(w in words.no for w in said)
+
+
+def is_no(answer: str, words: DoneWords) -> bool:
+    """Return whether an answer means no."""
+    return any(word in words.no for word in words_of(answer))
+
+
+def idea_ids(matches: list[Match]) -> list[str]:
+    """Return the IDs of the matched entries."""
+    return [str(match.idea.get(ATTR_ID)) for match in matches]
