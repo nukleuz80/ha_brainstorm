@@ -28,6 +28,8 @@ intents:
           - "brainstorm {text} (done | is done | completed)"
           - "(mark | tick off | check off) {text} [as done]"
           - "complete {text}"
+          - "{text} (bought | paid | cleaned | fixed)"
+          - "i (bought | paid | called) {text}"
   BrainstormUndo:
     data:
       - sentences:

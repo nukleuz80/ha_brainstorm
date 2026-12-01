@@ -450,3 +450,15 @@ def test_english_participles_and_numbers() -> None:
         decision = voice_done.decide(ideas, said, ["Shopping", "Garden"], words)
         assert decision.kind == voice_done.KIND_DONE, said
         assert decision.matches[0].text == entry
+
+
+@pytest.mark.parametrize(
+    ("pack", "sample"),
+    [(GERMAN, "{text} gekauft"), (GERMAN, "ich habe {text} angerufen"), (ENGLISH, "i bought {text}")],
+)
+def test_skill_knows_natural_done_sentences(pack: Any, sample: str) -> None:
+    """'Milch gekauft' reaches the done intent, not a new note (v2.0.0-beta.9)."""
+    intents = pack.skill_model["interactionModel"]["languageModel"]["intents"]
+    done = next(intent for intent in intents if intent["name"] == "DoneIntent")
+
+    assert sample in done["samples"]

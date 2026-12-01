@@ -28,6 +28,7 @@ intents:
           - "{text} (erledigt | ist erledigt | abhaken | erledigen)"
           - "brainstorm {text} (erledigt | ist erledigt | abhaken | erledigen)"
           - "erledige {text}"
+          - "[ich habe] {text} (gekauft | besorgt | gemacht | bezahlt | angerufen | geputzt | aufgeräumt)"
   BrainstormUndo:
     data:
       - sentences:

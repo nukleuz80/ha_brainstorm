@@ -962,6 +962,13 @@ INTERACTION_MODEL: dict = {
                         "list {text} done",
                         "i have done {text}",
                         "i finished {text}",
+                        "{text} bought",
+                        "i bought {text}",
+                        "{text} paid",
+                        "i paid {text}",
+                        "i called {text}",
+                        "{text} cleaned",
+                        "{text} fixed",
                     ],
                 },
                 {
