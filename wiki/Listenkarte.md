@@ -57,7 +57,7 @@ In jedem Notiztext funktioniert ein kleines Markdown:
 | `[Anleitung](https://example.com)` | anklickbarer Link |
 | `https://example.com` | wird automatisch ein Link |
 
-Mit **Intelligente Formatierung** (Allgemeine Einstellungen) werden gesprochene Notizen außerdem aufgeräumt: Füllwörter fallen weg, der Anfang wird großgeschrieben. Im **Glossar** stehen eigene Begriffe, einer pro Zeile (`Lenia`), oder Korrekturen (`fehler = Richtig`). Namen von Personen und Kategorien kennt Brainstorm von selbst.
+Mit **Intelligente Formatierung** (Allgemeine Einstellungen) werden gesprochene Notizen außerdem aufgeräumt: Füllwörter fallen weg, der Anfang wird großgeschrieben, Nomen ebenfalls; ein Adjektiv nach einer Präposition bleibt klein (*„An alten Fenstern arbeiten“*, seit v1.30.7). Im **Glossar** stehen eigene Begriffe, einer pro Zeile (`Lenia`), oder Korrekturen (`fehler = Richtig`). Namen von Personen und Kategorien kennt Brainstorm von selbst.
 
 ## Listenkarte
 

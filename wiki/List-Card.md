@@ -64,7 +64,7 @@ Every note supports a little Markdown:
 | `[Manual](https://example.com)` | clickable link |
 | `https://example.com` | becomes a link by itself |
 
-With **Smart Text Optimization** (General Settings) spoken notes are tidied up as well: filler words go, the start is capitalized. The **glossary** holds your own terms, one per line (`Lenia`), or corrections (`wrong = Right`). Names of people and categories are known automatically.
+With **Smart Text Optimization** (General Settings) spoken notes are tidied up as well: filler words go, the start is capitalized, German nouns as well; an adjective after a preposition stays lowercase (*„An alten Fenstern arbeiten“*, since v1.30.7). The **glossary** holds your own terms, one per line (`Lenia`), or corrections (`wrong = Right`). Names of people and categories are known automatically.
 
 ## List card
 

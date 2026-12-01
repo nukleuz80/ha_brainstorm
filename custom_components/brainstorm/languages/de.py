@@ -153,7 +153,8 @@ SPELL_CORRECTIONS: dict[str, str] = {
 
 # Common German nouns to ensure proper capitalization
 KNOWN_NOUNS: set[str] = {
-    "kinder", "kind", "flughafen", "bahnhof", "schule", "kita", "kindergarten",
+    "kinder", "kind", "wort", "satz", "flughafen", "bahnhof", "schule", "kita",
+    "kindergarten",
     "arzt", "zahnarzt", "termin", "krankenhaus", "apotheke", "tierarzt",
     "garten", "rasen", "rasenmäher", "hecke", "heckenschere", "blume", "blumen",
     "baum", "bäume", "rose", "rosen", "pflanze", "beet", "hochbeet",
@@ -336,6 +337,9 @@ _RE_FILLERS = re.compile(
     r"eigentlich|irgendwie|bitte|ja|doch|wohl|noch(?!\s+(?:einmal|ein|eine|einen|mehr)\b))\b",
     re.IGNORECASE,
 )
+# '„ja, mehr details“' must not leave '„ , mehr details“': a comma right after
+# an opening mark at the start of a word, not after a closing one (v1.30.7)
+_RE_COMMA_AFTER_OPENING = re.compile(r"(^|\s)([„‚(\[\"'])\s*,\s*")
 # A sentence with one of these words is still a sentence, not a short task
 _RE_SENTENCE_WORD = re.compile(
     rf"\b(?:ich|du|er|es|wir|ihr|man|dass|ob|wenn|weil|ist|sind|wird|werden|braucht|"
@@ -409,18 +413,67 @@ def _is_noun(word: str) -> bool:
     )
 
 
+_UMLAUTS = str.maketrans("äöü", "aou")
+
+
+def _is_dative_plural_noun(word: str, *, more_follows: bool) -> bool:
+    """Return whether a word is the dative plural of a known noun (v1.30.7).
+
+    'fenstern', 'kindern', 'möbeln' add an 'n' to a plural in -er or -el.
+    'wörtern', 'sätzen', 'freunden' or 'tagen' come from the singular, often
+    with an umlaut; as 'spielen' or 'arbeiten' are formed alike, such a word
+    only counts with more text after it, where the verb of the task stands.
+    """
+    if not word.endswith("n") or len(word) < 5:
+        return False
+    stem = word[:-1]
+    if stem.endswith(("er", "el")) and _is_noun(stem):
+        return True
+    if not more_follows:
+        return False
+    for ending in ("ern", "en"):
+        stem = word.removesuffix(ending)
+        if stem != word and len(stem) >= 3 and (
+            _is_noun(stem) or _is_noun(stem.translate(_UMLAUTS))
+        ):
+            return True
+    return False
+
+
+def _is_sure_adjective(word: str) -> bool:
+    """Return whether a word is an inflected adjective, 'alten' or 'günstigen'."""
+    for ending in ("en", "em", "er", "es", "e"):
+        stem = word.removesuffix(ending)
+        if stem != word and (
+            stem in _COMMON_ADJECTIVES or stem.endswith(_ADJECTIVE_SUFFIXES)
+        ):
+            return True
+    return False
+
+
 def _is_noun_after_preposition(
-    preposition: str, word: str, next_word: str | None = None
+    preposition: str,
+    word: str,
+    next_word: str | None = None,
+    *,
+    more_follows: bool = False,
 ) -> bool:
     """Return whether a word following a preposition should be capitalized."""
     if word in ARTICLES_AND_PRONOUNS or len(word) <= 2:
         return False
-    # An adjective in front of its noun ('mit neuen batterien')
+    # An adjective in front of its noun ('mit neuen batterien'); a sure adjective
+    # also before a dative plural the word list lacks ('an alten fenstern')
     if (
         next_word
         and word.endswith(("e", "en", "em", "er", "es"))
         and not _is_noun(word)
-        and _is_noun(next_word)
+        and (
+            _is_noun(next_word)
+            or (
+                _is_sure_adjective(word)
+                and _is_dative_plural_noun(next_word, more_follows=more_follows)
+            )
+        )
     ):
         return False
     if word in TIME_ADVERBS:
@@ -524,6 +577,7 @@ def _drop_fillers(text: str) -> str:
     """Remove words that carry no information in a short task."""
     s = _RE_NOCH_MAL.sub("nochmal", text)
     s = _RE_FILLERS.sub(" ", s)
+    s = _RE_COMMA_AFTER_OPENING.sub(r"\1\2", s)
     return re.sub(r"\s+", " ", s).strip(" ,")
 
 
@@ -602,14 +656,19 @@ def _is_ambiguous_plural_noun(word: str, previous: str) -> bool:
     return False
 
 
+_OPENING_PUNCTUATION = "\"'([<„“‚"
+_CLOSING_PUNCTUATION = "\"')]>.,!?:;“”‘"
+_PUNCTUATION = _OPENING_PUNCTUATION + _CLOSING_PUNCTUATION
+
+
 def _format_words(text: str) -> str:
     """Correct spelling and apply German capitalization, word by word."""
     words = text.split()
     formatted_words: list[str] = []
 
     for idx, w in enumerate(words):
-        prefix_punct = w[:len(w) - len(w.lstrip("\"'([<"))]
-        suffix_punct = w[len(w.rstrip("\"')]>.,!?:;")):]
+        prefix_punct = w[:len(w) - len(w.lstrip(_OPENING_PUNCTUATION))]
+        suffix_punct = w[len(w.rstrip(_CLOSING_PUNCTUATION)):]
         clean_w = w[len(prefix_punct):len(w) - len(suffix_punct)] if suffix_punct else w[len(prefix_punct):]
         lower_w = clean_w.lower()
 
@@ -624,11 +683,24 @@ def _format_words(text: str) -> str:
         elif _is_noun(lower_w) or _is_ambiguous_plural_noun(lower_w, words[idx - 1]):
             word_cap = capitalize_first(clean_w)
         elif (
+            idx > 1
+            and words[idx - 2].lower().strip(_PUNCTUATION) in PREPOSITION_TRIGGERS
+            and _is_sure_adjective(words[idx - 1].lower().strip(_PUNCTUATION))
+            and _is_dative_plural_noun(lower_w, more_follows=idx + 1 < len(words))
+        ):
+            # 'an alten fenstern': the noun after preposition and adjective
+            word_cap = capitalize_first(clean_w)
+        elif (
             words[idx - 1].lower() in PREPOSITION_TRIGGERS
             and _is_noun_after_preposition(
                 words[idx - 1].lower(),
                 lower_w,
-                words[idx + 1].lower().strip(".,!?:;") if idx + 1 < len(words) else None,
+                (
+                    words[idx + 1].lower().strip(_PUNCTUATION)
+                    if idx + 1 < len(words)
+                    else None
+                ),
+                more_follows=idx + 2 < len(words),
             )
         ):
             word_cap = capitalize_first(clean_w)
