@@ -45,16 +45,33 @@ async def async_setup_entry(
             ):
                 registry.async_remove(reg_entry.entity_id)
 
+    counters: dict[str, BrainstormCategoryCountSensor] = {}
+
     @callback
     def _sync_counters() -> None:
         """Add and remove counters when the categories changed."""
         current = set(store.categories)
+        # A renamed category keeps its counter, its entity ID and its history
+        for old in counted - current:
+            new_name = store.renamed_to.get(old)
+            if new_name in current and new_name not in counted:
+                counter = counters.pop(old, None)
+                if counter is not None:
+                    counter.follow_rename(
+                        new_name, _count_unique_id(entry.entry_id, new_name)
+                    )
+                    counters[new_name] = counter
+                    counted.discard(old)
+                    counted.add(new_name)
         new = [
             BrainstormCategoryCountSensor(store, category, entry.entry_id)
             for category in store.categories
             if category not in counted
         ]
+        counters.update({counter.category: counter for counter in new})
         removed = counted - current
+        for gone in removed:
+            counters.pop(gone, None)
         counted.clear()
         counted.update(current)
         if new:
@@ -163,6 +180,25 @@ class BrainstormCategoryCountSensor(SensorEntity):
             model="Brainstorm Hub",
             sw_version=store.integration_version,
         )
+
+    @property
+    def category(self) -> str:
+        """Return the category that is counted."""
+        return self._category
+
+    @callback
+    def follow_rename(self, category: str, unique_id: str) -> None:
+        """Count a renamed category, keeping the entity ID."""
+        if self.hass is not None and self.entity_id:
+            er.async_get(self.hass).async_update_entity(
+                self.entity_id, new_unique_id=unique_id
+            )
+        self._category = category
+        self._attr_unique_id = unique_id
+        pack = get_pack(self._store.hass.config.language)
+        self._attr_name = pack.msg("sensor_category_count", category=category)
+        if self.hass is not None:
+            self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
         """Follow the store."""

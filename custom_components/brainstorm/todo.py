@@ -58,16 +58,33 @@ async def async_setup_entry(
             if reg_entry.domain == "todo" and reg_entry.unique_id not in valid_ids:
                 registry.async_remove(reg_entry.entity_id)
 
+    lists: dict[str, BrainstormTodoList] = {}
+
     @callback
     def _sync_entities() -> None:
         """Add and remove todo list entities when categories changed."""
         current = set(store.categories)
+        # A renamed category keeps its list and entity ID
+        for old in existing_categories - current:
+            new_name = store.renamed_to.get(old)
+            if new_name in current and new_name not in existing_categories:
+                todo_list = lists.pop(old, None)
+                if todo_list is not None:
+                    todo_list.follow_rename(
+                        new_name, _todo_unique_id(entry.entry_id, new_name)
+                    )
+                    lists[new_name] = todo_list
+                    existing_categories.discard(old)
+                    existing_categories.add(new_name)
         new_entities = [
             BrainstormTodoList(store, cat, entry.entry_id)
             for cat in store.categories
             if cat not in existing_categories
         ]
+        lists.update({todo_list.category: todo_list for todo_list in new_entities})
         removed = existing_categories - current
+        for gone in removed:
+            lists.pop(gone, None)
         existing_categories.clear()
         existing_categories.update(current)
         if new_entities:
@@ -129,6 +146,24 @@ class BrainstormTodoList(TodoListEntity):
             model="Brainstorm Hub",
             sw_version=store.integration_version,
         )
+
+    @property
+    def category(self) -> str:
+        """Return the category the list shows."""
+        return self._category
+
+    @callback
+    def follow_rename(self, category: str, unique_id: str) -> None:
+        """Show a renamed category, keeping the entity ID."""
+        if self.hass is not None and self.entity_id:
+            er.async_get(self.hass).async_update_entity(
+                self.entity_id, new_unique_id=unique_id
+            )
+        self._category = category
+        self._attr_unique_id = unique_id
+        self._attr_name = category
+        if self.hass is not None:
+            self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
         """Register listener when added to hass."""

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.brainstorm.config_flow import (
     rename_in_options,
@@ -101,3 +102,73 @@ def test_settings_follow_the_new_name() -> None:
         "todo_sync": {"Vorhaben": "todo.web"},
         "sensor_rules": [{"sensor_category": "Vorhaben", "entity_id": "sensor.x"}],
     }
+
+
+async def test_list_and_counter_keep_their_entity_ids(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Dashboards and automations keep working after a rename (2.0)."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("Projekte")
+    await store.async_add_idea("Website bauen", category="Projekte")
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+
+    def entity_ids() -> dict[str, str]:
+        return {
+            reg.unique_id: reg.entity_id
+            for reg in er.async_entries_for_config_entry(registry, entry.entry_id)
+        }
+
+    before = entity_ids()
+    todo_id = before[f"{entry.entry_id}_todo_projekte"]
+    count_id = before[f"{entry.entry_id}_count_projekte"]
+
+    assert await store.async_rename_category("Projekte", "Vorhaben")
+    await hass.async_block_till_done()
+
+    after = entity_ids()
+    assert after[f"{entry.entry_id}_todo_vorhaben"] == todo_id
+    assert after[f"{entry.entry_id}_count_vorhaben"] == count_id
+    assert f"{entry.entry_id}_todo_projekte" not in after
+    assert len(after) == len(before)
+    assert hass.states.get(todo_id).state == "1"
+    assert hass.states.get(count_id).state == "1"
+    assert hass.states.get(count_id).attributes["category"] == "Vorhaben"
+
+    # And back again
+    assert await store.async_rename_category("Vorhaben", "Projekte")
+    await hass.async_block_till_done()
+    assert entity_ids() == before
+
+
+async def test_renaming_in_the_settings_keeps_the_entity_ids(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """The reload after saving the settings finds the moved entities."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("Projekte")
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    todo_id = registry.async_get_entity_id(
+        "todo", "brainstorm", f"{entry.entry_id}_todo_projekte"
+    )
+    names = ", ".join(
+        "Vorhaben" if name == "Projekte" else name for name in store.categories
+    )
+
+    await _submit_categories(hass, entry, edit_categories=names)
+    await hass.async_block_till_done()
+
+    assert (
+        registry.async_get_entity_id(
+            "todo", "brainstorm", f"{entry.entry_id}_todo_vorhaben"
+        )
+        == todo_id
+    )
+    assert hass.states.get(todo_id) is not None
+    assert len(hass.states.async_entity_ids("todo")) == len(
+        entry.runtime_data.categories
+    )

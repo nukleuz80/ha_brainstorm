@@ -413,6 +413,9 @@ class BrainstormStore:
         self._templates: list[dict[str, Any]] = []
         self._categories: list[str] = list(self._pack().default_categories)
         self._category_icons: dict[str, str] = {}
+        # Old name -> new name of renamed categories, so that their to-do list
+        # and counter keep their entity IDs (2.0)
+        self.renamed_to: dict[str, str] = {}
         self._category_colors: dict[str, str] = {}
         self._listeners: list[Callable[[], None]] = []
         self._revision = 0
@@ -4641,6 +4644,11 @@ class BrainstormStore:
             return False
 
         self._categories[self._categories.index(old)] = new
+        self.renamed_to = {
+            before: new if after == old else after
+            for before, after in self.renamed_to.items()
+        }
+        self.renamed_to[old] = new
         for store in (self._category_icons, self._category_colors):
             if old in store:
                 store[new] = store.pop(old)
