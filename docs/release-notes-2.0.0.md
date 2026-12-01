@@ -32,7 +32,7 @@ Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol 
 
 ## Enthalten aus 1.30.x
 
-1.30.8 (leere Liste bei Reaktionen mit Privatsphäre) und 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend).
+1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend) und 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen).
 
 ---
 
