@@ -58,4 +58,4 @@ Every standard waste type of Waste Collection Schedule 3.0 gets its sign.
 
 ## Included from 1.30.x
 
-1.30.8 (empty list with reactions under privacy), 1.30.9 (times like "five to one", "today at eleven" in the evening), 1.30.10 (renaming a category keeps its notes and settings), 1.30.11 (a removed category forgets its shares), 1.30.12 (no note stays hidden after removing) 1.30.13 (one category per name, whatever the capitals) and 1.30.14 (import keeps the done date).
+1.30.8 (empty list with reactions under privacy), 1.30.9 (times like "five to one", "today at eleven" in the evening), 1.30.10 (renaming a category keeps its notes and settings), 1.30.11 (a removed category forgets its shares), 1.30.12 (no note stays hidden after removing), 1.30.13 (one category per name, whatever the capitals) and 1.30.14 (import keeps the done date).
