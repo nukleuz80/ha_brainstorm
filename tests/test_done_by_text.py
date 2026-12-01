@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 import voluptuous as vol
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 
 from custom_components.brainstorm import voice_dialog, voice_done
 from custom_components.brainstorm.const import DOMAIN
@@ -118,3 +120,29 @@ async def test_a_whole_document_is_refused(
 
     with pytest.raises(vol.Invalid):
         await _done(hass, "Milch " * 100)
+
+
+async def test_private_entries_of_others_stay_open(
+    hass: HomeAssistant, setup_entry: SetupEntry, hass_admin_user: Any
+) -> None:
+    """With privacy, a person cannot tick off someone else's private entry."""
+    other = await hass.auth.async_create_user("Gast")
+    entry = await setup_entry(
+        options={"privacy_enabled": True, "privacy_owner": other.id}
+    )
+    store = entry.runtime_data
+    milk = await store.async_add_idea("Milch", category="Einkauf")
+    store.get_idea(milk["id"])["owner"] = other.id
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        "done_by_text",
+        {"text": "Milch gekauft", "language": "de"},
+        blocking=True,
+        return_response=True,
+        context=Context(user_id=hass_admin_user.id),
+    )
+
+    assert response["result"] == "none"
+    assert "Milch" not in str(response.get("candidates", ""))
+    assert store.get_idea(milk["id"])["status"] == "active"
