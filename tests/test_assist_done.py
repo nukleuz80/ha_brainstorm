@@ -10,8 +10,10 @@ import yaml
 from hassil import Intents, recognize_best
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import intent
+from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.brainstorm import assist
+from custom_components.brainstorm.const import EVENT_IDEA_COMPLETED
 
 from .conftest import SetupEntry
 
@@ -194,3 +196,25 @@ async def test_any_list_name_after_liste_reads_that_list(
     answer = await _say(hass, assist.INTENT_ANSWER, brainstorm_list="einkauf")
 
     assert "Milch" in answer
+
+
+async def test_ticking_off_by_voice_names_the_person(
+    hass: HomeAssistant, setup_entry: SetupEntry, hass_admin_user: Any
+) -> None:
+    """The completed event carries who spoke, so the logbook can show it."""
+    entry = await setup_entry()
+    await entry.runtime_data.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    events = async_capture_events(hass, EVENT_IDEA_COMPLETED)
+
+    await intent.async_handle(
+        hass,
+        "test",
+        assist.INTENT_DONE,
+        {"text": {"value": "zahnarzt anrufen"}},
+        language="de",
+        context=Context(user_id=hass_admin_user.id),
+    )
+    await hass.async_block_till_done()
+
+    assert len(events) == 1
+    assert events[0].context.user_id == hass_admin_user.id

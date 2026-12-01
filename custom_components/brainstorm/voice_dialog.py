@@ -12,6 +12,8 @@ import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.core import Context
+
 from . import voice_done
 from .const import ATTR_ID, ATTR_STATUS, ATTR_TEXT
 from .languages.common import LanguagePack
@@ -128,7 +130,7 @@ class DoneDialog:
             idea = self._ideas.last_reminded_idea(user_id)
             if idea is None or not self._ideas.can_edit(idea, user_id):
                 return Reply(pack.msg("skill_not_found"))
-            return await self._async_complete(idea, key, pack)
+            return await self._async_complete(idea, key, pack, user_id)
         ideas = [
             idea
             for idea in self._ideas.visible_ideas(user_id)
@@ -137,7 +139,7 @@ class DoneDialog:
         decision = voice_done.decide(
             ideas, cleaned, self._ideas.categories, done_words(pack)
         )
-        return await self._async_act_on(decision, key, pack)
+        return await self._async_act_on(decision, key, pack, user_id)
 
     async def async_answer(
         self,
@@ -185,7 +187,9 @@ class DoneDialog:
                 in_list = [m for m in matches if m.category == category]
                 del self._questions[key]
                 if len(in_list) == 1:
-                    return await self._async_complete(in_list[0].idea, key, pack)
+                    return await self._async_complete(
+                        in_list[0].idea, key, pack, user_id
+                    )
                 return await self._async_act_on(
                     voice_done.Decision(
                         voice_done.KIND_CHOOSE_ITEM,
@@ -194,10 +198,11 @@ class DoneDialog:
                     ),
                     key,
                     pack,
+                    user_id,
                 )
         if chosen is not None:
             del self._questions[key]
-            return await self._async_complete(chosen.idea, key, pack)
+            return await self._async_complete(chosen.idea, key, pack, user_id)
         if question.asked_again:
             del self._questions[key]
             return Reply(pack.msg("done_cancelled"))
@@ -219,15 +224,23 @@ class DoneDialog:
             or not self._ideas.can_edit(idea, user_id)
         ):
             return Reply(pack.msg("done_nothing_to_undo"))
-        await self._ideas.async_update_idea(idea[ATTR_ID], status="active")
+        await self._ideas.async_update_idea(
+            idea[ATTR_ID], status="active", context=Context(user_id=user_id)
+        )
         return Reply(pack.msg("done_undone", text=idea.get(ATTR_TEXT)))
 
     async def _async_act_on(
-        self, decision: voice_done.Decision, key: str, pack: LanguagePack
+        self,
+        decision: voice_done.Decision,
+        key: str,
+        pack: LanguagePack,
+        user_id: str | None = None,
     ) -> Reply:
         """Tick off, ask or report, as the decision says."""
         if decision.kind == voice_done.KIND_DONE:
-            return await self._async_complete(decision.matches[0].idea, key, pack)
+            return await self._async_complete(
+                decision.matches[0].idea, key, pack, user_id
+            )
         if decision.kind == voice_done.KIND_NONE:
             spoken = decision.spoken or "?"
             if decision.category:
@@ -247,10 +260,19 @@ class DoneDialog:
         return Reply(question, asks=True)
 
     async def _async_complete(
-        self, idea: dict[str, Any], key: str, pack: LanguagePack
+        self,
+        idea: dict[str, Any],
+        key: str,
+        pack: LanguagePack,
+        user_id: str | None = None,
     ) -> Reply:
-        """Tick off an entry and remember it for "undo"."""
-        await self._ideas.async_update_idea(idea[ATTR_ID], status="completed")
+        """Tick off an entry and remember it for "undo".
+
+        The person goes along as context, so the logbook shows who it was.
+        """
+        await self._ideas.async_update_idea(
+            idea[ATTR_ID], status="completed", context=Context(user_id=user_id)
+        )
         self._last_done[key] = _LastDone(idea[ATTR_ID])
         spoken = voice_done.spoken_text(str(idea.get(ATTR_TEXT, "")))
         return Reply(pack.msg("skill_done", text=spoken))
