@@ -10,7 +10,7 @@ Standardmäßig sehen alle Benutzer deines Home Assistant alle Einträge. Unter 
 
 - **Eingeschaltet:** Jeder Eintrag gehört der Person, die ihn angelegt hat, und nur sie sowie Personen mit Freigabe sehen ihn.
 - **Einzelne Einträge:** Eintrag lange drücken ➔ **👥 Freigeben**, pro Person *Ansehen* oder *Bearbeiten*, oder für *Alle Benutzer*.
-- **Kategorien:** Kategorie auswählen ➔ **👥 … freigeben**. Das gilt für deine eigenen Einträge darin, auch für spätere.
+- **Kategorien:** Kategorie auswählen ➔ **👥 … freigeben**. Das gilt für deine eigenen Einträge darin, auch für spätere. Umbenennen behält die Freigabe; wer die Kategorie löscht, beendet sie, und eine später gleichnamige neue Kategorie ist wieder privat (seit v1.30.11).
 - **Mehrere Einträge:** **☑️ Auswählen**, dann auf einmal erledigen, verschieben, freigeben oder löschen. Das geht auch ohne Privatsphäre.
 - **Rechte:** *Bearbeiten* erlaubt Ändern und Abhaken. Löschen und Weitergeben bleiben beim Besitzer.
 - **In fremde Listen schreiben:** Gibt dir jemand eine Kategorie persönlich mit *Bearbeiten* frei, landen deine neuen Einträge darin in seiner Liste und gehören ihm. Das gilt auch für Unteraufgaben zu seinen Einträgen. Eine Freigabe für *Alle Benutzer* zählt dafür nicht, und haben dir mehrere Personen dieselbe Kategorie freigegeben, bleibt der Eintrag deiner.
