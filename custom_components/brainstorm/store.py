@@ -4601,6 +4601,28 @@ class BrainstormStore:
         self._notify_listeners()
         return True
 
+    def _forget_category(self, name: str) -> None:
+        """Drop what belonged to a removed category.
+
+        A category made again with the same name starts afresh: above all it
+        is not shared with the people the old one was shared with.
+        """
+        self._category_icons.pop(name, None)
+        self._category_colors.pop(name, None)
+        self._drawings.pop(name, None)
+        self._learned = {w: c for w, c in self._learned.items() if c != name}
+        for shares in self._category_shares.values():
+            shares.pop(name, None)
+        self._voting.pop(name, None)
+        if self._rounds.pop(name, None) is not None:
+            if cancel := self._round_timers.pop(name, None):
+                cancel()
+        # Tabs follow their notes to the Inbox
+        for tab in self._map_tabs:
+            if tab["category"] == name:
+                tab["category"] = "Inbox"
+                self._map_tabs_rev += 1
+
     async def async_remove_category(self, category_name: str) -> bool:
         """Remove a category and reassign ideas to Inbox."""
         clean_name = category_name.strip()
@@ -4608,15 +4630,7 @@ class BrainstormStore:
             return False
 
         self._categories.remove(clean_name)
-        self._category_icons.pop(clean_name, None)
-        self._category_colors.pop(clean_name, None)
-        self._drawings.pop(clean_name, None)
-        self._learned = {w: c for w, c in self._learned.items() if c != clean_name}
-        # Tabs follow their notes to the Inbox
-        for tab in self._map_tabs:
-            if tab["category"] == clean_name:
-                tab["category"] = "Inbox"
-                self._map_tabs_rev += 1
+        self._forget_category(clean_name)
         # Move remaining ideas to Inbox
         for idea in self._ideas.values():
             if idea.get(ATTR_CATEGORY) == clean_name:
@@ -4729,6 +4743,8 @@ class BrainstormStore:
             cleaned.remove("Inbox")
             cleaned.insert(0, "Inbox")
 
+        for gone in [c for c in self._categories if c not in cleaned]:
+            self._forget_category(gone)
         self._categories = cleaned
 
         # Reassign ideas from deleted categories to Inbox

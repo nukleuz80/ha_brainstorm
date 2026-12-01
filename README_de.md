@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.10-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.11-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.11`** | 01.12.2026 | **🔒 Gelöschte Kategorie vergisst ihre Freigaben.** Wird eine gelöschte Kategorie später mit demselben Namen neu angelegt, ist sie nicht mehr automatisch für die Personen freigegeben, mit denen die alte geteilt war. Auch eine laufende verdeckte Runde und die Abstimmung der Kategorie werden beendet. Gilt für das Löschfeld und die Kommaliste. |
 | **`v1.30.10`** | 01.12.2026 | **🏷️ Umbenennen behält die Notizen.** Wer unter *Einstellungen › Kategorien verwalten* in der Liste einen Namen änderte, etwa „Projekte“ zu „Vorhaben“, schob alle Notizen dieser Kategorie in die Inbox. Jetzt ziehen Notizen, Symbol, Farbe, Zeichnung, Map-Reiter, Freigaben, gelernte Wörter und eine laufende Runde mit um, ebenso Einstellungen wie Standardkategorie, Abfall-, Bring!- oder Batterie-Kategorie, Kalender-Kategorien, verbundene To-do-Listen und Sensor-Aufgaben. Umsortieren, Hinzufügen und Löschen in der Liste bleiben, wie sie sind. |
 | **`v1.30.9`** | 01.12.2026 | **🕐 „Fünf vor eins“ und „zwölf Uhr fünfundfünfzig“.** *„Erinnere mich heute um fünf vor eins an die Kinder“* wurde 17:00, *„heute um zwölf Uhr fünfundfünfzig“* 12:00, also schon vorbei. Jetzt versteht Brainstorm Minuten vor und nach einer Stunde (*zehn nach drei*, *fünf vor halb drei*, *fünf nach halb vier*) und Minuten als Wort bis 59. Eine Stunde, die heute schon vorbei ist, gilt am Abend: *„heute um elf“* mittags gesagt ist 23:00. Eine geschriebene Uhrzeit wie *5:30* und Wörter wie *morgens* bleiben, wie sie sind. |
 | **`v1.30.8`** | 01.12.2026 | **🛠️ Liste bleibt nicht mehr leer.** Hatte eine Notiz eine Reaktion (👍, ❤️ …), zeigte die Karte bei eingeschalteter Privatsphäre *„0 Ideen“* und nur eine Kategorie, weil das Laden der eigenen Einträge abbrach. Jetzt lädt die Liste wieder vollständig. |
