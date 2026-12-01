@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.brainstorm import voice_dialog, voice_done
@@ -609,3 +611,67 @@ def test_free_text_with_a_done_form_ticks_off(
     decision = voice_done.decide(ideas, spoken, CATEGORIES, words)
 
     assert decision.kind == voice_done.KIND_DONE
+
+
+async def test_undo_expires_after_five_minutes(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """A late 'rückgängig' leaves the entry ticked off."""
+    entry = await _setup(hass, setup_entry)
+    store = entry.runtime_data
+    idea = await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    client = await hass_client_no_auth()
+    await _say(client, entry, "done", "zahnarzt anrufen")
+
+    later = time.monotonic() + voice_dialog.UNDO_SECONDS + 1
+    with patch.object(voice_dialog.time, "monotonic", return_value=later):
+        answer = await _say(client, entry, "undo")
+
+    assert "nichts" in answer["speech"]
+    assert store.get_idea(idea["id"])["status"] == "completed"
+
+
+async def test_undo_after_the_entry_was_deleted(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """Undo of an entry deleted meanwhile answers instead of failing."""
+    entry = await _setup(hass, setup_entry)
+    store = entry.runtime_data
+    idea = await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    client = await hass_client_no_auth()
+    await _say(client, entry, "done", "zahnarzt anrufen")
+    await store.async_delete_idea(idea["id"])
+
+    answer = await _say(client, entry, "undo")
+
+    assert answer["speech"]
+    assert store.get_idea(idea["id"]) is None
+
+
+async def test_undo_of_a_repeating_entry_takes_back_the_next_round(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """'Rückgängig' after a weekly entry leaves one open entry, not two."""
+    entry = await _setup(hass, setup_entry)
+    store = entry.runtime_data
+    idea = await store.async_add_idea(
+        "Müll rausbringen", category="Alltag", due=dt_util.now() + timedelta(days=1)
+    )
+    await store.async_update_idea(idea["id"], repeat="weekly", update_repeat=True)
+    client = await hass_client_no_auth()
+
+    await _say(client, entry, "done", "müll rausbringen")
+    await _say(client, entry, "undo")
+
+    open_ones = [
+        i
+        for i in store.ideas
+        if i["text"] == "Müll rausbringen" and i["status"] == "active"
+    ]
+    assert [i["id"] for i in open_ones] == [idea["id"]]
