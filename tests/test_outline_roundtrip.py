@@ -6,8 +6,11 @@ import random
 from xml.sax.saxutils import quoteattr
 
 import pytest
+from homeassistant.core import HomeAssistant
 
 from custom_components.brainstorm.outline import parse_outline
+
+from .conftest import SetupEntry
 
 WORDS = ["Milch", "Garage", "Äpfel & Birnen", "<b>fett</b>", '"zitiert"', "50 %"]
 WORDS += ["#tag", "Größe 1,5 kg", "C++", "a > b", "Haus-Garten", "😀 Party"]
@@ -61,3 +64,37 @@ def test_a_random_tree_reads_back_the_same(seed: int, writer: object) -> None:
     parsed = parse_outline(writer(nodes))
 
     assert [(n.text, n.depth, n.done, n.description) for n in parsed] == nodes
+
+
+@pytest.mark.parametrize("seed", range(30))
+async def test_an_imported_tree_keeps_its_shape(
+    hass: HomeAssistant, setup_entry: SetupEntry, seed: int
+) -> None:
+    """Notes come in below the right parent, in the order of the outline."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    nodes = _tree(random.Random(seed))
+
+    added = await store.async_import_outline(parse_outline(_opml(nodes)), "Alltag")
+
+    assert [idea["text"] for idea in added] == [text for text, *_ in nodes]
+    ideas = {idea["id"]: idea for idea in store.ideas}
+
+    def depth_of(idea: dict) -> int:
+        depth = 0
+        while idea.get("parent_id"):
+            idea = ideas[idea["parent_id"]]
+            depth += 1
+        return depth
+
+    for idea, (_, depth, done, description) in zip(added, nodes, strict=True):
+        stored = ideas[idea["id"]]
+        assert depth_of(stored) == depth
+        assert (stored["status"] == "completed") == done
+        assert stored.get("description") == description
+        assert stored["category"] == "Alltag"
+    # Siblings keep the outline's order
+    for parent in [None, *ideas]:
+        children = [i for i in added if ideas[i["id"]].get("parent_id") == parent]
+        orders = [ideas[i["id"]]["order"] for i in children]
+        assert orders == sorted(orders), parent
