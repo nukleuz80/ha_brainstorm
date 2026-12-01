@@ -24,7 +24,7 @@ Jede Kategorie hat einen Sensor mit ihren offenen Einträgen (`sensor.brainstorm
 
 ## 🏷️ Einstellungen
 
-„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst.
+„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst. Eine umbenannte Kategorie behält ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID, Dashboards und Automationen laufen weiter.
 
 ## 🗑️ Abfallkalender
 
@@ -50,7 +50,7 @@ Just say what you have done, on an Echo with your own skill or with Home Assista
 
 ## 🏷️ Settings
 
-"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**.
+"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**. A renamed category keeps its to-do list and counter with the same entity ID.
 
 ## 🗑️ Waste calendar
 
