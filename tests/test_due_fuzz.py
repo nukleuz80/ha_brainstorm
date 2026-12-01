@@ -153,3 +153,23 @@ def test_a_bare_time_after_a_date_stays_in_the_text() -> None:
 
     assert due is not None and due.year == 2026
     assert "15:30" in left
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "rest"),
+    [
+        ("dentist on 12/1 at 10", datetime(2026, 12, 1, 10, 0), "dentist"),
+        ("dentist on 12/1 10 am", datetime(2026, 12, 1, 10, 0), "dentist"),
+        ("party 12/31/2026 at 8 pm", datetime(2026, 12, 31, 20, 0), "party"),
+        ("dentist on 12/1/27", datetime(2027, 12, 1, 9, 0), "dentist"),
+        ("buy 1/2 kg flour", None, "buy 1/2 kg flour"),
+        ("dentist on 13/45", None, "dentist on 13/45"),
+    ],
+)
+def test_english_numeric_dates(text: str, expected: datetime | None, rest: str) -> None:
+    """'on 12/1' is a date; '1/2 kg' stays a fraction (v1.30.16)."""
+    zone = ZoneInfo("Europe/Berlin")
+    due, left = en.parse_due(text, datetime(2026, 11, 20, 9, 0, tzinfo=zone))
+
+    assert due == (expected.replace(tzinfo=zone) if expected else None)
+    assert left == rest

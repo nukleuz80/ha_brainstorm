@@ -414,6 +414,13 @@ _RE_NEXT_WEEK = re.compile(r"\b(?:next|coming)\s+week\b", re.I)
 _RE_WEEKDAY = re.compile(
     r"\b(?:(?:on|next|this|coming)\s+)?(" + "|".join(_WEEKDAYS) + r")\b(?!s\b|'s)", re.I
 )
+# Month/day as in the US; only after "on" or with a year, so that
+# "1/2 kg flour" stays a fraction
+_RE_NUMERIC_DATE = re.compile(
+    r"\bon\s+(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\b(?!/)"
+    r"|\b(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b(?!/)",
+    re.I,
+)
 _RE_MONTH_DATE = re.compile(
     rf"\b(?:on\s+)?(?:the\s+)?{_ORDINAL}\s+(?:of\s+)?({_MONTH})\b"
     rf"|\b(?:on\s+)?({_MONTH})\s+(?:the\s+)?{_ORDINAL}\b(?!\s*(?:am|pm|o'clock)\b)",
@@ -630,7 +637,18 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     else:
         day: date | None = None
         month_day = 0
-        if match := take(_RE_MONTH_DATE):
+        if match := take(_RE_NUMERIC_DATE):
+            month_, day_, year_ = (
+                match.groups()[:3] if match.group(1) else match.groups()[3:]
+            )
+            day = _date_in_future(now, int(day_), int(month_))
+            if day is not None and year_:
+                year = int(year_) + (2000 if len(year_) == 2 else 0)
+                try:
+                    day = day.replace(year=year)
+                except ValueError:
+                    day = None
+        elif match := take(_RE_MONTH_DATE):
             number = match.group(1) or match.group(4)
             month = (match.group(2) or match.group(3)).lower()
             day = _date_in_future(now, int(number), _MONTHS.index(month) + 1)
