@@ -20,9 +20,40 @@ intents:
           - "[read] [me] [the] brainstorm [notes | ideas | entries] [in | from] [category] {brainstorm_category}"
           - "what is in [category] {brainstorm_category} [in brainstorm]"
           - "what did i note in [category] {brainstorm_category}"
+  # From 2.0 Brainstorm brings these three intents itself, without intent_script.
+  BrainstormDone:
+    data:
+      - sentences:
+          - "{text} (done | is done | completed)"
+          - "brainstorm {text} (done | is done | completed)"
+          - "(mark | tick off | check off) {text} [as done]"
+          - "complete {text}"
+  BrainstormUndo:
+    data:
+      - sentences:
+          - "[brainstorm] undo [that]"
+          - "[brainstorm] not done after all"
+  BrainstormAnswer:
+    data:
+      - sentences:
+          - "{answer}"
+          - "[the] list {brainstorm_category}"
+          - "{brainstorm_category}"
 lists:
   text:
     wildcard: true
+  answer:
+    values:
+      - in: "(yes | yes please | yeah | right | correct)"
+        out: "yes"
+      - in: "(no | no thanks | wrong | cancel)"
+        out: "no"
+      - in: "[the] first [one]"
+        out: "first"
+      - in: "[the] second [one]"
+        out: "second"
+      - in: "[the] third [one]"
+        out: "third"
   # Adjust "out" to the names of your categories
   brainstorm_category:
     values:

@@ -1,0 +1,149 @@
+"""Tick off entries by voice with Assist (v2.0.0-beta.6)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from hassil import Intents, recognize_best
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.helpers import intent
+
+from custom_components.brainstorm import assist
+
+from .conftest import SetupEntry
+
+EXAMPLES = Path(__file__).parent.parent / "examples" / "custom_sentences"
+
+
+def _intents(language: str) -> Intents:
+    """Return the example sentences of a language."""
+    with (EXAMPLES / language / "brainstorm.yaml").open(encoding="utf-8") as file:
+        return Intents.from_dict(yaml.safe_load(file))
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence", "intent_name", "slots"),
+    [
+        (
+            "de",
+            "zahnarzt anrufen erledigt",
+            "BrainstormDone",
+            {"text": "zahnarzt anrufen"},
+        ),
+        (
+            "de",
+            "liste alltag zahnarzt erledigt",
+            "BrainstormDone",
+            {"text": "liste alltag zahnarzt"},
+        ),
+        ("de", "brainstorm zahnarzt erledigt", "BrainstormDone", {"text": "zahnarzt"}),
+        ("de", "erledige den müll", "BrainstormDone", {"text": "den müll"}),
+        ("de", "rückgängig", "BrainstormUndo", {}),
+        ("de", "ja", "BrainstormAnswer", {"answer": "yes"}),
+        ("de", "die zweite", "BrainstormAnswer", {"answer": "zweite"}),
+        ("de", "liste alltag", "BrainstormAnswer", {"brainstorm_category": "Alltag"}),
+        ("de", "notiere zahnarzt", "BrainstormAddIdea", {"text": "zahnarzt"}),
+        ("en", "mark dentist as done", "BrainstormDone", {"text": "dentist"}),
+        ("en", "brainstorm dentist done", "BrainstormDone", {"text": "dentist"}),
+        ("en", "the second one", "BrainstormAnswer", {"answer": "second"}),
+        ("en", "undo", "BrainstormUndo", {}),
+    ],
+)
+def test_example_sentences(
+    language: str, sentence: str, intent_name: str, slots: dict[str, str]
+) -> None:
+    """The example sentences reach the right intent with the right slots."""
+    result = recognize_best(sentence, _intents(language))
+
+    assert result is not None
+    assert result.intent.name == intent_name
+    assert {name: entity.value for name, entity in result.entities.items()} == slots
+
+
+async def _say(
+    hass: HomeAssistant, intent_type: str, language: str = "de", **slots: str
+) -> str:
+    """Handle an intent like Assist does and return the spoken answer."""
+    response = await intent.async_handle(
+        hass,
+        "conversation",
+        intent_type,
+        {name: {"value": value} for name, value in slots.items()},
+        context=Context(),
+        language=language,
+        device_id="satellite-kueche",
+    )
+    speech: dict[str, Any] = response.speech["plain"]
+    return str(speech["speech"])
+
+
+async def test_done_and_undo(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """A clear match is ticked off at once and comes back with undo."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    idea = await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+
+    answer = await _say(hass, assist.INTENT_DONE, text="zahnarzt")
+    assert "Zahnarzt anrufen" in answer
+    assert store.get_idea(idea["id"])["status"] == "completed"
+
+    await _say(hass, assist.INTENT_UNDO)
+    assert store.get_idea(idea["id"])["status"] == "active"
+
+
+async def test_question_keeps_listening_and_takes_the_answer(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Two lists with the same word: Assist asks with a question mark."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("Arbeit")
+    home = await store.async_add_idea("Licht im Flur reparieren", category="Alltag")
+    work = await store.async_add_idea("Licht im Büro reparieren", category="Arbeit")
+
+    question = await _say(hass, assist.INTENT_DONE, text="licht")
+    assert question.rstrip().endswith("?")
+
+    await _say(hass, assist.INTENT_ANSWER, brainstorm_category="Arbeit")
+    assert store.get_idea(work["id"])["status"] == "completed"
+    assert store.get_idea(home["id"])["status"] == "active"
+
+
+async def test_answer_without_question(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """A lone 'ja' changes nothing."""
+    entry = await setup_entry()
+    idea = await entry.runtime_data.async_add_idea(
+        "Zahnarzt anrufen", category="Alltag"
+    )
+
+    assert await _say(hass, assist.INTENT_ANSWER, answer="yes") == "Okay."
+    assert entry.runtime_data.get_idea(idea["id"])["status"] == "active"
+
+
+async def test_english(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """The answers follow the language of Assist."""
+    entry = await setup_entry()
+    idea = await entry.runtime_data.async_add_idea(
+        "Call the dentist", category="Alltag"
+    )
+
+    answer = await _say(hass, assist.INTENT_DONE, language="en", text="dentist")
+    assert "Call the dentist" in answer
+    assert entry.runtime_data.get_idea(idea["id"])["status"] == "completed"
+
+
+async def test_intents_go_away_on_unload(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Unloading Brainstorm removes its intents."""
+    entry = await setup_entry()
+    assert assist.INTENT_DONE in {h.intent_type for h in intent.async_get(hass)}
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+    assert assist.INTENT_DONE not in {h.intent_type for h in intent.async_get(hass)}

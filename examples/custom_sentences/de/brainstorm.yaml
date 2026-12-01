@@ -21,9 +21,39 @@ intents:
           - "was steht in [kategorie] {brainstorm_category} [in brainstorm]"
           - "was habe ich in [kategorie] {brainstorm_category} [notiert]"
           - "was habe ich in [kategorie] {brainstorm_category} auf brainstorm"
+  # Ab 2.0 bringt Brainstorm diese drei Intents selbst mit, ohne intent_script.
+  BrainstormDone:
+    data:
+      - sentences:
+          - "{text} (erledigt | ist erledigt | abhaken | erledigen)"
+          - "brainstorm {text} (erledigt | ist erledigt | abhaken | erledigen)"
+          - "erledige {text}"
+  BrainstormUndo:
+    data:
+      - sentences:
+          - "[brainstorm] [mach] [das] rückgängig"
+          - "[brainstorm] doch nicht erledigt"
+  BrainstormAnswer:
+    data:
+      - sentences:
+          - "{answer}"
+          - "liste {brainstorm_category}"
+          - "{brainstorm_category}"
 lists:
   text:
     wildcard: true
+  answer:
+    values:
+      - in: "(ja | ja bitte | genau | richtig)"
+        out: "yes"
+      - in: "(nein | nein danke | falsch | abbrechen)"
+        out: "no"
+      - in: "[die | den | das] erste"
+        out: "erste"
+      - in: "[die | den | das] zweite"
+        out: "zweite"
+      - in: "[die | den | das] dritte"
+        out: "dritte"
   brainstorm_category:
     values:
       - in: "smarthome"

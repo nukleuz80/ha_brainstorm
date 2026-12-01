@@ -5,7 +5,6 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import (
     ConfigEntryNotReady,
@@ -19,130 +18,131 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .alexa_skill import AlexaSkill
+from .assist import async_register_intents, async_remove_intents
 from .attachments import AttachmentCleaner, async_register_views
 from .battery import BatteryWatcher
-from .calendar_sync import CalendarSync
-from .choreops import ChoreOpsBridge
 from .bring import (
-    async_batteries_to_bring,
     BRING_MESSAGES,
     BringSendError,
+    async_batteries_to_bring,
     async_send_to_bring,
     bring_message_target,
 )
+from .calendar_sync import CalendarSync
+from .choreops import ChoreOpsBridge
 from .const import (
-    SENTENCE_TEST_AUTO,
-    SENTENCE_TEST_MODES,
-    SERVICE_TEST_SENTENCE,
-    ATTR_CALENDAR,
-    ATTR_CATEGORY,
-    CONF_CHOREOPS_ENABLED,
-    CONF_CHOREOPS_POINTS,
-    CONF_CHOREOPS_STREAK_BONUS,
-    DEFAULT_CHOREOPS_POINTS,
-    DEFAULT_CHOREOPS_STREAK_BONUS,
-    ATTR_COLOR,
     ATTR_ASSIGNEE,
-    ATTR_LANGUAGE,
+    ATTR_CALENDAR,
+    ATTR_CALLOUT,
+    ATTR_CATEGORY,
+    ATTR_COLOR,
+    ATTR_DESCRIPTION,
     ATTR_DEVICE,
     ATTR_DUE,
     ATTR_ECHOS,
+    ATTR_FRAME,
+    ATTR_HABIT,
     ATTR_ICON,
     ATTR_ID,
+    ATTR_IN_PROGRESS,
+    ATTR_LANGUAGE,
+    ATTR_LINKS,
+    ATTR_MARKERS,
+    ATTR_MY_DAY,
+    ATTR_NUMBERING,
     ATTR_ORDER,
     ATTR_PARENT_ID,
     ATTR_PARSE_DUE,
     ATTR_PRIORITY,
-    ATTR_RESULT,
-    ATTR_DESCRIPTION,
-    ATTR_IN_PROGRESS,
-    ATTR_MARKERS,
     ATTR_PROGRESS,
-    ATTR_LINKS,
-    ATTR_FRAME,
-    ATTR_NUMBERING,
-    ATTR_REPEAT,
-    ATTR_CALLOUT,
-    CALLOUT_MAX_LENGTH,
-    FRAME_MAX_LENGTH,
-    NUMBERING_STYLES,
-    REPEAT_RULES,
-    ATTR_ROTATION,
-    ATTR_MY_DAY,
-    ATTR_SNOOZED,
-    ATTR_HABIT,
-    MY_DAY_PARTS,
-    ROTATION_MAX_PEOPLE,
-    ROTATION_MODES,
-    SORT_KEYS,
-    REACTIONS,
-    VOTING_MAX_VOTES,
-    LINK_LABEL_MAX_LENGTH,
-    LINKS_MAX_COUNT,
-    ATTR_SHAPE,
     ATTR_REMINDED_AT,
+    ATTR_REPEAT,
     ATTR_RESET,
+    ATTR_RESULT,
+    ATTR_ROTATION,
+    ATTR_SHAPE,
+    ATTR_SNOOZED,
     ATTR_SOURCE,
     ATTR_STATUS,
     ATTR_TAGS,
     ATTR_TEXT,
     ATTR_TRIGGER,
     ATTR_ZONE,
-    DOMAIN,
-    PLATFORMS,
-    RESULT_MAX_LENGTH,
-    DESCRIPTION_MAX_LENGTH,
-    MARKERS,
-    NODE_SHAPES,
-    PROGRESS_STEPS,
-    SERVICE_REORDER_IDEAS,
-    SERVICE_SORT_CHILDREN,
-    SERVICE_TRACK_TIME,
-    SERVICE_REACT,
-    SERVICE_VOTE,
-    SERVICE_START_VOTING,
-    SERVICE_END_VOTING,
-    SERVICE_ADD_COMMENT,
-    SERVICE_DELETE_COMMENT,
-    SERVICE_GROUP_IDEAS,
-    SERVICE_MOVE_BRANCH,
-    SERVICE_SEND_REWARD_TO_CHOREOPS,
-    SERVICE_START_ROUND,
-    SERVICE_END_ROUND,
-    ROUND_MAX_MINUTES,
+    CALLOUT_MAX_LENGTH,
     COMMENT_MAX_LENGTH,
-    SERVICE_IMPORT_OUTLINE,
-    SERVICE_IMPORT_RECIPE,
-    SERVICE_IMPORT_MEALPLAN,
+    CONF_CHOREOPS_ENABLED,
+    CONF_CHOREOPS_POINTS,
+    CONF_CHOREOPS_STREAK_BONUS,
     CONF_MEALIE_CATEGORY,
     CONF_MEALIE_DAYS,
+    DEFAULT_CHOREOPS_POINTS,
+    DEFAULT_CHOREOPS_STREAK_BONUS,
+    DESCRIPTION_MAX_LENGTH,
+    DOMAIN,
+    FRAME_MAX_LENGTH,
+    LINK_LABEL_MAX_LENGTH,
+    LINKS_MAX_COUNT,
+    MARKERS,
+    MY_DAY_PARTS,
+    NODE_SHAPES,
+    NUMBERING_STYLES,
+    PLATFORMS,
+    PROGRESS_STEPS,
+    REACTIONS,
+    REPEAT_RULES,
+    RESULT_MAX_LENGTH,
+    ROTATION_MAX_PEOPLE,
+    ROTATION_MODES,
+    ROUND_MAX_MINUTES,
+    SENTENCE_TEST_AUTO,
+    SENTENCE_TEST_MODES,
+    SERVICE_ADD_COMMENT,
     SERVICE_CREATE_FROM_TEMPLATE,
+    SERVICE_DELETE_COMMENT,
     SERVICE_DELETE_DONE,
     SERVICE_DELETE_TEMPLATE,
+    SERVICE_END_ROUND,
+    SERVICE_END_VOTING,
+    SERVICE_GROUP_IDEAS,
+    SERVICE_IMPORT_MEALPLAN,
+    SERVICE_IMPORT_OUTLINE,
+    SERVICE_IMPORT_RECIPE,
+    SERVICE_MOVE_BRANCH,
+    SERVICE_REACT,
+    SERVICE_REORDER_IDEAS,
     SERVICE_SAVE_TEMPLATE,
-    TEMPLATE_NAME_MAX,
+    SERVICE_SEND_REWARD_TO_CHOREOPS,
     SERVICE_SET_CATEGORY_STYLE,
+    SERVICE_SORT_CHILDREN,
+    SERVICE_START_ROUND,
+    SERVICE_START_VOTING,
+    SERVICE_TEST_SENTENCE,
+    SERVICE_TRACK_TIME,
+    SERVICE_VOTE,
     SHARE_EDIT,
     SHARE_VIEW,
+    SORT_KEYS,
+    TEMPLATE_NAME_MAX,
     VOICE_MODE_NATIVE,
+    VOTING_MAX_VOTES,
 )
-from .map_sources import SourceError
-from .outline import OUTLINE_FORMATS, OutlineError, parse_outline
-from .recipe import ERR_NO_RECIPE, async_recipe_from_url, recipe_nodes
-from .mealie import DEFAULT_MEALIE_DAYS, MEALIE_DAYS_MAX, async_import_mealplan
 from .echo_locks import EchoLockManager
 from .frontend import async_register_frontend
 from .llm_api import async_register_llm_api
+from .mail import MailWatcher
+from .map_sources import SourceError
+from .mealie import DEFAULT_MEALIE_DAYS, MEALIE_DAYS_MAX, async_import_mealplan
+from .outline import OUTLINE_FORMATS, OutlineError, parse_outline
+from .recipe import ERR_NO_RECIPE, async_recipe_from_url, recipe_nodes
 from .reminders import ReminderManager, build_reminder_request, find_mentions
 from .repairs import async_check_issues, async_delete_issues
 from .sensor_rules import SensorRuleWatcher
-from .waste import WasteWatcher
-from .mail import MailWatcher
-from .telegram import TelegramWatcher
-from .whatsapp import WhatsAppWatcher
 from .store import BrainstormConfigEntry, BrainstormStore, get_loaded_store
+from .telegram import TelegramWatcher
 from .todo_sync import TodoSyncManager
+from .waste import WasteWatcher
 from .websocket import async_register_commands
+from .whatsapp import WhatsAppWatcher
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -561,6 +561,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -
     store.alexa_skill = skill
 
     entry.runtime_data = store
+
+    # Ticking off by voice with Assist; the sentences come from the user
+    async_register_intents(hass, store)
+    entry.async_on_unload(lambda: async_remove_intents(hass))
 
     # Register platforms (todo, sensor)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

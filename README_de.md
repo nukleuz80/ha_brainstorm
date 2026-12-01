@@ -189,6 +189,7 @@ Beides braucht Alexa Media und Automationen aus [`examples/`](examples/), siehe 
 
 - **Freie Brainstorm-Befehle** ([`examples/custom_sentences/de/brainstorm.yaml`](examples/custom_sentences/de/brainstorm.yaml) und [`examples/intent_script.de.yaml`](examples/intent_script.de.yaml)): *„Setze Rasenmähen auf Brainstorm“*, *„Neue Idee Blumen gießen“*, *„Notiere Backup der Datenbank erstellen“*, *„Merke dir Reifen wechseln“*
 - **Native Listenbefehle**, ohne Vorlagen: *„Füge Milch zu Brainstorm Inbox hinzu“*, *„Hake Rasenmähen auf Brainstorm Haus und Garten ab“*
+- **Erledigen per Sprache** (ab 2.0, nur die Sätze aus [`examples/custom_sentences/de/brainstorm.yaml`](examples/custom_sentences/de/brainstorm.yaml), kein intent_script nötig): *„Zahnarzt erledigt“*, *„Liste Alltag, Zahnarzt erledigt“*, *„rückgängig“*. Der Eintrag muss nicht wörtlich stimmen. Ist der Treffer unsicher, fragt Assist nach („Meinst du …?“) und hört bei einem Voice-Satelliten gleich weiter zu: *„ja“*, *„nein“*, *„die zweite“* oder ein Listenname.
 
 ### Siri, Mikrofon und KI-Assistenten
 

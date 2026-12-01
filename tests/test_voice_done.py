@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
-from custom_components.brainstorm import alexa_skill, voice_done
+from custom_components.brainstorm import voice_dialog, voice_done
 from custom_components.brainstorm.languages.de import PACK as GERMAN
 from custom_components.brainstorm.languages.en import PACK as ENGLISH
 
@@ -295,8 +295,8 @@ async def test_question_expires(
     client = await hass_client_no_auth()
     await _say(client, entry, "done", "zahnarzt termin")
 
-    later = time.monotonic() + alexa_skill.DONE_QUESTION_SECONDS + 1
-    with patch.object(alexa_skill.time, "monotonic", return_value=later):
+    later = time.monotonic() + voice_dialog.DONE_QUESTION_SECONDS + 1
+    with patch.object(voice_dialog.time, "monotonic", return_value=later):
         answer = await _say(client, entry, "yes")
 
     assert answer["speech"] == "Okay."
