@@ -356,6 +356,23 @@ def _close(matches: list[Match]) -> list[Match]:
     return [match for match in matches if match.score > top - CLEAR_LEAD]
 
 
+def _said_whole(
+    matches: list[Match], spoken_words: list[str], words: DoneWords
+) -> Match | None:
+    """Return the one close match whose whole wording was said, if there is one.
+
+    "Milch" means the entry "Milch", not "Hafermilch", though both fit.
+    """
+    spoken = words.normalize(spoken_words)
+    whole: list[Match] = []
+    for match in _close(matches):
+        entry = words.normalize(content_words(match.text, words))
+        said = [w for w in spoken if w in entry or not words.is_participle(w)]
+        if said and said == entry:
+            whole.append(match)
+    return whole[0] if len(whole) == 1 else None
+
+
 def decide(
     ideas: list[dict[str, Any]],
     spoken: str,
@@ -369,6 +386,8 @@ def decide(
         return Decision(KIND_NONE, category=category, spoken=rest)
     if category is not None:
         matches = find_matches(ideas, spoken_words, words, category)
+        if whole := _said_whole(matches, spoken_words, words):
+            return Decision(KIND_DONE, matches=[whole], category=category)
         if matches:
             return _decide_among(matches, category)
         # Perhaps the list was misheard or the entry sits somewhere else
@@ -386,6 +405,8 @@ def decide(
     matches = find_matches(ideas, spoken_words, words)
     if not matches:
         return Decision(KIND_NONE, spoken=rest)
+    if whole := _said_whole(matches, spoken_words, words):
+        return Decision(KIND_DONE, matches=[whole])
     close = _close(matches)
     lists = list(dict.fromkeys(match.category for match in close))
     if len(close) > 1 and len(lists) > 1:

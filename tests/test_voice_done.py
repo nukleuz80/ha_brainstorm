@@ -479,3 +479,18 @@ def test_participle_of_another_entry_does_not_hide_the_named_one() -> None:
     assert toast.matches[0].text == "Toast"
     assert dentist.kind == voice_done.KIND_DONE
     assert dentist.matches[0].text == "Zahnarzt anrufen"
+
+
+def test_whole_wording_wins_over_a_longer_entry() -> None:
+    """'Milch' is the entry 'Milch', not 'Hafermilch'; twins in two lists still ask."""
+    ideas = _ideas(("Milch", "Einkauf"), ("Hafermilch", "Einkauf"))
+    twins = _ideas(("Milch", "Einkauf"), ("Milch", "Alltag"))
+
+    milk = voice_done.decide(ideas, "milch gekauft", CATEGORIES, WORDS)
+    oat = voice_done.decide(ideas, "hafermilch", CATEGORIES, WORDS)
+    either = voice_done.decide(twins, "milch", CATEGORIES, WORDS)
+
+    assert milk.kind == voice_done.KIND_DONE
+    assert milk.matches[0].text == "Milch"
+    assert oat.matches[0].text == "Hafermilch"
+    assert either.kind == voice_done.KIND_CHOOSE_LIST
