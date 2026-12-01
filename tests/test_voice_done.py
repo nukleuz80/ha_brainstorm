@@ -384,3 +384,69 @@ def test_misheard_abbreviation_is_asked_about() -> None:
 
     assert decision.kind == voice_done.KIND_CONFIRM
     assert decision.matches[0].text == "TRV Joni anschrauben"
+
+
+NATURAL = _ideas(
+    ("Zahnarzttermin vereinbaren", "Alltag"),
+    ("Zahnarzt anrufen", "Alltag"),
+    ("Milch", "Einkauf"),
+    ("2 Batterien AA kaufen", "Einkauf"),
+    ("Rasen mähen", "Haus & Garten"),
+    ("Hecke schneiden", "Haus & Garten"),
+    ("Rechnung bezahlen", "Alltag"),
+    ("Heizung reparieren", "Arbeit"),
+)
+
+
+@pytest.mark.parametrize(
+    ("said", "entry"),
+    [
+        ("milch gekauft", "Milch"),
+        ("den rasen gemäht", "Rasen mähen"),
+        ("hecke geschnitten", "Hecke schneiden"),
+        ("rechnung bezahlt", "Rechnung bezahlen"),
+        ("heizung repariert", "Heizung reparieren"),
+        ("zahnarzt angerufen", "Zahnarzt anrufen"),
+        ("rasenmähen", "Rasen mähen"),
+        ("zwei batterien", "2 Batterien AA kaufen"),
+    ],
+)
+def test_natural_ways_of_saying_it(said: str, entry: str) -> None:
+    """'Milch gekauft', 'Rasenmähen', 'zwei' for '2' (v2.0.0-beta.7)."""
+    decision = voice_done.decide(NATURAL, said, CATEGORIES, WORDS)
+
+    assert decision.kind == voice_done.KIND_DONE
+    assert decision.matches[0].text == entry
+
+
+def test_participle_alone_finds_nothing() -> None:
+    """'gekauft' on its own names no entry."""
+    decision = voice_done.decide(NATURAL, "gekauft", CATEGORIES, WORDS)
+
+    assert decision.kind == voice_done.KIND_NONE
+
+
+def test_zahnarzt_alone_still_asks() -> None:
+    """Two entries with Zahnarzt: the question stays."""
+    decision = voice_done.decide(NATURAL, "zahnarzt", CATEGORIES, WORDS)
+
+    assert decision.kind == voice_done.KIND_CHOOSE_ITEM
+
+
+def test_english_participles_and_numbers() -> None:
+    """'milk bought', 'two batteries'."""
+    words = voice_done.DoneWords.from_messages(ENGLISH.messages)
+    ideas = _ideas(
+        ("Milk", "Shopping"),
+        ("Buy 2 AA batteries", "Shopping"),
+        ("Mow the lawn", "Garden"),
+    )
+
+    for said, entry in (
+        ("milk bought", "Milk"),
+        ("two batteries", "Buy 2 AA batteries"),
+        ("lawn mowed", "Mow the lawn"),
+    ):
+        decision = voice_done.decide(ideas, said, ["Shopping", "Garden"], words)
+        assert decision.kind == voice_done.KIND_DONE, said
+        assert decision.matches[0].text == entry

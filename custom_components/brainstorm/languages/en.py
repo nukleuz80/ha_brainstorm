@@ -1255,6 +1255,8 @@ MESSAGES: dict[str, str] = {
     "done_list_words": "in|on|from|at|under|list|category|the|my",
     "done_yes_words": "yes|yeah|yep|yup|correct|right|exactly|sure|okay|ok|please",
     "done_no_words": "no|nope|not|wrong|cancel|stop|none|neither",
+    "done_number_words": "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
+    "done_participle_pattern": r"\w{3,}ed|bought|paid|sent|done|made|taken|brought|cleaned|fixed",
     "done_ordinal_words": "first,one,1|second,two,2|third,three,3",
     "done_confirm": "Do you mean {text}?",
     "done_confirm_other_list": "Not in {category}, but in {other}: {text}. Do you mean that?",

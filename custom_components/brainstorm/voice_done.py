@@ -8,6 +8,7 @@ one short question settles it: is it this entry, which of two, or which list.
 
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
@@ -88,6 +89,10 @@ class DoneWords:
     yes: frozenset[str]
     no: frozenset[str]
     ordinals: tuple[frozenset[str], ...]
+    # 'zwei' for '2': spoken numbers as the digits an entry may hold
+    numbers: dict[str, str] = field(default_factory=dict)
+    # 'gekauft', 'gemäht': said after what is done, not part of the entry
+    participle: re.Pattern[str] | None = None
 
     @classmethod
     def from_messages(cls, messages: dict[str, str]) -> DoneWords:
@@ -101,7 +106,22 @@ class DoneWords:
                 frozenset(word.strip() for word in group.split(",") if word.strip())
                 for group in messages["done_ordinal_words"].split("|")
             ),
+            numbers={
+                word.strip(): str(value)
+                for value, group in enumerate(messages["done_number_words"].split("|"))
+                for word in group.split(",")
+                if word.strip()
+            },
+            participle=re.compile(messages["done_participle_pattern"], re.IGNORECASE),
         )
+
+    def normalize(self, words: list[str]) -> list[str]:
+        """Return the words with spoken numbers as digits."""
+        return [self.numbers.get(word, word) for word in words]
+
+    def is_participle(self, word: str) -> bool:
+        """Return whether a word says what was done, like 'gekauft'."""
+        return bool(self.participle and self.participle.fullmatch(word))
 
 
 @dataclass
@@ -169,23 +189,42 @@ def _word_score(word: str, candidates: list[str]) -> float:
     return best
 
 
-def score(spoken_words: list[str], text: str, filler: frozenset[str]) -> float:
+def score(
+    spoken_words: list[str],
+    text: str,
+    words: DoneWords,
+    keep: frozenset[str] = frozenset(),
+) -> float:
     """Return how well an entry fits the spoken words, from 0 to 1.
 
     Mostly it counts how many of the spoken words the entry contains, as
     people say less than the entry holds ("Zahnarzt" for "Zahnarzt anrufen").
     A small share compares the whole wording, so that the shorter of two
-    otherwise equal entries wins.
+    otherwise equal entries wins. A word like "gekauft" that only says what
+    was done does not count against the entry ("Milch gekauft"), and two
+    words of the entry said as one count as one ("Rasenmähen"). Words in
+    keep count even so, as they fit another entry ("angerufen").
     """
-    entry_words = [word for word in words_of(text) if word not in filler] or words_of(
-        text
+    entry_words = words.normalize(
+        [word for word in words_of(text) if word not in words.filler] or words_of(text)
     )
-    if not spoken_words or not entry_words:
+    spoken = words.normalize(spoken_words)
+    if not spoken or not entry_words:
         return 0.0
-    coverage = sum(_word_score(word, entry_words) for word in spoken_words) / len(
-        spoken_words
-    )
-    whole = SequenceMatcher(None, " ".join(spoken_words), " ".join(entry_words)).ratio()
+    candidates = entry_words + [
+        first + second for first, second in itertools.pairwise(entry_words)
+    ]
+    scores = [_word_score(word, candidates) for word in spoken]
+    kept = [
+        (word, value)
+        for word, value in zip(spoken, scores, strict=True)
+        if value >= SHORT_WORD_SCORE or word in keep or not words.is_participle(word)
+    ]
+    if not kept or not any(value for _word, value in kept):
+        kept = list(zip(spoken, scores, strict=True))
+    coverage = sum(value for _word, value in kept) / len(kept)
+    said = " ".join(word for word, _value in kept)
+    whole = SequenceMatcher(None, said, " ".join(entry_words)).ratio()
     return round(0.8 * coverage + 0.2 * whole, 3)
 
 
@@ -272,15 +311,30 @@ def find_list(
 def find_matches(
     ideas: list[dict[str, Any]],
     spoken_words: list[str],
-    filler: frozenset[str],
+    words: DoneWords,
     category: str | None = None,
 ) -> list[Match]:
     """Return the open entries that fit, best first."""
-    matches = [
-        Match(idea, score(spoken_words, str(idea.get(ATTR_TEXT, "")), filler))
+    candidates = [
+        idea
         for idea in ideas
         if idea.get(ATTR_STATUS) == "active"
         and (category is None or idea.get(ATTR_CATEGORY) == category)
+    ]
+    # A word like 'angerufen' that fits an entry ('anrufen') tells them apart
+    spoken = words.normalize(spoken_words)
+    keep = frozenset(
+        word
+        for word in spoken
+        if words.is_participle(word)
+        and any(
+            _word_score(word, words_of(str(idea.get(ATTR_TEXT, "")))) >= WORD_SIMILAR
+            for idea in candidates
+        )
+    )
+    matches = [
+        Match(idea, score(spoken_words, str(idea.get(ATTR_TEXT, "")), words, keep))
+        for idea in candidates
     ]
     matches = [match for match in matches if match.score >= MIN_SCORE]
     matches.sort(key=lambda match: (-match.score, len(match.text)))
@@ -307,11 +361,11 @@ def decide(
     if not spoken_words:
         return Decision(KIND_NONE, category=category, spoken=rest)
     if category is not None:
-        matches = find_matches(ideas, spoken_words, words.filler, category)
+        matches = find_matches(ideas, spoken_words, words, category)
         if matches:
             return _decide_among(matches, category)
         # Perhaps the list was misheard or the entry sits somewhere else
-        elsewhere = find_matches(ideas, spoken_words, words.filler)
+        elsewhere = find_matches(ideas, spoken_words, words)
         if elsewhere:
             return Decision(
                 KIND_CONFIRM,
@@ -322,7 +376,7 @@ def decide(
             )
         return Decision(KIND_NONE, category=category, spoken=rest)
 
-    matches = find_matches(ideas, spoken_words, words.filler)
+    matches = find_matches(ideas, spoken_words, words)
     if not matches:
         return Decision(KIND_NONE, spoken=rest)
     close = _close(matches)
@@ -358,7 +412,7 @@ def pick_list(answer: str, lists: list[str], words: DoneWords) -> str | None:
     said = content_words(answer, words) or words_of(answer)
     best: tuple[float, str] | None = None
     for name in lists:
-        value = score(said, name, words.filler)
+        value = score(said, name, words)
         if value >= MIN_SCORE and (best is None or value > best[0]):
             best = (value, name)
     return best[1] if best else None
@@ -373,7 +427,7 @@ def pick_item(answer: str, matches: list[Match], words: DoneWords) -> Match | No
     if not said:
         return None
     scored = sorted(
-        ((score(said, match.text, words.filler), match) for match in matches),
+        ((score(said, match.text, words), match) for match in matches),
         key=lambda pair: -pair[0],
     )
     if not scored or scored[0][0] < MIN_SCORE:
