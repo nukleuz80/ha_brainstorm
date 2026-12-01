@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.16-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.17-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,6 +269,7 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.17`** | 01.12.2026 | **🔋 Seltsame Mengen.** Eine unendliche Batterieanzahl brachte den Battery-Notes-Abgleich zum Absturz, und Mealie-Zutaten konnten „inf“ oder „nan“ auf die Einkaufsliste schreiben. Beides wird jetzt abgefangen. |
 | **`v1.30.16`** | 01.12.2026 | **📅 Englisch: „on 12/1“ ist ein Datum.** Auf Englisch wurden Zahlendaten bisher gar nicht erkannt; „dentist on 12/1 at 10“ landete heute um 10 Uhr. Jetzt gilt Monat/Tag (wie in den USA) nach „on“ oder mit Jahr („12/31/2026“); „1/2 kg“ bleibt ein Bruch. |
 | **`v1.30.15`** | 01.12.2026 | **📅 „1.12. 10 Uhr“ ist zehn Uhr, nicht 2010.** Eine Uhrzeit nach einem Datum mit Leerzeichen wurde als zweistellige Jahreszahl gelesen: „Zahnarzt am 1.12. 10 Uhr“ landete im Jahr 2010, „am 1.12. 15:30“ im Jahr 2015. Ein Jahr nach einem Leerzeichen zählt jetzt nur vierstellig; „24.12.26“ geht weiter. Gefunden mit einem Zufallstest über 10.000 gesprochene Zeitangaben. |
 | **`v1.30.14`** | 01.12.2026 | **📦 Import behält das Erledigt-Datum.** Beim Einlesen eines JSON-Exports ging bei erledigten Einträgen das Datum verloren, an dem sie abgehakt wurden; „Erledigte nach X Tagen löschen“ hätte sie nie mehr aufgeräumt. Ein neuer Test prüft, dass zufällige Notizen aus ihrem eigenen Export unverändert zurückkommen. |

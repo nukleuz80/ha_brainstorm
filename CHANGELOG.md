@@ -6,6 +6,7 @@ Every version of [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm), t
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.17`** | 2026-12-01 | **🔋 Odd quantities.** An infinite battery count crashed the Battery Notes sync, and Mealie ingredients could put "inf" or "nan" on the shopping list. Both are caught now. |
 | **`v1.30.16`** | 2026-12-01 | **📅 English: "on 12/1" is a date.** Numeric dates were not read at all; "dentist on 12/1 at 10" went to today at 10. Month/day (US style) now counts after "on" or with a year ("12/31/2026"); "1/2 kg" stays a fraction. |
 | **`v1.30.15`** | 2026-12-01 | **📅 "1.12. 10 Uhr" is ten o'clock, not 2010.** In German, a time after a date and a space was read as a two-digit year: "Zahnarzt am 1.12. 10 Uhr" went to 2010, "am 1.12. 15:30" to 2015. A year after a space now needs four digits; "24.12.26" still works. Found by a random test over 10,000 spoken times. |
 | **`v1.30.14`** | 2026-12-01 | **📦 Import keeps the done date.** Reading in a JSON export lost the date ticked-off notes were done, so "delete done after X days" would never have cleared them up. A new test checks that random notes come back from their own export unchanged. |

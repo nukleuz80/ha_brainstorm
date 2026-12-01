@@ -6,6 +6,7 @@ Alle Versionen von [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm),
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.17`** | 01.12.2026 | **🔋 Seltsame Mengen.** Eine unendliche Batterieanzahl brachte den Battery-Notes-Abgleich zum Absturz, und Mealie-Zutaten konnten „inf“ oder „nan“ auf die Einkaufsliste schreiben. Beides wird jetzt abgefangen. |
 | **`v1.30.16`** | 01.12.2026 | **📅 Englisch: „on 12/1“ ist ein Datum.** Auf Englisch wurden Zahlendaten bisher gar nicht erkannt; „dentist on 12/1 at 10“ landete heute um 10 Uhr. Jetzt gilt Monat/Tag (wie in den USA) nach „on“ oder mit Jahr („12/31/2026“); „1/2 kg“ bleibt ein Bruch. |
 | **`v1.30.15`** | 01.12.2026 | **📅 „1.12. 10 Uhr“ ist zehn Uhr, nicht 2010.** Eine Uhrzeit nach einem Datum mit Leerzeichen wurde als zweistellige Jahreszahl gelesen: „Zahnarzt am 1.12. 10 Uhr“ landete im Jahr 2010, „am 1.12. 15:30“ im Jahr 2015. Ein Jahr nach einem Leerzeichen zählt jetzt nur vierstellig; „24.12.26“ geht weiter. Gefunden mit einem Zufallstest über 10.000 gesprochene Zeitangaben. |
 | **`v1.30.14`** | 01.12.2026 | **📦 Import behält das Erledigt-Datum.** Beim Einlesen eines JSON-Exports ging bei erledigten Einträgen das Datum verloren, an dem sie abgehakt wurden; „Erledigte nach X Tagen löschen“ hätte sie nie mehr aufgeräumt. Ein neuer Test prüft, dass zufällige Notizen aus ihrem eigenen Export unverändert zurückkommen. |

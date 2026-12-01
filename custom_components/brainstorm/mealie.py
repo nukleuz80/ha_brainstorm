@@ -9,6 +9,7 @@ then go to a Bring list like those of any other recipe.
 from __future__ import annotations
 
 from datetime import date, timedelta
+import math
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -78,7 +79,7 @@ def _quantity(value: Any) -> str:
         number = float(value)
     except (TypeError, ValueError):
         return ""
-    if number <= 0:
+    if not math.isfinite(number) or number <= 0:
         return ""
     return f"{number:g}"
 

@@ -54,7 +54,7 @@ def battery_notes_available(hass: HomeAssistant) -> bool:
 def _quantity(value: Any) -> int:
     try:
         return max(1, int(float(str(value))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 1
 
 
