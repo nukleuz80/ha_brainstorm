@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -44,6 +45,9 @@ def _intents(language: str) -> Intents:
         ("de", "brainstorm zahnarzt erledigt", "BrainstormDone", {"text": "zahnarzt"}),
         ("de", "erledige den müll", "BrainstormDone", {"text": "den müll"}),
         ("de", "rückgängig", "BrainstormUndo", {}),
+        ("de", "erledigt", "BrainstormDone", {}),
+        ("de", "brainstorm erledigt", "BrainstormDone", {}),
+        ("en", "done", "BrainstormDone", {}),
         ("de", "ja", "BrainstormAnswer", {"answer": "yes"}),
         ("de", "die zweite", "BrainstormAnswer", {"answer": "zweite"}),
         ("de", "liste alltag", "BrainstormAnswer", {"brainstorm_list": "alltag"}),
@@ -218,3 +222,17 @@ async def test_ticking_off_by_voice_names_the_person(
 
     assert len(events) == 1
     assert events[0].context.user_id == hass_admin_user.id
+
+
+async def test_done_alone_ticks_off_the_last_reminder(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """'Erledigt' on its own ticks off what was last reminded of, as with Alexa."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    idea = await store.async_add_idea("Müll rausbringen", category="Alltag")
+    with patch.object(store, "last_reminded_idea", return_value=idea):
+        answer = await _say(hass, assist.INTENT_DONE)
+
+    assert "Müll rausbringen" in answer
+    assert store.get_idea(idea["id"])["status"] == "completed"
