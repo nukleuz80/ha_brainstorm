@@ -101,6 +101,8 @@ The fastest way from an iPhone: trigger, speak, done, without opening an app. It
 
 The note appears as **Siri (iPhone)** with an Apple logo. You can choose any device name in the JSON. If the shortcut reports that the data could not be read, the field is not valid JSON, often because the iPhone typed curly quotes. Paste the text or temporarily turn off **Settings ➔ General ➔ Keyboard ➔ Smart Punctuation**.
 
+**Tick off by shortcut (from 2.0):** Build a second shortcut **Done** the same way, but in step 3 choose **Tick off by text** (`brainstorm.done_by_text`) with the data field `{"text": ""}` and the variable **Dictated Text**. Add **Show Notification** with the result to see *"Done: milk."* or, for an unclear match, the question. Only a clear match is ticked off; otherwise nothing changes.
+
 ## 🎙️ Microphone in the Quick Input
 
 The list card has a **🎙️** next to the quick input. Tap, speak, and the text appears in the field for checking. Recording ends on a pause, on another tap or after 30 seconds. It uses your preferred Assist pipeline, which needs a speech-to-text engine. The microphone only appears over HTTPS, so in the companion app or through an HTTPS address such as Home Assistant Cloud. Turn it off in the card settings or with `show_mic: false`.

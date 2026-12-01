@@ -126,6 +126,8 @@ Die Notiz erscheint als **Siri (iPhone)** mit Apfel-Logo. Den Gerätenamen kanns
 > [!TIP]
 > Meldet der Kurzbefehl *„Die Daten konnten nicht gelesen werden“*, ist das Datenfeld kein gültiges JSON. Oft hat das iPhone beim Tippen typografische Anführungszeichen eingesetzt. Füge den Text deshalb per Kopieren ein oder schalte vorübergehend **Einstellungen ➔ Allgemein ➔ Tastatur ➔ Intelligente Interpunktion** aus.
 
+**Abhaken per Kurzbefehl (ab 2.0):** Lege einen zweiten Kurzbefehl **Erledigt** genauso an, wähle in Schritt 3 aber **Per Text erledigen** (`brainstorm.done_by_text`) mit dem Datenfeld `{"text": ""}` und der Variable **Diktierter Text**. Hänge **Mitteilung anzeigen** mit dem Ergebnis an, dann siehst du *„Erledigt: Milch.“* oder bei einem unklaren Treffer die Rückfrage. Abgehakt wird nur, was eindeutig passt; sonst ändert sich nichts.
+
 ## Mikrofon in der Schnelleingabe
 Neben dem Feld *Blitz-Idee* der Listenkarte gibt es ein **🎙️**. Tippen, sprechen, und der Text steht zum Prüfen im Feld. Die Aufnahme endet bei einer Sprechpause, durch erneutes Tippen oder nach 30 Sekunden. Genutzt wird deine bevorzugte Assist-Pipeline, die dafür eine Spracherkennung braucht. Das Mikrofon erscheint nur über HTTPS, also in der Companion-App oder über eine HTTPS-Adresse wie Home Assistant Cloud. Abschalten kannst du es in den Karteneinstellungen oder mit `show_mic: false`.
 
