@@ -574,3 +574,17 @@ def test_every_language_says_where_its_verb_stands() -> None:
     """German entries end with the verb, English ones start with it."""
     assert GERMAN.messages["done_verb_position"] == "last"
     assert ENGLISH.messages["done_verb_position"] == "first"
+
+
+@pytest.mark.parametrize(
+    ("spoken", "entry"),
+    [("clean the shed", "Clean the bathroom"), ("fix the bed", "Fix the garage door")],
+)
+def test_english_nouns_ending_in_ed_are_no_wildcard(spoken: str, entry: str) -> None:
+    """'Shed' or 'bed' look like done forms but never tick off another entry."""
+    words = voice_done.DoneWords.from_messages(ENGLISH.messages)
+    ideas = _ideas((entry, "Home"), ("Milk", "Shopping"))
+
+    decision = voice_done.decide(ideas, spoken, ["Home", "Shopping"], words)
+
+    assert decision.kind != voice_done.KIND_DONE
