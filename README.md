@@ -189,7 +189,7 @@ Your own skill is the most reliable way ([setup](https://github.com/nukleuz80/ha
 
 - **Brainstorm sentences** ([`examples/custom_sentences/en/brainstorm.yaml`](examples/custom_sentences/en/brainstorm.yaml) and [`examples/intent_script.en.yaml`](examples/intent_script.en.yaml)): *"Add mow the lawn to Brainstorm"*, *"New idea water the flowers"*, *"Note create a database backup"*, *"Remember to change the tires"*, *"What is in daily life in Brainstorm?"*
 - **To-do list sentences**, built in: *"Add milk to the Brainstorm Hub Inbox list"*, *"Check off milk on the Brainstorm Hub Inbox list"*
-- **Tick off by voice** (from 2.0, only the sentences in [`examples/custom_sentences/en/brainstorm.yaml`](examples/custom_sentences/en/brainstorm.yaml), no intent_script needed): *"dentist done"*, *"mark dentist as done"*, *"undo"*. The entry does not have to match word for word. If the match is unsure, Assist asks (*"Do you mean …?"*) and a voice satellite keeps listening: *"yes"*, *"no"*, *"the second one"* or a list name.
+- **Tick off by voice** (from 2.0, only the sentences in [`examples/custom_sentences/en/brainstorm.yaml`](examples/custom_sentences/en/brainstorm.yaml), no intent_script needed): *"dentist done"*, *"I bought milk"*, *"mark dentist as done"*, *"undo"*. The entry does not have to match word for word. If the match is unsure, Assist asks (*"Do you mean …?"*) and a voice satellite keeps listening: *"yes"*, *"no"*, *"the second one"* or a list name.
 
 ### Siri, microphone and AI assistants
 
