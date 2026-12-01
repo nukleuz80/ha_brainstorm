@@ -228,6 +228,21 @@ def score(
     return round(0.8 * coverage + 0.2 * whole, 3)
 
 
+def trim_filler(spoken: str, words: DoneWords) -> str:
+    """Return a sentence without words like "erledigt" or "ich habe" at its ends."""
+    parts = spoken.split()
+
+    def is_filler(part: str) -> bool:
+        found = words_of(part)
+        return bool(found) and all(word in words.filler for word in found)
+
+    while parts and is_filler(parts[-1]):
+        parts.pop()
+    while parts and is_filler(parts[0]):
+        parts.pop(0)
+    return " ".join(parts)
+
+
 def content_words(spoken: str, words: DoneWords) -> list[str]:
     """Return the spoken words that can name an entry."""
     return [word for word in words_of(spoken) if word not in words.filler]

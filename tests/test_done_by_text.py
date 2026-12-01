@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 
+from custom_components.brainstorm import voice_dialog, voice_done
 from custom_components.brainstorm.const import DOMAIN
+from custom_components.brainstorm.languages.de import PACK as GERMAN
 
 from .conftest import SetupEntry
 
@@ -63,4 +65,14 @@ async def test_nothing_found(hass: HomeAssistant, setup_entry: SetupEntry) -> No
     response = await _done(hass, "Quatschwort erledigt")
 
     assert response["result"] == "none"
-    assert "nichts gefunden" in response["speech"]
+    assert response["speech"] == "Zu Quatschwort habe ich nichts gefunden."
+
+
+def test_trim_filler_keeps_the_middle() -> None:
+    """Only the ends lose their filler words."""
+    words = voice_dialog.done_words(GERMAN)
+
+    assert voice_done.trim_filler("ich habe E-Mail an Bernd erledigt", words) == (
+        "E-Mail an Bernd"
+    )
+    assert voice_done.trim_filler("erledigt", words) == ""

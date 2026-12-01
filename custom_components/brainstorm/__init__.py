@@ -1397,7 +1397,13 @@ def _register_services(hass: HomeAssistant) -> None:
         if decision.kind == voice_done.KIND_NONE:
             return {
                 "result": "none",
-                "speech": pack.msg("done_not_found", text=decision.spoken or "?"),
+                "speech": pack.msg(
+                    "done_not_found",
+                    text=voice_done.trim_filler(
+                        decision.spoken, voice_dialog.done_words(pack)
+                    )
+                    or "?",
+                ),
             }
         return {
             "result": "ask",
