@@ -189,7 +189,8 @@ class BrainstormCategoryCountSensor(SensorEntity):
     @callback
     def follow_rename(self, category: str, unique_id: str) -> None:
         """Count a renamed category, keeping the entity ID."""
-        if self.hass is not None and self.entity_id:
+        # 'einkauf' to 'Einkauf' keeps the same unique ID
+        if self.hass is not None and self.entity_id and unique_id != self.unique_id:
             er.async_get(self.hass).async_update_entity(
                 self.entity_id, new_unique_id=unique_id
             )

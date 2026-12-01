@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -172,3 +174,26 @@ async def test_renaming_in_the_settings_keeps_the_entity_ids(
     assert len(hass.states.async_entity_ids("todo")) == len(
         entry.runtime_data.categories
     )
+
+
+async def test_changing_only_the_case_keeps_everything(
+    hass: HomeAssistant, setup_entry: SetupEntry, caplog: Any
+) -> None:
+    """'einkauf' to 'Einkauf' keeps list and counter without an error."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("einkauf")
+    await store.async_add_idea("Milch", category="einkauf")
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    before = len(er.async_entries_for_config_entry(registry, entry.entry_id))
+
+    assert await store.async_rename_category("einkauf", "Einkauf")
+    await hass.async_block_till_done()
+
+    assert "Error notifying" not in caplog.text
+    assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == before
+    todo_id = registry.async_get_entity_id(
+        "todo", "brainstorm", f"{entry.entry_id}_todo_einkauf"
+    )
+    assert hass.states.get(todo_id).state == "1"
