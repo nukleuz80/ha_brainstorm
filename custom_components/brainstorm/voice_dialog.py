@@ -13,10 +13,12 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import Context
+from homeassistant.util import dt as dt_util
 
 from . import voice_done
-from .const import ATTR_ID, ATTR_STATUS, ATTR_TEXT
+from .const import ATTR_DUE, ATTR_ID, ATTR_REPEATED_AS, ATTR_STATUS, ATTR_TEXT
 from .languages.common import LanguagePack
+from .reminders import format_due
 
 if TYPE_CHECKING:
     from .store import BrainstormStore
@@ -129,7 +131,8 @@ class DoneDialog:
         if not cleaned:
             idea = self._ideas.last_reminded_idea(user_id)
             if idea is None or not self._ideas.can_edit(idea, user_id):
-                return Reply(pack.msg("skill_not_found"))
+                # Nothing was reminded of: say how to name the entry
+                return Reply(pack.msg("done_what"))
             return await self._async_complete(idea, key, pack, user_id)
         ideas = [
             idea
@@ -275,7 +278,19 @@ class DoneDialog:
         )
         self._last_done[key] = _LastDone(idea[ATTR_ID])
         spoken = voice_done.spoken_text(str(idea.get(ATTR_TEXT, "")))
-        return Reply(pack.msg("skill_done", text=spoken))
+        speech = pack.msg("skill_done", text=spoken)
+        if when := self._next_round(idea[ATTR_ID], pack):
+            speech = f"{speech} {pack.msg('done_next', when=when)}"
+        return Reply(speech)
+
+    def _next_round(self, idea_id: str, pack: LanguagePack) -> str | None:
+        """Return when a repeating entry comes back, as spoken."""
+        done = self._ideas.get_idea(idea_id) or {}
+        upcoming = self._ideas.get_idea(str(done.get(ATTR_REPEATED_AS) or ""))
+        due = dt_util.parse_datetime(str((upcoming or {}).get(ATTR_DUE) or ""))
+        if due is None:
+            return None
+        return format_due(due, dt_util.now(), pack.code)
 
     def _open_question(self, key: str) -> _Question | None:
         """Return the question still waiting for an answer at a key."""

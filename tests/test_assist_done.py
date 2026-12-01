@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -11,6 +12,7 @@ import yaml
 from hassil import Intents, recognize_best
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import intent
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.brainstorm import assist
@@ -236,3 +238,42 @@ async def test_done_alone_ticks_off_the_last_reminder(
 
     assert "Müll rausbringen" in answer
     assert store.get_idea(idea["id"])["status"] == "completed"
+
+
+async def test_done_alone_without_reminder_says_how(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Without a reminder, a lone 'erledigt' explains how to name the entry."""
+    await setup_entry()
+
+    answer = await _say(hass, assist.INTENT_DONE)
+
+    assert "Milch erledigt" in answer
+
+
+async def test_done_says_when_a_repeating_entry_comes_back(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Ticking off a weekly entry tells when it is due next."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    due = dt_util.now() + timedelta(days=1)
+    idea = await store.async_add_idea("Müll rausbringen", category="Alltag", due=due)
+    await store.async_update_idea(idea["id"], repeat="weekly", update_repeat=True)
+
+    answer = await _say(hass, assist.INTENT_DONE, text="müll rausbringen")
+
+    assert answer.startswith("Erledigt: Müll rausbringen.")
+    assert "Nächstes Mal" in answer
+
+
+async def test_done_without_repeat_says_no_next_time(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """A one-off entry gets no 'next time'."""
+    entry = await setup_entry()
+    await entry.runtime_data.async_add_idea("Zahnarzt anrufen", category="Alltag")
+
+    answer = await _say(hass, assist.INTENT_DONE, text="zahnarzt anrufen")
+
+    assert "Nächstes Mal" not in answer

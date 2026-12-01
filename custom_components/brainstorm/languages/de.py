@@ -2152,6 +2152,8 @@ MESSAGES: dict[str, str] = {
     "done_choose_item": "Meinst du {choices}?",
     "done_choose_list": "Das gibt es in {lists}. Welche Liste?",
     "done_not_found": "Zu {text} habe ich nichts gefunden.",
+    "done_next": "Nächstes Mal {when}.",
+    "done_what": "Was ist erledigt? Sag zum Beispiel: Milch erledigt.",
     "done_not_found_in": "In {category} habe ich zu {text} nichts gefunden.",
     "done_cancelled": "Okay, es bleibt offen.",
     "done_not_understood": "Das habe ich nicht verstanden. {question}",
