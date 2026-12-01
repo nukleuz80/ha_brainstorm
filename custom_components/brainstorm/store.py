@@ -5174,6 +5174,10 @@ class BrainstormStore:
                 ATTR_OWNER: owner,
                 ATTR_SHARES: shares,
             }
+            # Without it a ticked-off note would never be cleared up by age
+            completed = dt_util.parse_datetime(str(item.get(ATTR_COMPLETED_AT) or ""))
+            if completed and idea[ATTR_STATUS] != "active":
+                idea[ATTR_COMPLETED_AT] = completed.isoformat()
             # Only the expected kinds of values come in, nothing a card could
             # mistake for markup or styles
             for field in IMPORT_FIELDS:

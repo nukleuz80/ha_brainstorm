@@ -6,6 +6,7 @@ Alle Versionen von [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm),
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.14`** | 01.12.2026 | **📦 Import behält das Erledigt-Datum.** Beim Einlesen eines JSON-Exports ging bei erledigten Einträgen das Datum verloren, an dem sie abgehakt wurden; „Erledigte nach X Tagen löschen“ hätte sie nie mehr aufgeräumt. Ein neuer Test prüft, dass zufällige Notizen aus ihrem eigenen Export unverändert zurückkommen. |
 | **`v1.30.13`** | 01.12.2026 | **🔠 Eine Kategorie pro Name, egal wie geschrieben.** Umbenennen in „einkauf“, während es „Einkauf“ gibt, wird abgelehnt; Notizen mit „einkauf“ landen in „Einkauf“ statt in einer zweiten Kategorie; „Einkauf, einkauf“ in der Kommaliste ergibt eine. Zwei solche Kategorien teilten sich sonst die Kennung ihrer To-do-Liste, und eine Liste fehlte. |
 | **`v1.30.12`** | 01.12.2026 | **🙈 Keine verborgenen Reste nach dem Löschen.** Wurde eine Kategorie während einer verdeckten Runde gelöscht, behielten ihre Notizen in der Inbox die Runden-Markierung; eine spätere Runde in der Inbox hätte sie wieder vor den anderen versteckt. Jetzt sind sie endgültig sichtbar. |
 | **`v1.30.11`** | 01.12.2026 | **🔒 Gelöschte Kategorie vergisst ihre Freigaben.** Wird eine gelöschte Kategorie später mit demselben Namen neu angelegt, ist sie nicht mehr automatisch für die Personen freigegeben, mit denen die alte geteilt war. Auch eine laufende verdeckte Runde und die Abstimmung der Kategorie werden beendet. Gilt für das Löschfeld und die Kommaliste. |

@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.13-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.14-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.14`** | 2026-12-01 | **📦 Import keeps the done date.** Reading in a JSON export lost the date ticked-off notes were done, so "delete done after X days" would never have cleared them up. A new test checks that random notes come back from their own export unchanged. |
 | **`v1.30.13`** | 2026-12-01 | **🔠 One category per name, whatever the capitals.** Renaming to "groceries" while "Groceries" exists is refused; notes for "groceries" go to "Groceries" instead of a second category; "Groceries, groceries" in the comma list gives one. Two such categories shared the ID of their to-do list, and one list was missing. |
 | **`v1.30.12`** | 2026-12-01 | **🙈 Nothing left hidden after removing.** Notes of a category removed during a hidden round kept their round marker in the Inbox, so a later round there would have hidden them from the others again. They now stay visible. |
 | **`v1.30.11`** | 2026-12-01 | **🔒 A removed category forgets its shares.** A category made again later under the same name is no longer shared with the people the old one was shared with. A running hidden round and the voting of the category end too. Applies to the delete field and the comma list. |

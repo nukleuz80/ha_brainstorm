@@ -6,6 +6,7 @@ Every version of [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm), t
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.14`** | 2026-12-01 | **📦 Import keeps the done date.** Reading in a JSON export lost the date ticked-off notes were done, so "delete done after X days" would never have cleared them up. A new test checks that random notes come back from their own export unchanged. |
 | **`v1.30.13`** | 2026-12-01 | **🔠 One category per name, whatever the capitals.** Renaming to "groceries" while "Groceries" exists is refused; notes for "groceries" go to "Groceries" instead of a second category; "Groceries, groceries" in the comma list gives one. Two such categories shared the ID of their to-do list, and one list was missing. |
 | **`v1.30.12`** | 2026-12-01 | **🙈 Nothing left hidden after removing.** Notes of a category removed during a hidden round kept their round marker in the Inbox, so a later round there would have hidden them from the others again. They now stay visible. |
 | **`v1.30.11`** | 2026-12-01 | **🔒 A removed category forgets its shares.** A category made again later under the same name is no longer shared with the people the old one was shared with. A running hidden round and the voting of the category end too. Applies to the delete field and the comma list. |
