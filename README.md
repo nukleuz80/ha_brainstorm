@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.11-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.12-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.12`** | 2026-12-01 | **🙈 Nothing left hidden after removing.** Notes of a category removed during a hidden round kept their round marker in the Inbox, so a later round there would have hidden them from the others again. They now stay visible. |
 | **`v1.30.11`** | 2026-12-01 | **🔒 A removed category forgets its shares.** A category made again later under the same name is no longer shared with the people the old one was shared with. A running hidden round and the voting of the category end too. Applies to the delete field and the comma list. |
 | **`v1.30.10`** | 2026-12-01 | **🏷️ Renaming keeps the notes.** Changing a name in the list under *Settings › Manage categories*, say "Projects" to "Plans", moved every note of that category to the Inbox. Now its notes, icon, color, drawing, map tabs, shares, learned words and a running round move along, and so do settings like the default, waste, Bring! or battery category, calendar categories, linked to-do lists and sensor tasks. Reordering, adding and deleting in the list work as before. |
 | **`v1.30.9`** | 2026-12-01 | **🕐 German „fünf vor eins“ and „zwölf Uhr fünfundfünfzig“.** *„Erinnere mich heute um fünf vor eins …“* (five to one) became 17:00 and *„zwölf Uhr fünfundfünfzig“* 12:00, a time already gone. Now minutes before and after an hour and minute words up to 59 are understood. An hour already gone today means the evening: *„heute um elf“* said at noon is 23:00. A written time like *5:30* and words like *morgens* stay as they are. |
