@@ -114,6 +114,9 @@
     "send_reward_to_choreops": {
       "service": "mdi:gift"
     },
+    "done_by_text": {
+      "service": "mdi:check-circle-outline"
+    },
     "test_sentence": {
       "service": "mdi:test-tube"
     },

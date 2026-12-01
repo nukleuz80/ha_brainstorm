@@ -100,11 +100,14 @@ def question_for(decision: voice_done.Decision, pack: LanguagePack) -> str:
 
 
 def preview(
-    ideas: BrainstormStore, text: str, pack: LanguagePack
+    ideas: BrainstormStore,
+    text: str,
+    pack: LanguagePack,
+    user_id: str | None = None,
 ) -> voice_done.Decision:
     """Return what "… erledigt" would do, without ticking anything off."""
     candidates = [
-        idea for idea in ideas.visible_ideas(None) if ideas.can_edit(idea, None)
+        idea for idea in ideas.visible_ideas(user_id) if ideas.can_edit(idea, user_id)
     ]
     return voice_done.decide(candidates, text, ideas.categories, done_words(pack))
 

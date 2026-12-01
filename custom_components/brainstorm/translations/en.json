@@ -1916,6 +1916,20 @@
         }
       }
     },
+    "done_by_text": {
+      "name": "Tick off by text",
+      "description": "Ticks off the entry a sentence names, like \"Milch gekauft\" or \"Liste Alltag Zahnarzt erledigt\". Only a clear match is ticked off; otherwise nothing changes and the response holds the question and the candidates.",
+      "fields": {
+        "text": {
+          "name": "Sentence",
+          "description": "What was done, as you would say it."
+        },
+        "language": {
+          "name": "Language",
+          "description": "Language of the sentence, defaults to that of Home Assistant."
+        }
+      }
+    },
     "test_sentence": {
       "name": "Test a sentence",
       "description": "Shows what Brainstorm would make of a sentence (title, category and why, date, priority, person) without saving anything.",

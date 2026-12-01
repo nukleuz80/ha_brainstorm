@@ -1,0 +1,66 @@
+"""Tick off by text for shortcuts, NFC tags and automations (2.0)."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+
+from custom_components.brainstorm.const import DOMAIN
+
+from .conftest import SetupEntry
+
+
+async def _done(hass: HomeAssistant, text: str) -> dict:
+    return await hass.services.async_call(
+        DOMAIN,
+        "done_by_text",
+        {"text": text, "language": "de"},
+        blocking=True,
+        return_response=True,
+    )
+
+
+async def test_clear_match_is_ticked_off(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """'Milch gekauft' ticks off the milk and says so."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    milk = await store.async_add_idea("Milch", category="Einkauf")
+    await store.async_add_idea("Hafermilch", category="Einkauf")
+
+    response = await _done(hass, "Milch gekauft")
+
+    assert response["result"] == "done"
+    assert response["idea"]["id"] == milk["id"]
+    assert response["speech"] == "Erledigt: Milch."
+    assert store.get_idea(milk["id"])["status"] == "completed"
+
+
+async def test_unclear_match_ticks_off_nothing(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Nobody can answer a question here: nothing changes, the candidates return."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    await store.async_add_idea("Zahnarzt bezahlen", category="Alltag")
+
+    response = await _done(hass, "Zahnarzt erledigt")
+
+    assert response["result"] == "ask"
+    assert response["speech"].endswith("?")
+    assert {c["text"] for c in response["candidates"]} == {
+        "Zahnarzt anrufen",
+        "Zahnarzt bezahlen",
+    }
+    assert all(idea["status"] == "active" for idea in store.ideas)
+
+
+async def test_nothing_found(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """A sentence that fits nothing says so."""
+    await setup_entry()
+
+    response = await _done(hass, "Quatschwort erledigt")
+
+    assert response["result"] == "none"
+    assert "nichts gefunden" in response["speech"]

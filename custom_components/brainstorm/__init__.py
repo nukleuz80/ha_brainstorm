@@ -34,6 +34,7 @@ from .bring import (
 from .const import (
     SENTENCE_TEST_AUTO,
     SENTENCE_TEST_MODES,
+    SERVICE_DONE_BY_TEXT,
     SERVICE_TEST_SENTENCE,
     ATTR_CALENDAR,
     ATTR_CATEGORY,
@@ -141,6 +142,8 @@ from .waste import WasteWatcher
 from .mail import MailWatcher
 from .telegram import TelegramWatcher
 from .whatsapp import WhatsAppWatcher
+from . import voice_dialog, voice_done
+from .languages import get_pack
 from .store import BrainstormConfigEntry, BrainstormStore, get_loaded_store
 from .todo_sync import TodoSyncManager
 from .websocket import async_register_commands
@@ -491,6 +494,13 @@ SERVICE_TEST_SENTENCE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_TEXT): vol.All(cv.string, vol.Length(min=1)),
         vol.Optional("mode", default=SENTENCE_TEST_AUTO): vol.In(SENTENCE_TEST_MODES),
+        vol.Optional(ATTR_LANGUAGE): cv.string,
+    }
+)
+
+SERVICE_DONE_BY_TEXT_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_TEXT): vol.All(cv.string, vol.Length(min=1)),
         vol.Optional(ATTR_LANGUAGE): cv.string,
     }
 )
@@ -1353,6 +1363,49 @@ def _register_services(hass: HomeAssistant) -> None:
             call.data[ATTR_TEXT], call.data["mode"], call.data.get(ATTR_LANGUAGE)
         )
 
+    async def handle_done_by_text(call: ServiceCall) -> dict[str, Any]:
+        """Tick off the entry a sentence names, but only a clear match (2.0).
+
+        Shortcuts, NFC tags and automations have nobody to answer a
+        question, so an unclear match ticks off nothing and returns the
+        question with its candidates instead.
+        """
+        store = _require_store(hass)
+        pack = get_pack(call.data.get(ATTR_LANGUAGE) or hass.config.language)
+        user_id = call.context.user_id
+        decision = voice_dialog.preview(store, call.data[ATTR_TEXT], pack, user_id)
+
+        def _entry(match: voice_done.Match) -> dict[str, Any]:
+            return {
+                "id": match.idea[ATTR_ID],
+                "text": match.text,
+                "category": match.category,
+                "score": match.score,
+            }
+
+        if decision.kind == voice_done.KIND_DONE:
+            match = decision.matches[0]
+            await store.async_update_idea(
+                match.idea[ATTR_ID], status="completed", context=call.context
+            )
+            spoken = voice_done.spoken_text(match.text)
+            return {
+                "result": "done",
+                "speech": pack.msg("skill_done", text=spoken),
+                "idea": _entry(match),
+            }
+        if decision.kind == voice_done.KIND_NONE:
+            return {
+                "result": "none",
+                "speech": pack.msg("done_not_found", text=decision.spoken or "?"),
+            }
+        return {
+            "result": "ask",
+            "speech": voice_dialog.question_for(decision, pack),
+            "candidates": [_entry(match) for match in decision.matches],
+            "lists": decision.lists,
+        }
+
     async def handle_get_ideas(call: ServiceCall) -> dict[str, Any]:
         """Handle fetching ideas."""
         store = _require_store(hass)
@@ -1605,6 +1658,14 @@ def _register_services(hass: HomeAssistant) -> None:
         handle_get_ideas,
         schema=SERVICE_GET_IDEAS_SCHEMA,
         supports_response=SupportsResponse.ONLY,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DONE_BY_TEXT,
+        handle_done_by_text,
+        schema=SERVICE_DONE_BY_TEXT_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
 
     hass.services.async_register(

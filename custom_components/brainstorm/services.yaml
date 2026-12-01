@@ -411,6 +411,18 @@ test_sentence:
       selector:
         language:
 
+done_by_text:
+  fields:
+    text:
+      required: true
+      example: "Milch gekauft"
+      selector:
+        text:
+    language:
+      required: false
+      selector:
+        language:
+
 get_announcement:
   fields:
     category:

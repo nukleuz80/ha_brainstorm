@@ -17,6 +17,7 @@ Alle Parameter stehen [weiter unten](#brainstormadd_idea) und unter [**Entwickle
 | `brainstorm.restore_idea` | gelöschte Notiz zurückholen |
 | `brainstorm.get_ideas` | Liste als Antwort, z. B. `category: Einkaufen` |
 | `brainstorm.get_announcement` | fertiger Vorlesetext (`speech`) |
+| `brainstorm.done_by_text` | `text: "Milch gekauft"` hakt einen klaren Treffer ab (ab 2.0) |
 | `brainstorm.test_sentence` | `text: "erinnere mich morgen um 8 an den Müll"` zeigt, was daraus würde, ohne zu speichern |
 | `brainstorm.add_category` / `remove_category` | Kategorie anlegen oder entfernen |
 | `brainstorm.set_category_style` | Icon und Farbe |
@@ -195,6 +196,17 @@ Erzeugt einen flüssigen, gesprochenen Ansagetext für Alexa oder Assist über a
 | :--- | :--- | :--- |
 | `category` | Nein | Optional nach einer bestimmten Kategorie filtern (z.B. Smarthome). Ohne Angabe werden alle aktiven Kategorien vorgelesen. |
 | `device` | Nein | Das Gerät, das gefragt hat. Bei eingeschalteter Privatsphäre bestimmt es, wessen Einträge genannt werden. |
+
+## `brainstorm.done_by_text`
+
+▶️ [In Home Assistant ausprobieren](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.done_by_text)
+
+Ab 2.0. Hakt den Eintrag ab, den ein Satz nennt, mit demselben unscharfen Abgleich wie [Erledigen per Sprache](Sprachsteuerung#-erledigen-per-sprache-ab-20). Gedacht für Siri-Kurzbefehle, NFC-Tags und Automationen, bei denen niemand eine Rückfrage beantworten kann: Abgehakt wird nur ein klarer Treffer. Sonst ändert sich nichts. Die Antwort enthält `result` (`done`, `ask` oder `none`), `speech` (der Satz, den Alexa sagen würde, bei `ask` die Rückfrage), bei `done` den Eintrag `idea` und bei `ask` die `candidates` mit `id`, `text`, `category` und `score` sowie `lists`. Mit Privatsphäre zählen nur Einträge, die die aufrufende Person bearbeiten darf.
+
+| Feld | Pflicht | Bedeutung |
+| :--- | :--- | :--- |
+| `text` | Ja | Der Satz, etwa „Milch gekauft“ oder „Liste Alltag Zahnarzt erledigt“. |
+| `language` | Nein | Sprache, sonst die von Home Assistant. |
 
 ## `brainstorm.test_sentence`
 

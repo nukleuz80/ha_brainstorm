@@ -1916,6 +1916,20 @@
         }
       }
     },
+    "done_by_text": {
+      "name": "Per Text erledigen",
+      "description": "Hakt den Eintrag ab, den ein Satz nennt, etwa „Milch gekauft“ oder „Liste Alltag Zahnarzt erledigt“. Abgehakt wird nur ein klarer Treffer; sonst ändert sich nichts und die Antwort enthält die Rückfrage und die Kandidaten.",
+      "fields": {
+        "text": {
+          "name": "Satz",
+          "description": "Was erledigt ist, so wie man es sagen würde."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Sprache des Satzes, sonst die von Home Assistant."
+        }
+      }
+    },
     "test_sentence": {
       "name": "Satz testen",
       "description": "Zeigt, was Brainstorm aus einem Satz machen würde (Titel, Kategorie und warum, Termin, Priorität, Person), ohne etwas zu speichern.",

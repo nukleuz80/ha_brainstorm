@@ -17,6 +17,7 @@ All parameters are [further down](#brainstormadd_idea) and under [**Developer to
 | `brainstorm.restore_idea` | bring a deleted note back |
 | `brainstorm.get_ideas` | list as a response, e.g. `category: Shopping` |
 | `brainstorm.get_announcement` | ready-to-read text (`speech`) |
+| `brainstorm.done_by_text` | `text: "Milch gekauft"` ticks off a clear match (from 2.0) |
 | `brainstorm.test_sentence` | `text: "remind me tomorrow at 8 about the bins"` shows what it would become, without saving |
 | `brainstorm.add_category` / `remove_category` | add or remove a category |
 | `brainstorm.set_category_style` | icon and color |
@@ -195,6 +196,17 @@ Returns a spoken text about all categories or one of them as a response, for Ale
 | :--- | :--- | :--- |
 | `category` | No | Only this category, such as `Smarthome`. Empty means all. |
 | `device` | No | The device that asked. With privacy on, it decides whose entries are named. |
+
+## `brainstorm.done_by_text`
+
+▶️ [Try it in Home Assistant](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.done_by_text)
+
+From 2.0. Ticks off the entry a sentence names, with the same fuzzy matching as [tick off by voice](Voice-Control#-tick-off-by-voice-from-20). Meant for Siri shortcuts, NFC tags and automations where nobody can answer a question: only a clear match is ticked off, otherwise nothing changes. The response holds `result` (`done`, `ask` or `none`), `speech` (what Alexa would say, the question for `ask`), the entry `idea` for `done`, and for `ask` the `candidates` with `id`, `text`, `category` and `score` plus `lists`. With privacy on, only entries the calling person may edit count.
+
+| Field | Required | Meaning |
+| :--- | :--- | :--- |
+| `text` | Yes | The sentence, such as "I bought milk" or "list shopping milk done". |
+| `language` | No | Language, otherwise the one of Home Assistant. |
 
 ## `brainstorm.test_sentence`
 
