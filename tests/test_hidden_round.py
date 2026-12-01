@@ -129,3 +129,25 @@ async def test_round_marker_stays_out_of_exports(
     await _add(hass, "Geheim", OLAF)
     exported = await _call(hass, "export_json")
     assert all("round_by" not in idea for idea in exported["ideas"])
+
+
+async def test_a_renamed_category_keeps_its_round(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Renaming during a round keeps the notes hidden and ends it on time."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await _call(hass, "start_round", category="Alltag", minutes=5)
+    await _add(hass, "Geheim", FRIDA)
+    events = async_capture_events(hass, "brainstorm_round_ended")
+
+    assert await store.async_rename_category("Alltag", "Tagwerk")
+
+    assert set(store.rounds) == {"Tagwerk"}
+    assert "Geheim" not in _texts(store, OLAF)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=6))
+    await hass.async_block_till_done()
+    assert store.rounds == {}
+    assert "Geheim" in _texts(store, OLAF)
+    assert [event.data["category"] for event in events] == ["Tagwerk"]
+
