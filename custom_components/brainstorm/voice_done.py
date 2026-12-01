@@ -23,6 +23,10 @@ MIN_SCORE = 0.45
 # Two words count as the same from this similarity on, to forgive mishearing
 WORD_SIMILAR = 0.8
 MIN_PREFIX = 4
+# Short words like abbreviations differ by one letter when misheard
+SHORT_WORD = 4
+SHORT_SIMILAR = 0.6
+SHORT_WORD_SCORE = 0.6
 # A spoken word counts as the word of a list name from this similarity on
 LIST_SIMILAR = 0.85
 # Questions offer at most this many choices, more cannot be remembered by ear
@@ -49,8 +53,25 @@ def spoken_text(text: str) -> str:
 
 
 def words_of(text: str) -> list[str]:
-    """Return the lowercase words of a text."""
-    return _WORD.findall(text.lower())
+    """Return the lowercase words of a text.
+
+    Letters spoken one by one become one word again: Alexa writes "TRV" as
+    "t. r. v." and "WLED" as "W. l. e. d.".
+    """
+    words: list[str] = []
+    letters: list[str] = []
+    for word in [*_WORD.findall(text.lower()), ""]:
+        if len(word) == 1 and word.isalpha():
+            letters.append(word)
+            continue
+        if len(letters) > 1:
+            words.append("".join(letters))
+        else:
+            words.extend(letters)
+        letters = []
+        if word:
+            words.append(word)
+    return words
 
 
 def _word_list(value: str) -> set[str]:
@@ -142,6 +163,9 @@ def _word_score(word: str, candidates: list[str]) -> float:
         ratio = SequenceMatcher(None, word, other).ratio()
         if ratio >= WORD_SIMILAR:
             best = max(best, ratio)
+        elif max(len(word), len(other)) <= SHORT_WORD and ratio >= SHORT_SIMILAR:
+            # A misheard abbreviation, like TAV for TRV: worth a question
+            best = max(best, SHORT_WORD_SCORE)
     return best
 
 

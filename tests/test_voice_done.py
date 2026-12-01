@@ -359,3 +359,28 @@ def test_details_are_not_read_aloud() -> None:
         voice_done.spoken_text("Batterie wechseln: Bewässerung (5 %) · 2× AA")
         == "Batterie wechseln: Bewässerung"
     )
+
+
+def test_spelled_letters_become_one_word() -> None:
+    """Alexa writes 'TRV' as 't. r. v.' (found on the Echo, v2.0.0-beta.3)."""
+    ideas = _ideas(
+        ("TRV Joni anschrauben", "Aufgaben"), ("Lüften mit Taupunkt", "Aufgaben")
+    )
+
+    decision = voice_done.decide(ideas, "t. r. v.", CATEGORIES, WORDS)
+
+    assert decision.kind == voice_done.KIND_DONE
+    assert decision.matches[0].text == "TRV Joni anschrauben"
+    assert voice_done.words_of("W. l. e. d. Matrix") == ["wled", "matrix"]
+
+
+def test_misheard_abbreviation_is_asked_about() -> None:
+    """'TAV' for 'TRV' is not ticked off, but offered."""
+    ideas = _ideas(
+        ("TRV Joni anschrauben", "Aufgaben"), ("Lüften mit Taupunkt", "Aufgaben")
+    )
+
+    decision = voice_done.decide(ideas, "tav", CATEGORIES, WORDS)
+
+    assert decision.kind == voice_done.KIND_CONFIRM
+    assert decision.matches[0].text == "TRV Joni anschrauben"
