@@ -107,8 +107,8 @@ async def websocket_get_ideas(
         if timer_by := (idea.get("timer") or {}).get("by"):
             idea["timer"]["name"] = names.get(timer_by, "")
         people = set(idea.get("votes") or {})
-        for users in (idea.get("reactions") or {}).values():
-            people.update(users)
+        for reacted in (idea.get("reactions") or {}).values():
+            people.update(reacted)
         if people:
             idea["people"] = {user: names.get(user, "") for user in people}
         if author := idea.get("created_by"):
