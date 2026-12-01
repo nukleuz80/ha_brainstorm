@@ -29,7 +29,8 @@ intents:
           - "brainstorm {text} (erledigt | ist erledigt | abhaken | erledigen)"
           - "erledige {text}"
           - "[brainstorm] (erledigt | ist erledigt | abgehakt | das ist erledigt)"
-          - "[ich habe] {text} (gekauft | besorgt | gemacht | bezahlt | angerufen | geputzt | aufgeräumt)"
+          - "[ich habe] {text} (gekauft | besorgt | gemacht | bezahlt | angerufen | geputzt | aufgeräumt | gewaschen | gemäht | gegossen | repariert | gewechselt | abgeholt | weggebracht | rausgebracht | bestellt | gebucht | abgegeben | geschickt | geschrieben)"
+          - "fertig mit {text}"
   BrainstormUndo:
     data:
       - sentences:

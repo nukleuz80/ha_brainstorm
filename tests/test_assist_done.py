@@ -80,6 +80,12 @@ def _intents(language: str) -> Intents:
         ("en", "brainstorm dentist done", "BrainstormDone", {"text": "dentist"}),
         ("en", "the second one", "BrainstormAnswer", {"answer": "second"}),
         ("en", "undo", "BrainstormUndo", {}),
+        ("de", "auto gewaschen", "BrainstormDone", {"text": "auto"}),
+        ("de", "müll rausgebracht", "BrainstormDone", {"text": "müll"}),
+        ("de", "fertig mit der wäsche", "BrainstormDone", {"text": "der wäsche"}),
+        ("en", "called the dentist", "BrainstormDone", {"text": "the dentist"}),
+        ("en", "i cleaned the bathroom", "BrainstormDone", {"text": "the bathroom"}),
+        ("en", "took out the trash", "BrainstormDone", {"text": "the trash"}),
     ],
 )
 def test_example_sentences(
