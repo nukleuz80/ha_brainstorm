@@ -1229,6 +1229,9 @@
     },
     "template_invalid": {
       "message": "Diese Notiz lässt sich nicht als Vorlage speichern."
+    },
+    "category_not_renamable": {
+      "message": "Die Kategorie „{name}“ lässt sich nicht in „{new_name}“ umbenennen: Es gibt sie nicht, sie ist die Inbox, oder der neue Name ist leer oder schon vergeben."
     }
   },
   "services": {
@@ -1541,6 +1544,20 @@
         "reset": {
           "name": "Zurücksetzen",
           "description": "Falls aktiviert, werden benutzerdefiniertes Icon und Farbe entfernt und auf Standard zurückgesetzt."
+        }
+      }
+    },
+    "rename_category": {
+      "name": "Kategorie umbenennen",
+      "description": "Benennt eine Kategorie um. Notizen, Symbol, Farbe, Freigaben, Einstellungen, To-do-Liste und Zähler laufen unter dem neuen Namen weiter, mit denselben Entitäts-IDs.",
+      "fields": {
+        "category": {
+          "name": "Kategorie",
+          "description": "Bisheriger Name der Kategorie."
+        },
+        "name": {
+          "name": "Neuer Name",
+          "description": "Der neue Name. Er darf noch nicht vergeben sein."
         }
       }
     },

@@ -19,7 +19,7 @@ Alle Parameter stehen [weiter unten](#brainstormadd_idea) und unter [**Entwickle
 | `brainstorm.get_announcement` | fertiger Vorlesetext (`speech`) |
 | `brainstorm.done_by_text` | `text: "Milch gekauft"` hakt einen klaren Treffer ab (ab 2.0) |
 | `brainstorm.test_sentence` | `text: "erinnere mich morgen um 8 an den Müll"` zeigt, was daraus würde, ohne zu speichern |
-| `brainstorm.add_category` / `remove_category` | Kategorie anlegen oder entfernen |
+| `brainstorm.add_category` / `rename_category` / `remove_category` | Kategorie anlegen, umbenennen oder entfernen |
 | `brainstorm.set_category_style` | Icon und Farbe |
 | `brainstorm.export_markdown` / `export_json` / `import_json` | Sichern und Übertragen |
 | `brainstorm.bring_message` | Nachricht an Bring! |
@@ -244,6 +244,17 @@ Legt ein benutzerdefiniertes Icon und/oder eine Akzentfarbe für eine Kategorie 
 | `icon` | Nein | Home Assistant / MDI Icon. |
 | `color` | Nein | Akzentfarbe für Notizen und Filter (Hexadezimal wie #06b6d4). |
 | `reset` | Nein | Falls aktiviert, werden benutzerdefiniertes Icon und Farbe entfernt und auf Standard zurückgesetzt. |
+
+## `brainstorm.rename_category`
+
+▶️ [In Home Assistant ausprobieren](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.rename_category)
+
+Benennt eine Kategorie um (ab 2.0). Notizen, Symbol, Farbe, Freigaben und alle Einstellungen, die sie nennen, ziehen mit um; To-do-Liste und Zähler behalten ihre Entitäts-IDs. Mit Privatsphäre dürfen nur Admins, Automationen und Skripte umbenennen. Die Karte macht dasselbe im 🎨-Design-Dialog einer Kategorie.
+
+| Feld | Pflicht | Bedeutung |
+| :--- | :--- | :--- |
+| `category` | Ja | Bisheriger Name der Kategorie. |
+| `name` | Ja | Der neue Name, noch nicht vergeben. Die Inbox lässt sich nicht umbenennen. |
 
 ## `brainstorm.remove_category`
 

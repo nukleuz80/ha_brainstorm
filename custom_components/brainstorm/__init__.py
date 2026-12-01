@@ -162,6 +162,7 @@ SERVICE_GET_IDEAS = "get_ideas"
 SERVICE_SHARE = "share"
 SERVICE_ADD_CATEGORY = "add_category"
 SERVICE_REMOVE_CATEGORY = "remove_category"
+SERVICE_RENAME_CATEGORY = "rename_category"
 SERVICE_EXPORT_MARKDOWN = "export_markdown"
 SERVICE_GET_ANNOUNCEMENT = "get_announcement"
 SERVICE_EXPORT_JSON = "export_json"
@@ -536,6 +537,13 @@ SERVICE_SET_CATEGORY_STYLE_SCHEMA = vol.Schema(
 SERVICE_REMOVE_CATEGORY_SCHEMA = vol.Schema(
     {
         vol.Required("name"): cv.string,
+    }
+)
+
+SERVICE_RENAME_CATEGORY_SCHEMA = vol.Schema(
+    {
+        vol.Required("category"): cv.string,
+        vol.Required("name"): vol.All(cv.string, vol.Length(min=1, max=100)),
     }
 )
 
@@ -1492,6 +1500,31 @@ def _register_services(hass: HomeAssistant) -> None:
         )
         return {"success": True, "categories": store.categories}
 
+    async def handle_rename_category(call: ServiceCall) -> dict[str, Any]:
+        """Rename a category with its notes, entities and settings (2.0)."""
+        store = _require_store(hass)
+        await _check_shared_setting_access(hass, store, call)
+
+        old_name = call.data["category"].strip()
+        new_name = call.data["name"].strip()
+        if not await store.async_rename_category(old_name, new_name):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="category_not_renamable",
+                translation_placeholders={"name": old_name, "new_name": new_name},
+            )
+        # Imported here: the settings module is large and only needed now
+        from .config_flow import rename_in_options
+
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        if entries:
+            options = dict(entries[0].options)
+            rename_in_options(options, old_name, new_name)
+            if options != dict(entries[0].options):
+                # Reloads the entry; list and counter keep their entity IDs
+                hass.config_entries.async_update_entry(entries[0], options=options)
+        return {"success": True, "categories": store.categories}
+
     async def handle_export_markdown(call: ServiceCall) -> dict[str, Any]:
         """Handle exporting ideas to markdown files."""
         store = _require_store(hass)
@@ -1704,6 +1737,14 @@ def _register_services(hass: HomeAssistant) -> None:
         SERVICE_REMOVE_CATEGORY,
         handle_remove_category,
         schema=SERVICE_REMOVE_CATEGORY_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RENAME_CATEGORY,
+        handle_rename_category,
+        schema=SERVICE_RENAME_CATEGORY_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
 

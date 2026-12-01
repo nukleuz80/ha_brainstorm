@@ -1229,6 +1229,9 @@
     },
     "template_invalid": {
       "message": "This note cannot be kept as a template."
+    },
+    "category_not_renamable": {
+      "message": "The category \"{name}\" cannot be renamed to \"{new_name}\": it does not exist, is the Inbox, or the new name is empty or already in use."
     }
   },
   "services": {
@@ -1541,6 +1544,20 @@
         "reset": {
           "name": "Reset",
           "description": "Removes the custom icon and color."
+        }
+      }
+    },
+    "rename_category": {
+      "name": "Rename category",
+      "description": "Renames a category. Its notes, icon, color, shares, settings, to-do list and counter keep going under the new name, with the same entity IDs.",
+      "fields": {
+        "category": {
+          "name": "Category",
+          "description": "Current name of the category."
+        },
+        "name": {
+          "name": "New name",
+          "description": "The new name. It must not be in use yet."
         }
       }
     },

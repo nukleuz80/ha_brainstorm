@@ -239,6 +239,8 @@ const DICTIONARIES = {
     "Abbrechen": "Cancel",
     "Aktionen für Notiz": "Actions for note",
     "Akzentfarbe:": "Accent color:",
+    "Name:": "Name:",
+    "Notizen, Freigaben und Einstellungen ziehen mit um.": "Notes, shares and settings move along.",
     "Alle": "All",
     "Alle Benutzer": "All users",
     "Als erledigt markieren": "Mark as done",

@@ -24,7 +24,7 @@ Jede Kategorie hat einen Sensor mit ihren offenen Einträgen (`sensor.brainstorm
 
 ## 🏷️ Einstellungen
 
-„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst. Eine umbenannte Kategorie behält ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID, Dashboards und Automationen laufen weiter.
+„Kategorien verwalten“ und „Kategorie-Design“ sind unter einem Menüpunkt **🏷️ Kategorien** zusammengefasst. Eine umbenannte Kategorie behält ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID, Dashboards und Automationen laufen weiter. Umbenennen geht jetzt auch direkt in der Karte: im 🎨-Dialog einer Kategorie steht oben ihr Name. Für Automationen gibt es dazu den Dienst `brainstorm.rename_category`.
 
 ## 🗑️ Abfallkalender
 
@@ -50,7 +50,7 @@ Just say what you have done, on an Echo with your own skill or with Home Assista
 
 ## 🏷️ Settings
 
-"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**. A renamed category keeps its to-do list and counter with the same entity ID.
+"Manage categories" and "Category design" are now one menu entry **🏷️ Categories**. A renamed category keeps its to-do list and counter with the same entity ID. Renaming now also works right in the card, in the 🎨 dialog of a category, and through the new action `brainstorm.rename_category`.
 
 ## 🗑️ Waste calendar
 

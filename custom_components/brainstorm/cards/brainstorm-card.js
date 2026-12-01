@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics } from "./brainstorm-i18n.js?v=2.0.0-beta.30";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics } from "./brainstorm-i18n.js?v=2.0.0-beta.31";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.30 - Erledigen per Sprache mit Alexa und Assist (Beta)
+ * Version 2.0.0-beta.31 - Erledigen per Sprache mit Alexa und Assist (Beta)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -2272,8 +2272,14 @@ class BrainstormCard extends HTMLElement {
     const currentIcon = this._getCategoryIcon(category);
 
     this._openDialog(t("🎨 Design für „{name}“", { name: this._escapeHtml(category) }), (body) => {
+      const canRename = category !== "Inbox";
       body.innerHTML = `
         <div style="display: flex; flex-direction: column; gap: 14px;">
+          ${canRename ? `<div>
+            <label class="action-dialog-label" for="styleNameInput" style="display: block; margin-bottom: 6px;">${t("Name:")}</label>
+            <input type="text" class="action-dialog-input" id="styleNameInput" maxlength="100" value="${this._escapeHtml(category)}" style="width: 100%; box-sizing: border-box;" />
+            <div style="margin-top: 4px; font-size: 0.75rem; color: var(--secondary-text-color, #64748b);">${t("Notizen, Freigaben und Einstellungen ziehen mit um.")}</div>
+          </div>` : ""}
           <div>
             <label class="action-dialog-label" style="display: block; margin-bottom: 6px;">${t("Icon (Home Assistant / MDI):")}</label>
             <div style="display: flex; gap: 8px; align-items: center;">
@@ -2344,10 +2350,29 @@ class BrainstormCard extends HTMLElement {
       saveBtn.addEventListener("click", async () => {
         const icon = (iconInput.value || "").trim();
         const color = (colorInput.value || colorPicker.value).trim();
+        const nameInput = body.querySelector("#styleNameInput");
+        const newName = nameInput ? nameInput.value.trim() : category;
         this._closeDialog();
+        let target = category;
+        if (newName && newName !== category) {
+          try {
+            await this._hass.callService("brainstorm", "rename_category", {
+              category: category,
+              name: newName,
+            });
+            target = newName;
+            if (String(this._selectedCategory).trim() === category) {
+              this._selectedCategory = newName;
+              this._saveSelectedCategory();
+            }
+          } catch (err) {
+            this._notify((err && err.message) || t("Das hat nicht geklappt."));
+            return;
+          }
+        }
         try {
           await this._hass.callService("brainstorm", "set_category_style", {
-            category: category,
+            category: target,
             icon: icon,
             color: color,
           });
@@ -6740,7 +6765,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.30 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.31 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

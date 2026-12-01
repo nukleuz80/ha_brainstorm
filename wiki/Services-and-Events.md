@@ -19,7 +19,7 @@ All parameters are [further down](#brainstormadd_idea) and under [**Developer to
 | `brainstorm.get_announcement` | ready-to-read text (`speech`) |
 | `brainstorm.done_by_text` | `text: "Milch gekauft"` ticks off a clear match (from 2.0) |
 | `brainstorm.test_sentence` | `text: "remind me tomorrow at 8 about the bins"` shows what it would become, without saving |
-| `brainstorm.add_category` / `remove_category` | add or remove a category |
+| `brainstorm.add_category` / `rename_category` / `remove_category` | add, rename or remove a category |
 | `brainstorm.set_category_style` | icon and color |
 | `brainstorm.export_markdown` / `export_json` / `import_json` | back up and transfer |
 | `brainstorm.bring_message` | message to Bring! |
@@ -244,6 +244,17 @@ Sets a custom icon and accent color for a category.
 | `icon` | No | Home Assistant / MDI icon. |
 | `color` | No | Accent color as hexadecimal, such as `#06b6d4`. |
 | `reset` | No | Removes the custom icon and color. |
+
+## `brainstorm.rename_category`
+
+▶️ [Try it in Home Assistant](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.rename_category)
+
+Renames a category (since 2.0). Its notes, icon, color, shares and every setting naming it move along; its to-do list and counter keep their entity IDs. Under privacy only admins, automations and scripts may rename. The card does the same in the 🎨 design dialog of a category.
+
+| Field | Required | Meaning |
+| :--- | :--- | :--- |
+| `category` | Yes | Current name of the category. |
+| `name` | Yes | The new name, not yet in use. The Inbox cannot be renamed. |
 
 ## `brainstorm.remove_category`
 

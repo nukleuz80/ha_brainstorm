@@ -476,6 +476,19 @@ set_category_style:
       selector:
         boolean:
 
+rename_category:
+  fields:
+    category:
+      required: true
+      example: "Projekte"
+      selector:
+        text:
+    name:
+      required: true
+      example: "Vorhaben"
+      selector:
+        text:
+
 remove_category:
   fields:
     name:

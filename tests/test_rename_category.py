@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+import pytest
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.brainstorm.config_flow import (
@@ -203,3 +205,81 @@ async def test_changing_only_the_case_keeps_everything(
         "todo", "brainstorm", f"{entry.entry_id}_todo_einkauf"
     )
     assert hass.states.get(todo_id).state == "1"
+
+
+async def test_the_rename_service_moves_notes_and_settings(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """brainstorm.rename_category renames like the settings do (2.0)."""
+    entry = await setup_entry(options={"default_category": "Projekte"})
+    store = entry.runtime_data
+    await store.async_add_category("Projekte")
+    idea = await store.async_add_idea("Website bauen", category="Projekte")
+    registry = er.async_get(hass)
+    await hass.async_block_till_done()
+    todo_id = registry.async_get_entity_id(
+        "todo", "brainstorm", f"{entry.entry_id}_todo_projekte"
+    )
+
+    result = await hass.services.async_call(
+        "brainstorm",
+        "rename_category",
+        {"category": "Projekte", "name": " Vorhaben "},
+        blocking=True,
+        return_response=True,
+    )
+    await hass.async_block_till_done()
+
+    store = entry.runtime_data
+    assert "Vorhaben" in result["categories"]
+    assert store.get_idea(idea["id"])["category"] == "Vorhaben"
+    assert entry.options["default_category"] == "Vorhaben"
+    assert (
+        registry.async_get_entity_id(
+            "todo", "brainstorm", f"{entry.entry_id}_todo_vorhaben"
+        )
+        == todo_id
+    )
+    assert hass.states.get(todo_id).state == "1"
+
+
+async def test_the_rename_service_refuses_clashes(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """A name in use or the Inbox gives a clear error."""
+    entry = await setup_entry()
+    await entry.runtime_data.async_add_category("Projekte")
+
+    for data in (
+        {"category": "Projekte", "name": "Alltag"},
+        {"category": "Inbox", "name": "Eingang"},
+        {"category": "Gibtsnicht", "name": "Neu"},
+    ):
+        with pytest.raises(ServiceValidationError) as err:
+            await hass.services.async_call(
+                "brainstorm", "rename_category", data, blocking=True
+            )
+        assert err.value.translation_key == "category_not_renamable"
+    assert "Projekte" in entry.runtime_data.categories
+
+
+async def test_only_admins_rename_under_privacy(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Renaming moves the private notes of others, so it needs an admin."""
+    owner = await hass.auth.async_create_user("Owner")
+    guest = await hass.auth.async_create_user("Gast", group_ids=["system-users"])
+    entry = await setup_entry(
+        options={"privacy_enabled": True, "privacy_owner": owner.id}
+    )
+    await entry.runtime_data.async_add_category("Projekte")
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "brainstorm",
+            "rename_category",
+            {"category": "Projekte", "name": "Vorhaben"},
+            blocking=True,
+            context=Context(user_id=guest.id),
+        )
+    assert "Projekte" in entry.runtime_data.categories
