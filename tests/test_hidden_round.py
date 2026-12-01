@@ -129,3 +129,21 @@ async def test_round_marker_stays_out_of_exports(
     await _add(hass, "Geheim", OLAF)
     exported = await _call(hass, "export_json")
     assert all("round_by" not in idea for idea in exported["ideas"])
+
+
+async def test_removing_the_category_ends_its_round_quietly(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """A removed category leaves no round, timer or hidden note behind."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await _call(hass, "start_round", category="Alltag", minutes=5)
+    await _add(hass, "Geheim", FRIDA)
+
+    assert await store.async_remove_category("Alltag")
+    # A round in the Inbox, where the note went, must not hide it again
+    await _call(hass, "start_round", category="Inbox")
+
+    assert set(store.rounds) == {"Inbox"}
+    assert "Alltag" not in store._round_timers
+    assert "Geheim" in _texts(store, OLAF)

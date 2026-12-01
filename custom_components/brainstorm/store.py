@@ -4614,6 +4614,10 @@ class BrainstormStore:
         if self._rounds.pop(name, None) is not None:
             if cancel := self._round_timers.pop(name, None):
                 cancel()
+            # Its notes are shown; a later round elsewhere must not hide them
+            for idea in self._ideas.values():
+                if idea.get(ATTR_CATEGORY) == name:
+                    idea.pop(ATTR_ROUND_BY, None)
         # Tabs follow their notes to the Inbox
         for tab in self._map_tabs:
             if tab["category"] == name:
