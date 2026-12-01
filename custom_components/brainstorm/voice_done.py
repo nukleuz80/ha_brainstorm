@@ -321,16 +321,23 @@ def find_matches(
         if idea.get(ATTR_STATUS) == "active"
         and (category is None or idea.get(ATTR_CATEGORY) == category)
     ]
-    # A word like 'angerufen' that fits an entry ('anrufen') tells them apart
+    # A word like 'angerufen' that fits an entry ('Zahnarzt anrufen') tells
+    # it apart from the others, but only if that entry fits the rest as well:
+    # 'Toast angerufen' still means the toast
     spoken = words.normalize(spoken_words)
+
+    def tells_apart(word: str) -> bool:
+        rest = [other for other in spoken if other != word]
+        for idea in candidates:
+            text = str(idea.get(ATTR_TEXT, ""))
+            if _word_score(word, words_of(text)) >= WORD_SIMILAR and (
+                not rest or score(rest, text, words) >= MIN_SCORE
+            ):
+                return True
+        return False
+
     keep = frozenset(
-        word
-        for word in spoken
-        if words.is_participle(word)
-        and any(
-            _word_score(word, words_of(str(idea.get(ATTR_TEXT, "")))) >= WORD_SIMILAR
-            for idea in candidates
-        )
+        word for word in spoken if words.is_participle(word) and tells_apart(word)
     )
     matches = [
         Match(idea, score(spoken_words, str(idea.get(ATTR_TEXT, "")), words, keep))

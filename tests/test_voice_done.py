@@ -462,3 +462,20 @@ def test_skill_knows_natural_done_sentences(pack: Any, sample: str) -> None:
     done = next(intent for intent in intents if intent["name"] == "DoneIntent")
 
     assert sample in done["samples"]
+
+
+def test_participle_of_another_entry_does_not_hide_the_named_one() -> None:
+    """'Toast angerufen' is the toast, though 'Zahnarzt anrufen' fits 'angerufen'."""
+    ideas = _ideas(
+        ("Toast", "Einkauf"),
+        ("Zahnarzt anrufen", "Alltag"),
+        ("Zahnarzttermin vereinbaren", "Alltag"),
+    )
+
+    toast = voice_done.decide(ideas, "toast angerufen", CATEGORIES, WORDS)
+    dentist = voice_done.decide(ideas, "zahnarzt angerufen", CATEGORIES, WORDS)
+
+    assert toast.kind == voice_done.KIND_DONE
+    assert toast.matches[0].text == "Toast"
+    assert dentist.kind == voice_done.KIND_DONE
+    assert dentist.matches[0].text == "Zahnarzt anrufen"
