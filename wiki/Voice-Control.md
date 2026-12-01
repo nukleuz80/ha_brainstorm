@@ -105,6 +105,24 @@ The note appears as **Siri (iPhone)** with an Apple logo. You can choose any dev
 
 The list card has a **🎙️** next to the quick input. Tap, speak, and the text appears in the field for checking. Recording ends on a pause, on another tap or after 30 seconds. It uses your preferred Assist pipeline, which needs a speech-to-text engine. The microphone only appears over HTTPS, so in the companion app or through an HTTPS address such as Home Assistant Cloud. Turn it off in the card settings or with `show_mic: false`.
 
+## ✅ Tick off by voice (from 2.0)
+
+Just say what you have done. It works with your own Alexa skill (*"Alexa, tell Brainstorm …"*) and with Assist, there without `intent_script`: Brainstorm brings the commands itself, you only need the custom sentences [`examples/custom_sentences/en/brainstorm.yaml`](https://github.com/nukleuz80/ha_brainstorm/blob/main/examples/custom_sentences/en/brainstorm.yaml).
+
+| You say | What happens |
+|---|---|
+| "dentist **done**", "**complete** mow the lawn", "**cross off** milk" | The matching entry is ticked off |
+| "I **bought** milk", "I **called** the dentist", "bathroom **cleaned**" | the same, also with bought, paid, called, cleaned, fixed |
+| "**list shopping** milk done" | looks only in that list |
+| "**undo**" | brings back the entry last ticked off (for 5 minutes) |
+
+**How Brainstorm decides:** Matching is fuzzy. "two" finds "2", and a misheard abbreviation like "t. r. v." becomes "TRV". If exactly one entry clearly fits, it is ticked off at once and Alexa says which one. If the match is unsure, Brainstorm asks once (*"Do you mean call the dentist?"*); with several matches it offers up to three (*"the second"* or the name is enough). If the entry is on several lists and you named none, Brainstorm asks for the list. *"No"* cancels. With Assist the microphone stays open for the answer. If you name only a list in Assist while no question is open, Brainstorm reads that list.
+
+**Try it first:** In the **sentence tester** of the settings, the mode **Tick off** shows what a sentence would tick off, which question would come and how well the candidates fit in percent. Nothing is ticked off.
+
+> [!NOTE]
+> For the skill, copy the voice model and skill code once more. You can only tick off what you may edit; with privacy, an Assist speaker counts as the person it is assigned to.
+
 ## 💬 Examples
 
 

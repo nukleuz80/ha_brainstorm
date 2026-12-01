@@ -129,6 +129,24 @@ Die Notiz erscheint als **Siri (iPhone)** mit Apfel-Logo. Den Gerätenamen kanns
 ## Mikrofon in der Schnelleingabe
 Neben dem Feld *Blitz-Idee* der Listenkarte gibt es ein **🎙️**. Tippen, sprechen, und der Text steht zum Prüfen im Feld. Die Aufnahme endet bei einer Sprechpause, durch erneutes Tippen oder nach 30 Sekunden. Genutzt wird deine bevorzugte Assist-Pipeline, die dafür eine Spracherkennung braucht. Das Mikrofon erscheint nur über HTTPS, also in der Companion-App oder über eine HTTPS-Adresse wie Home Assistant Cloud. Abschalten kannst du es in den Karteneinstellungen oder mit `show_mic: false`.
 
+## ✅ Erledigen per Sprache (ab 2.0)
+
+Sag einfach, was du erledigt hast. Das klappt mit dem eigenen Alexa-Skill (*„Alexa, sage Brainstorm …“*) und mit Assist, dort ohne `intent_script`: Brainstorm bringt die Befehle selbst mit, du brauchst nur die Satzvorlage [`examples/custom_sentences/de/brainstorm.yaml`](https://github.com/nukleuz80/ha_brainstorm/blob/main/examples/custom_sentences/de/brainstorm.yaml).
+
+| Du sagst | Was passiert |
+|---|---|
+| „Zahnarzt **erledigt**“, „**hake** Milch **ab**“, „**erledige** Rasen mähen“ | Der passende Eintrag wird abgehakt |
+| „Milch **gekauft**“, „ich habe den Zahnarzt **angerufen**“, „Rasen **gemäht**“ | genauso, auch mit gekauft, besorgt, gemacht, bezahlt, angerufen, geputzt, aufgeräumt |
+| „**Liste Einkauf** Milch erledigt“ | sucht nur in dieser Liste |
+| „**rückgängig**“ | holt den zuletzt abgehakten Eintrag zurück (5 Minuten lang) |
+
+**So entscheidet Brainstorm:** Der Abgleich ist unscharf. „Rasenmähen“ findet „Rasen mähen“, „zwei“ findet „2“, und eine verhörte Abkürzung wie „t. r. v.“ wird zu „TRV“. Passt genau ein Eintrag deutlich, wird er sofort abgehakt, und Alexa sagt, welcher es war. Ist der Treffer unsicher, fragt Brainstorm einmal nach (*„Meinst du Zahnarzt anrufen?“*), bei mehreren Treffern nennt es bis zu drei zur Auswahl (*„die zweite“* oder der Name genügt). Kommt derselbe Eintrag in mehreren Listen vor und du hast keine genannt, fragt Brainstorm nach der Liste. *„Nein“* bricht ab. Bei Assist bleibt das Mikrofon für die Antwort offen. Nennst du in Assist nur eine Liste, ohne dass eine Frage offen ist, liest Brainstorm diese Liste vor.
+
+**Vorher ausprobieren:** Im **Satz-Tester** der Einstellungen zeigt der Modus **Erledigen**, was ein Satz abhaken würde, welche Frage käme und mit wie viel Prozent die Kandidaten passen. Dabei wird nichts abgehakt.
+
+> [!NOTE]
+> Für den Skill müssen Sprachmodell und Skill-Code einmal neu kopiert werden. Abhaken kann man nur, was man selbst bearbeiten darf; mit Privatsphäre gilt ein Assist-Lautsprecher als die Person, der er zugeordnet ist.
+
 ## 💬 Beispiele
 
 
