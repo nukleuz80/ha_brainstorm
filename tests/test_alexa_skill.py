@@ -5,6 +5,7 @@ import asyncio
 from datetime import timedelta
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -1460,3 +1461,20 @@ async def test_skill_says_when_a_note_is_already_there(
     assert "steht schon unter" in speech
     ideas = [i for i in entry.runtime_data.ideas if i["source"] == "alexa_skill"]
     assert len(ideas) == 1
+
+
+@pytest.mark.parametrize("code", ["de", "en"])
+def test_no_sample_sits_in_two_intents(code: str) -> None:
+    """Amazon refuses to build a model whose sample is in two intents (2.0).
+
+    Slot names do not matter for that: "{text} erledigt" and
+    "{category} erledigt" are the same sentence to Alexa.
+    """
+    from custom_components.brainstorm.languages import get_pack  # noqa: PLC0415
+
+    model = get_pack(code).skill_model["interactionModel"]["languageModel"]
+    owner: dict[str, str] = {}
+    for intent in model["intents"]:
+        for sample in intent.get("samples", []):
+            key = re.sub(r"\{\w+\}", "{slot}", sample.casefold().strip())
+            assert owner.setdefault(key, intent["name"]) == intent["name"], sample
