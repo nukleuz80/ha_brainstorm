@@ -76,3 +76,18 @@ def test_trim_filler_keeps_the_middle() -> None:
         "E-Mail an Bernd"
     )
     assert voice_done.trim_filler("erledigt", words) == ""
+
+
+async def test_guesses_tick_off_nothing(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """'Angerufen' alone or 'Gericht anrufen' only ask: nothing changes."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    bank = await store.async_add_idea("Bank anrufen", category="Alltag")
+
+    for text in ("angerufen", "Gericht anrufen"):
+        response = await _done(hass, text)
+
+        assert response["result"] == "ask"
+        assert store.get_idea(bank["id"])["status"] == "active"
