@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.12-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.13-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.13`** | 01.12.2026 | **🔠 Eine Kategorie pro Name, egal wie geschrieben.** Umbenennen in „einkauf“, während es „Einkauf“ gibt, wird abgelehnt; Notizen mit „einkauf“ landen in „Einkauf“ statt in einer zweiten Kategorie; „Einkauf, einkauf“ in der Kommaliste ergibt eine. Zwei solche Kategorien teilten sich sonst die Kennung ihrer To-do-Liste, und eine Liste fehlte. |
 | **`v1.30.12`** | 01.12.2026 | **🙈 Keine verborgenen Reste nach dem Löschen.** Wurde eine Kategorie während einer verdeckten Runde gelöscht, behielten ihre Notizen in der Inbox die Runden-Markierung; eine spätere Runde in der Inbox hätte sie wieder vor den anderen versteckt. Jetzt sind sie endgültig sichtbar. |
 | **`v1.30.11`** | 01.12.2026 | **🔒 Gelöschte Kategorie vergisst ihre Freigaben.** Wird eine gelöschte Kategorie später mit demselben Namen neu angelegt, ist sie nicht mehr automatisch für die Personen freigegeben, mit denen die alte geteilt war. Auch eine laufende verdeckte Runde und die Abstimmung der Kategorie werden beendet. Gilt für das Löschfeld und die Kommaliste. |
 | **`v1.30.10`** | 01.12.2026 | **🏷️ Umbenennen behält die Notizen.** Wer unter *Einstellungen › Kategorien verwalten* in der Liste einen Namen änderte, etwa „Projekte“ zu „Vorhaben“, schob alle Notizen dieser Kategorie in die Inbox. Jetzt ziehen Notizen, Symbol, Farbe, Zeichnung, Map-Reiter, Freigaben, gelernte Wörter und eine laufende Runde mit um, ebenso Einstellungen wie Standardkategorie, Abfall-, Bring!- oder Batterie-Kategorie, Kalender-Kategorien, verbundene To-do-Listen und Sensor-Aufgaben. Umsortieren, Hinzufügen und Löschen in der Liste bleiben, wie sie sind. |

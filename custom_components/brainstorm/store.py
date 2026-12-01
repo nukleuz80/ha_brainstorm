@@ -1694,8 +1694,7 @@ class BrainstormStore:
             "from_category": root.get(ATTR_CATEGORY),
             "from_parent": root.get(ATTR_PARENT_ID),
         }
-        if category not in self._categories:
-            self._categories.append(category)
+        category = self._category_named(category)
         now_iso = dt_util.now().isoformat()
         for moved_id in ids:
             idea = self._ideas[moved_id]
@@ -2185,9 +2184,9 @@ class BrainstormStore:
             raw_text = original_text
 
         if verbatim:
-            resolved_cat = (category or "").strip() or self._fallback_category
-            if resolved_cat not in self._categories:
-                self._categories.append(resolved_cat)
+            resolved_cat = self._category_named(
+                (category or "").strip() or self._fallback_category
+            )
             clean_text, parsed_tags = raw_text, []
             resolved_prio = self.parse_priority("", priority, language)[1]
         else:
@@ -2492,9 +2491,7 @@ class BrainstormStore:
         if text is not None:
             idea[ATTR_TEXT] = text.strip()
         if category is not None:
-            cat_clean = category.strip()
-            if cat_clean not in self._categories:
-                self._categories.append(cat_clean)
+            cat_clean = self._category_named(category.strip())
             # Its place on the map of the old list means nothing in the new one
             if idea.get(ATTR_CATEGORY) != cat_clean:
                 idea.pop(ATTR_MAP_POS, None)
@@ -3458,8 +3455,7 @@ class BrainstormStore:
             if parent
             else (category or "").strip() or self._fallback_category
         )
-        if resolved_cat not in self._categories:
-            self._categories.append(resolved_cat)
+        resolved_cat = self._category_named(resolved_cat)
         author = context.user_id if context else None
         ordered_vals = [
             i.get(ATTR_ORDER) for i in self._ideas.values() if i.get(ATTR_ORDER) is not None
@@ -4604,6 +4600,18 @@ class BrainstormStore:
         self._notify_listeners()
         return True
 
+    def _category_named(self, name: str) -> str:
+        """Return the category of this name, made if it is new.
+
+        Spelled with other capitals it is the existing one: 'einkauf' and
+        'Einkauf' would share the ID of their to-do list and counter.
+        """
+        for existing in self._categories:
+            if existing.lower() == name.lower():
+                return existing
+        self._categories.append(name)
+        return name
+
     def _forget_category(self, name: str) -> None:
         """Drop what belonged to a removed category.
 
@@ -4659,7 +4667,8 @@ class BrainstormStore:
             not new
             or old == new
             or old not in self._categories
-            or new in self._categories
+            # 'einkauf' to 'Einkauf' is fine, a clash with another one is not
+            or any(c.lower() == new.lower() and c != old for c in self._categories)
             or "Inbox" in (old, new)
         ):
             return False
@@ -4741,7 +4750,7 @@ class BrainstormStore:
         cleaned: list[str] = []
         for cat in new_categories:
             c = cat.strip()
-            if c and c not in cleaned:
+            if c and all(c.lower() != known.lower() for known in cleaned):
                 cleaned.append(c)
 
         if "Inbox" not in cleaned:
