@@ -100,7 +100,11 @@ def test_example_sentences(
 
 
 async def _say(
-    hass: HomeAssistant, intent_type: str, language: str = "de", **slots: str
+    hass: HomeAssistant,
+    intent_type: str,
+    language: str = "de",
+    device_id: str = "satellite-kueche",
+    **slots: str,
 ) -> str:
     """Handle an intent like Assist does and return the spoken answer."""
     response = await intent.async_handle(
@@ -110,7 +114,7 @@ async def _say(
         {name: {"value": value} for name, value in slots.items()},
         context=Context(),
         language=language,
-        device_id="satellite-kueche",
+        device_id=device_id,
     )
     speech: dict[str, Any] = response.speech["plain"]
     return str(speech["speech"])
@@ -283,3 +287,29 @@ async def test_done_without_repeat_says_no_next_time(
     answer = await _say(hass, assist.INTENT_DONE, text="zahnarzt anrufen")
 
     assert "Nächstes Mal" not in answer
+
+
+async def test_two_satellites_keep_their_own_questions(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """A 'ja' in the kitchen answers the kitchen, not the living room."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("Arbeit")
+    home = await store.async_add_idea("Licht im Flur reparieren", category="Alltag")
+    work = await store.async_add_idea("Licht im Büro reparieren", category="Arbeit")
+
+    await _say(hass, assist.INTENT_DONE, text="licht")
+    await _say(hass, assist.INTENT_DONE, device_id="satellite-wohnzimmer", text="licht")
+    await _say(
+        hass,
+        assist.INTENT_ANSWER,
+        device_id="satellite-wohnzimmer",
+        brainstorm_category="Arbeit",
+    )
+
+    assert store.get_idea(work["id"])["status"] == "completed"
+    assert store.get_idea(home["id"])["status"] == "active"
+    # The kitchen still waits for its own answer
+    await _say(hass, assist.INTENT_ANSWER, brainstorm_category="Alltag")
+    assert store.get_idea(home["id"])["status"] == "completed"
