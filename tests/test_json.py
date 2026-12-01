@@ -373,3 +373,58 @@ async def test_unusual_ids_get_a_new_id(
     assert "map_pos" not in position
     assert position["trigger"] is None
     assert position["source"] == "manual"
+
+
+@pytest.mark.parametrize("seed", range(5))
+async def test_export_import_export_gives_the_same(
+    hass: HomeAssistant, setup_entry: SetupEntry, seed: int
+) -> None:
+    """Random notes come back from their own export exactly as they were (2.0)."""
+    import random
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup_entry(stored=STORED)
+    store = entry.runtime_data
+    rnd = random.Random(seed)
+    for number in range(25):
+        ids = [i["id"] for i in store.ideas]
+        idea = await store.async_add_idea(
+            f"Notiz {number} #tag{number % 3}",
+            category=rnd.choice(store.categories),
+            parent_id=rnd.choice([None, None, *ids]),
+            priority=rnd.choice(["low", "medium", "high"]),
+        )
+        await store.async_update_idea(
+            idea["id"],
+            status=rnd.choice(["active", "active", "completed"]),
+            description=rnd.choice([None, f"Beschreibung {number}"]),
+            update_description=True,
+            due=rnd.choice([None, dt_util.now() + timedelta(days=number)]),
+            update_due=True,
+        )
+    first = await _call(hass, "export_json")
+
+    for idea in list(store.ideas):
+        await store.async_delete_idea(idea["id"])
+    assert store.ideas == []
+    await _call(hass, "import_json", data=first)
+    second = await _call(hass, "export_json")
+
+    fixture = {idea["id"] for idea in STORED["ideas"]}
+
+    def by_id(data: dict[str, Any]) -> dict[str, Any]:
+        # The stored examples lack fields the import fills in; reminder flags
+        # that are off and empty fields read the same as no field
+        flags = ("escalated", "urgent_sent")
+        return {
+            idea["id"]: {
+                k: v for k, v in idea.items() if k not in flags and v is not None
+            }
+            for idea in data["ideas"]
+            if idea["id"] not in fixture
+        }
+
+    assert by_id(second) == by_id(first)
+    assert second["categories"] == first["categories"]
