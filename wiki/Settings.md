@@ -28,7 +28,7 @@ Find these under [**Settings ➔ Devices & Services ➔ Brainstorm Hub ➔ Confi
 | :--- | :--- |
 | ➕ Add new category (optional) | Name of a category to add. Leave empty to add none. |
 | 🗑️ Delete existing category (optional) | The ideas of a deleted category move to Inbox. |
-| ✏️ Edit full list (comma-separated) | All categories, separated by commas. Change this list to rename, reorder or remove several at once. |
+| ✏️ Edit full list (comma-separated) | All categories, separated by commas. Change this list to rename, reorder or remove several at once. Since v1.30.10 a renamed category keeps its notes, icon, color, shares and every setting naming it; from 2.0 also its to-do list and counter with the same entity ID. A name changed in its place counts as a rename, and so does exactly one name gone and exactly one new. A removed category hands its notes to the Inbox. |
 | Hide categories without notes (0) | Hides categories that have no notes from the cards. |
 
 ### Brainstorm › Category Design

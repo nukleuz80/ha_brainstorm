@@ -28,7 +28,7 @@ Du findest sie unter [**Einstellungen ➔ Geräte & Dienste ➔ Brainstorm Hub �
 | :--- | :--- |
 | ➕ Neue Kategorie anlegen (optional) | Name einer neuen Kategorie. Leer lassen, um keine anzulegen. |
 | 🗑️ Kategorie löschen (optional) | Die Ideen einer gelöschten Kategorie wandern in die Inbox. |
-| ✏️ Komplette Liste anpassen (durch Komma getrennt) | Alle Kategorien, durch Komma getrennt. Ändere die Liste, um mehrere auf einmal umzubenennen, umzusortieren oder zu entfernen. |
+| ✏️ Komplette Liste anpassen (durch Komma getrennt) | Alle Kategorien, durch Komma getrennt. Ändere die Liste, um mehrere auf einmal umzubenennen, umzusortieren oder zu entfernen. Seit v1.30.10 behält eine umbenannte Kategorie ihre Notizen, Symbol, Farbe, Freigaben und alle Einstellungen, die sie nennen; ab 2.0 auch ihre To-do-Liste und ihren Zähler mit derselben Entitäts-ID. Als Umbenennen gilt ein Name, der an seiner Stelle geändert wird, oder genau ein Name weg und genau einer neu. Eine entfernte Kategorie gibt ihre Notizen an die Inbox. |
 | Kategorien ohne Notizen (0) ausblenden | Blendet Kategorien ohne Notizen auf den Karten aus. |
 
 ### Brainstorm › Kategorie-Design
