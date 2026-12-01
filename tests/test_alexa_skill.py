@@ -1470,7 +1470,7 @@ def test_no_sample_sits_in_two_intents(code: str) -> None:
     Slot names do not matter for that: "{text} erledigt" and
     "{category} erledigt" are the same sentence to Alexa.
     """
-    from custom_components.brainstorm.languages import get_pack  # noqa: PLC0415
+    from custom_components.brainstorm.languages import get_pack
 
     model = get_pack(code).skill_model["interactionModel"]["languageModel"]
     owner: dict[str, str] = {}
