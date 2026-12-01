@@ -8,7 +8,7 @@ Sag einfach, was du erledigt hast, am Echo mit dem eigenen Skill oder mit Home A
 
 - *„Zahnarzt erledigt“*, *„Milch gekauft“*, *„ich habe die Bank angerufen“*, *„Liste Einkauf Milch erledigt“*
 - Der Abgleich ist unscharf: „Rasenmähen“ findet „Rasen mähen“, „zwei“ findet „2“, eine verhörte Abkürzung wie „t. r. v.“ wird zu „TRV“. Wörter wie gekauft, angerufen oder bezahlt zählen nicht gegen den Eintrag.
-- Ein klarer Treffer wird sofort abgehakt, ein wörtlich genannter Eintrag gewinnt („Milch“ statt „Hafermilch“). Ist er unsicher, fragt Brainstorm einmal nach; bei mehreren Treffern nennt es bis zu drei zur Auswahl, steht derselbe Eintrag in mehreren Listen, fragt es nach der Liste.
+- Ein klarer Treffer wird sofort abgehakt, ein wörtlich genannter Eintrag gewinnt („Milch“ statt „Hafermilch“). Ist er unsicher, fragt Brainstorm einmal nach; bei mehreren Treffern nennt es bis zu drei zur Auswahl, steht derselbe Eintrag in mehreren Listen, fragt es nach der Liste. Ein Satz nur aus einer Verbform (*„angerufen“*) oder einer, der nur das Verb des Eintrags trifft (*„Gericht anrufen“* bei „Bank anrufen“), wird nie sofort abgehakt.
 - *„Rückgängig“* holt den zuletzt abgehakten Eintrag 5 Minuten lang zurück.
 - Ein einzelnes *„erledigt“* hakt die letzte Erinnerung ab. Bei wiederkehrenden Einträgen sagt die Antwort, wann sie wiederkommen.
 - Das Logbuch zeigt, wer per Sprache abgehakt hat; „erledigt von“ zählt für Statistik und Zuständigkeit im Wechsel.
@@ -40,7 +40,7 @@ Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol 
 
 ## ✅ Tick off by voice
 
-Just say what you have done, on an Echo with your own skill or with Home Assistant Assist: *"dentist done"*, *"I bought milk"*, *"list shopping milk done"*. Matching is fuzzy; a clear match is ticked off at once, an entry said word for word wins, an unsure one gets one question, several get a choice of up to three, and an entry on several lists makes Brainstorm ask for the list. *"Undo"* brings it back for 5 minutes. A lone *"done"* ticks off the last reminder; repeating entries say when they come back. The logbook shows who ticked off. Assist needs only the custom sentences, no `intent_script`. The sentence tester has a "Tick off" mode, and the new action `brainstorm.done_by_text` serves shortcuts, NFC tags and automations (clear matches only).
+Just say what you have done, on an Echo with your own skill or with Home Assistant Assist: *"dentist done"*, *"I bought milk"*, *"list shopping milk done"*. Matching is fuzzy; a clear match is ticked off at once, an entry said word for word wins, an unsure one gets one question, several get a choice of up to three, and an entry on several lists makes Brainstorm ask for the list. A done form alone (*"called"*) or a sentence that only shares the entry's verb is never ticked off at once. *"Undo"* brings it back for 5 minutes. A lone *"done"* ticks off the last reminder; repeating entries say when they come back. The logbook shows who ticked off. Assist needs only the custom sentences, no `intent_script`. The sentence tester has a "Tick off" mode, and the new action `brainstorm.done_by_text` serves shortcuts, NFC tags and automations (clear matches only).
 
 > Copy the voice model and the skill code into the Alexa console once more.
 
