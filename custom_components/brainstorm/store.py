@@ -4624,6 +4624,54 @@ class BrainstormStore:
         self._notify_listeners()
         return True
 
+    async def async_rename_category(self, old_name: str, new_name: str) -> bool:
+        """Give a category a new name and keep everything that belongs to it.
+
+        Its notes, icon, color, drawing, map tabs, shares, learned words and a
+        running round go with it, instead of the notes falling to the Inbox.
+        """
+        old, new = old_name.strip(), new_name.strip()
+        if (
+            not new
+            or old == new
+            or old not in self._categories
+            or new in self._categories
+            or "Inbox" in (old, new)
+        ):
+            return False
+
+        self._categories[self._categories.index(old)] = new
+        for store in (self._category_icons, self._category_colors):
+            if old in store:
+                store[new] = store.pop(old)
+        if old in self._drawings:
+            self._drawings[new] = self._drawings.pop(old)
+            self._drawing_revs[new] = self._drawing_revs.pop(old, 0) + 1
+        self._learned = {w: new if c == old else c for w, c in self._learned.items()}
+        for tab in self._map_tabs:
+            if tab["category"] == old:
+                tab["category"] = new
+                self._map_tabs_rev += 1
+        for shares in self._category_shares.values():
+            if old in shares:
+                shares[new] = shares.pop(old)
+        if old in self._voting:
+            self._voting[new] = self._voting.pop(old)
+        if old in self._rounds:
+            self._rounds[new] = self._rounds.pop(old)
+            if cancel := self._round_timers.pop(old, None):
+                cancel()
+                self._schedule_round_end(new)
+        now_iso = dt_util.now().isoformat()
+        for idea in self._ideas.values():
+            if idea.get(ATTR_CATEGORY) == old:
+                idea[ATTR_CATEGORY] = new
+                idea[ATTR_UPDATED_AT] = now_iso
+
+        await self.async_save()
+        self._notify_listeners()
+        return True
+
     async def async_set_category_style(
         self,
         category_name: str,
