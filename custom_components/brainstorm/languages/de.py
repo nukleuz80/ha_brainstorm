@@ -2146,6 +2146,7 @@ MESSAGES: dict[str, str] = {
     "done_yes_words": "ja|jo|jep|genau|richtig|stimmt|jawohl|klar|okay|ok|gerne|korrekt|sicher",
     "done_no_words": "nein|nee|ne|nö|falsch|nicht|abbrechen|stopp|keins|keine|keinen",
     "done_number_words": "null|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf",
+    "done_verb_position": "last",
     "done_participle_pattern": r"(?:ab|an|auf|aus|ein|mit|nach|vor|weg|zu|zurück|her|hin)?ge\w{2,}(?:t|en)|(?:be|ver|er|zer|ent)\w{3,}t|\w{3,}iert",
     "done_ordinal_words": "erste,ersten,erster,erstes,eins,1|zweite,zweiten,zweiter,zweites,zwei,2|dritte,dritten,dritter,drittes,drei,3",
     "done_confirm": "Meinst du {text}?",

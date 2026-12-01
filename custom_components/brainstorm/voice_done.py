@@ -93,6 +93,8 @@ class DoneWords:
     numbers: dict[str, str] = field(default_factory=dict)
     # 'gekauft', 'gemäht': said after what is done, not part of the entry
     participle: re.Pattern[str] | None = None
+    # Where an entry keeps its verb: 'Bank anrufen' (last), 'Call mom' (first)
+    verb_first: bool = False
 
     @classmethod
     def from_messages(cls, messages: dict[str, str]) -> DoneWords:
@@ -113,6 +115,7 @@ class DoneWords:
                 if word.strip()
             },
             participle=re.compile(messages["done_participle_pattern"], re.IGNORECASE),
+            verb_first=messages.get("done_verb_position") == "first",
         )
 
     def normalize(self, words: list[str]) -> list[str]:
@@ -414,7 +417,25 @@ def decide(
         words.is_participle(word) and word not in entry
         for word in words.normalize(content_words(decision.spoken or spoken, words))
     )
-    if only_done_forms:
+    # 'Gericht' looks like a done form but names something: when such a word
+    # was left out and the rest only names the entry's verb ('anrufen' of
+    # 'Bank anrufen'), it is a guess
+    said = words.normalize(content_words(decision.spoken or spoken, words))
+    held = [
+        word
+        for word in words.normalize(words_of(decision.matches[0].text))
+        if word not in words.filler
+    ]
+    foreign = [
+        word
+        for word in said
+        if words.is_participle(word) and _word_score(word, held) < SHORT_WORD_SCORE
+    ]
+    rest = [word for word in said if word not in foreign]
+    covered = [word for word in held if _word_score(word, rest) >= SHORT_WORD_SCORE]
+    verb = (held[0] if words.verb_first else held[-1]) if len(held) > 1 else None
+    guessed = bool(foreign) and bool(covered) and all(word == verb for word in covered)
+    if only_done_forms or guessed:
         return Decision(
             KIND_CONFIRM,
             matches=decision.matches,

@@ -527,3 +527,50 @@ def test_the_done_form_of_the_entry_verb_counts_in_full() -> None:
     decision = voice_done.decide(ideas, "bathroom cleaned", ["Home", "Shopping"], words)
 
     assert decision.kind == voice_done.KIND_DONE
+
+
+@pytest.mark.parametrize(
+    ("spoken", "entry"),
+    [
+        ("gericht anrufen", "Bank anrufen"),
+        ("gesicht waschen", "Auto waschen"),
+        ("bericht bezahlen", "Rechnung bezahlen"),
+    ],
+)
+def test_a_noun_that_looks_like_a_done_form_is_no_wildcard(
+    spoken: str, entry: str
+) -> None:
+    """'Gericht anrufen' only shares the verb with 'Bank anrufen': ask first."""
+    words = voice_done.DoneWords.from_messages(GERMAN.messages)
+    ideas = _ideas((entry, "Alltag"), ("Milch", "Einkauf"))
+
+    decision = voice_done.decide(ideas, spoken, CATEGORIES, words)
+
+    assert decision.kind == voice_done.KIND_CONFIRM
+
+
+@pytest.mark.parametrize(
+    ("pack", "spoken", "entry"),
+    [
+        (GERMAN, "bank angerufen", "Bank anrufen"),
+        (GERMAN, "zahnarzt angerufen", "Zahnarzt Termin machen"),
+        (ENGLISH, "light bulbs bought", "Buy 2 light bulbs"),
+        (ENGLISH, "bought milk", "Milk"),
+    ],
+)
+def test_naming_the_thing_with_a_done_form_ticks_off(
+    pack: Any, spoken: str, entry: str
+) -> None:
+    """The guard against nouns leaves the usual sentences alone."""
+    words = voice_done.DoneWords.from_messages(pack.messages)
+    ideas = _ideas((entry, "Alltag"), ("Toast", "Einkauf"))
+
+    decision = voice_done.decide(ideas, spoken, CATEGORIES, words)
+
+    assert decision.kind == voice_done.KIND_DONE
+
+
+def test_every_language_says_where_its_verb_stands() -> None:
+    """German entries end with the verb, English ones start with it."""
+    assert GERMAN.messages["done_verb_position"] == "last"
+    assert ENGLISH.messages["done_verb_position"] == "first"
