@@ -80,6 +80,12 @@ def test_only_names_changed_in_place_are_renames() -> None:
         ("Projekte", "Vorhaben")
     ]
     assert renamed_categories(old, ["Inbox", "Projekte", "Alltag"]) == []
+    # Renamed and moved in one go
+    assert renamed_categories(old, ["Inbox", "Vorhaben", "Alltag"]) == [
+        ("Projekte", "Vorhaben")
+    ]
+    # One gone and two new: no way to tell which is which
+    assert renamed_categories(old, ["Inbox", "Neu", "Alltag", "Vorhaben"]) == []
     assert renamed_categories(old, ["Inbox", "Alltag", "Projekte", "Neu"]) == []
     assert renamed_categories(old, ["Inbox", "Alltag"]) == []
     assert renamed_categories(old, ["Eingang", "Alltag", "Projekte"]) == []

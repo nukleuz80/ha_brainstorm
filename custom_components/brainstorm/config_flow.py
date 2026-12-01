@@ -273,8 +273,12 @@ RENAME_ONE = (
 
 
 def renamed_categories(old: list[str], new: list[str]) -> list[tuple[str, str]]:
-    """Return the names changed in place in the comma list, as (old, new)."""
-    return [
+    """Return the renamed names of the comma list, as (old, new).
+
+    A name changed in place is a rename; so is a single name gone and a
+    single one new, even when the list was reordered at the same time.
+    """
+    in_place = [
         (before, after)
         for before, after in zip(old, new, strict=False)
         if before != after
@@ -282,6 +286,11 @@ def renamed_categories(old: list[str], new: list[str]) -> list[tuple[str, str]]:
         and after not in old
         and "Inbox" not in (before, after)
     ]
+    gone = [name for name in old if name not in new]
+    added = [name for name in new if name not in old]
+    if not in_place and len(gone) == len(added) == 1 and "Inbox" not in gone:
+        return [(gone[0], added[0])]
+    return in_place
 
 
 def rename_in_options(options: dict[str, Any], old: str, new: str) -> None:
