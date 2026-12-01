@@ -975,6 +975,9 @@
     "sensor": {
       "overview": {
         "name": "Ideen Übersicht"
+      },
+      "category_count": {
+        "name": "Offene Einträge"
       }
     },
     "todo": {

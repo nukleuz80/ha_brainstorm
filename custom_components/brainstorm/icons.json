@@ -3,6 +3,9 @@
     "sensor": {
       "overview": {
         "default": "mdi:brain"
+      },
+      "category_count": {
+        "default": "mdi:counter"
       }
     },
     "todo": {

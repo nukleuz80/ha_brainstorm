@@ -1204,6 +1204,7 @@ MESSAGES: dict[str, str] = {
     "todo_priority": "Priority: {label}",
     "todo_source": "Source: {value}",
     "todo_device": "Device: {value}",
+    "sensor_category_count": "{category} open",
     "log_private": "Private entry",
     "log_unknown": "Unknown note",
     "log_added": "Idea captured",

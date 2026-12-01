@@ -2086,6 +2086,7 @@ MESSAGES: dict[str, str] = {
     "todo_priority": "Priorität: {label}",
     "todo_source": "Quelle: {value}",
     "todo_device": "Gerät: {value}",
+    "sensor_category_count": "{category} offen",
     "log_private": "Privater Eintrag",
     "log_unknown": "Unbekannte Notiz",
     "log_added": "Idee erfasst",

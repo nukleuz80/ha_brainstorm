@@ -254,8 +254,10 @@ async def test_entities_are_named_relative_to_the_device_and_are_not_polled(
     hass.config.language = "en"
     entry = await setup_entry()
     entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
-    names = {reg.domain: reg.original_name for reg in entries if reg.domain == "sensor"}
-    assert names == {"sensor": "Ideas overview"}
+    names = {reg.original_name for reg in entries if reg.domain == "sensor"}
+    assert "Ideas overview" in names
+    # One counter per category since 2.0
+    assert "Daily Life open" in names
     assert hass.states.get(OVERVIEW_ENTITY_ID).name == "Brainstorm Hub Ideas overview"
     assert "Daily Life" in {reg.original_name for reg in entries if reg.domain == "todo"}
     component = hass.data["entity_components"]
