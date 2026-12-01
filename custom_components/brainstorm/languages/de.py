@@ -919,7 +919,13 @@ _RE_NEXT_WEEK = re.compile(r"\b(?:nächste|kommende)\s+woche\b", re.IGNORECASE)
 _RE_WEEKDAY = re.compile(
     r"\b(?:am\s+|nächsten\s+|kommenden\s+)?(" + "|".join(_WEEKDAYS) + r")\b", re.IGNORECASE
 )
-_RE_DATE = re.compile(r"\b(?:am\s+)?(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{2,4}))?", re.IGNORECASE)
+# A year follows the date directly ('24.12.26') or as four digits after a
+# space; '1.12. 10 Uhr' and '1.12. 15:30' carry a time, not the year 2010
+_RE_DATE = re.compile(
+    r"\b(?:am\s+)?(\d{1,2})\.\s?(\d{1,2})\."
+    r"(?:(\d{4}|\d{2})(?![\d:]|\s*uhr)|\s(\d{4})(?![\d:]))?",
+    re.IGNORECASE,
+)
 _RE_MONTH_DATE = re.compile(
     rf"\b(?:am\s+|den\s+|der\s+)?(\d{{1,2}}(?=\.?\s)|{_ORDINAL})\.?\s+(" + "|".join(_MONTHS) + r")\b",
     re.IGNORECASE,
@@ -1047,7 +1053,9 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         day = None
         month_day = 0
         if match := take(_RE_DATE):
-            day = _date_in_future(now, int(match.group(1)), int(match.group(2)), match.group(3))
+            day = _date_in_future(
+                now, int(match.group(1)), int(match.group(2)), match.group(3) or match.group(4)
+            )
         elif match := take(_RE_MONTH_DATE):
             month = _MONTHS.index(match.group(2).lower()) + 1
             day = _date_in_future(now, _day_number(match.group(1)), month, None)
