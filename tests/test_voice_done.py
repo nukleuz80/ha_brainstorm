@@ -588,3 +588,24 @@ def test_english_nouns_ending_in_ed_are_no_wildcard(spoken: str, entry: str) -> 
     decision = voice_done.decide(ideas, spoken, ["Home", "Shopping"], words)
 
     assert decision.kind != voice_done.KIND_DONE
+
+
+@pytest.mark.parametrize(
+    ("pack", "spoken", "entry"),
+    [
+        (GERMAN, "müll rausgebracht", "Müll rausbringen"),
+        (GERMAN, "blumen gegossen", "Blumen gießen"),
+        (ENGLISH, "took out the trash", "Take out the trash"),
+        (ENGLISH, "picked up the parcel", "Pick up the parcel"),
+    ],
+)
+def test_free_text_with_a_done_form_ticks_off(
+    pack: Any, spoken: str, entry: str
+) -> None:
+    """Whole sentences, as done_by_text gets them, tick off without asking."""
+    words = voice_done.DoneWords.from_messages(pack.messages)
+    ideas = _ideas((entry, "Alltag"), ("Toast", "Einkauf"))
+
+    decision = voice_done.decide(ideas, spoken, CATEGORIES, words)
+
+    assert decision.kind == voice_done.KIND_DONE
