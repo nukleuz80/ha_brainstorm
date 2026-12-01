@@ -43,8 +43,7 @@
         "title": "Brainstorm Hub Options",
         "description": "Choose a section.\n\n{notice}",
         "menu_options": {
-          "categories": "Manage Categories",
-          "category_style": "Category Design (Color & Icon)",
+          "category_menu": "🏷️ Categories",
           "general": "General Settings & Export",
           "alexa_skill": "Alexa Voice Input & Skill",
           "reminders": "Reminders & Notifications",
@@ -111,7 +110,7 @@
         "description": "Successfully updated icon and color for {category}.",
         "menu_options": {
           "category_style": "Customize another category",
-          "init": "Back to main menu",
+          "category_menu": "Back to categories",
           "close": "Done & Close"
         }
       },
@@ -764,6 +763,20 @@
           "sentence": "For example: remind me tomorrow at 8 about the bins",
           "mode": "Automatic reads a sentence starting with “remind” as a reminder, everything else as a spoken note.",
           "go_back": "Returns to the main menu."
+        }
+      },
+      "category_menu": {
+        "title": "Brainstorm › Categories",
+        "description": "{notice}\n\n**{count} categories:** {categories}",
+        "menu_option_descriptions": {
+          "categories": "Add, rename, sort, delete",
+          "category_style": "Own color or icon: {styled}"
+        },
+        "menu_options": {
+          "categories": "Manage categories",
+          "category_style": "Design (color & icon)",
+          "init": "⬅️ Back",
+          "close": "✅ Done"
         }
       }
     },

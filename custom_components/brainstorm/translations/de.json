@@ -43,8 +43,7 @@
         "title": "Brainstorm Hub Optionen",
         "description": "Wähle einen Bereich.\n\n{notice}",
         "menu_options": {
-          "categories": "Kategorien verwalten",
-          "category_style": "Kategorie-Design (Farbe & Icon)",
+          "category_menu": "🏷️ Kategorien",
           "general": "Allgemeine Einstellungen & Export",
           "alexa_skill": "Alexa-Spracheingabe & Skill",
           "reminders": "Erinnerungen & Benachrichtigungen",
@@ -111,7 +110,7 @@
         "description": "Icon und Farbe für „{category}“ wurden erfolgreich aktualisiert.",
         "menu_options": {
           "category_style": "Weitere Kategorie anpassen",
-          "init": "Zurück zum Hauptmenü",
+          "category_menu": "Zurück zu den Kategorien",
           "close": "Fertig & Schließen"
         }
       },
@@ -764,6 +763,20 @@
           "sentence": "Zum Beispiel: erinnere mich morgen um 8 an die Mülltonnen",
           "mode": "Automatisch liest einen Satz, der mit „erinnere“ beginnt, als Erinnerung, alles andere als gesprochene Notiz.",
           "go_back": "Zurück zum Hauptmenü."
+        }
+      },
+      "category_menu": {
+        "title": "Brainstorm › Kategorien",
+        "description": "{notice}\n\n**{count} Kategorien:** {categories}",
+        "menu_option_descriptions": {
+          "categories": "Anlegen, umbenennen, sortieren, löschen",
+          "category_style": "Eigene Farbe oder eigenes Icon: {styled}"
+        },
+        "menu_options": {
+          "categories": "Kategorien verwalten",
+          "category_style": "Design (Farbe & Icon)",
+          "init": "⬅️ Zurück",
+          "close": "✅ Fertig"
         }
       }
     },

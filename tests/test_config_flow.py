@@ -1,4 +1,5 @@
 """Tests for the config and options flow."""
+
 from __future__ import annotations
 
 from datetime import timedelta
@@ -87,6 +88,9 @@ async def _submit_categories(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
     result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "category_menu"}
+    )
+    result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "categories"}
     )
     assert result["type"] is FlowResultType.FORM
@@ -107,7 +111,9 @@ async def test_options_delete_and_add_category(
     entry = await setup_entry()
     idea = await entry.runtime_data.async_add_idea("xyz abc", category="Alltag")
 
-    await _submit_categories(hass, entry, delete_category="Alltag", add_category="Reisen")
+    await _submit_categories(
+        hass, entry, delete_category="Alltag", add_category="Reisen"
+    )
 
     store = entry.runtime_data
     assert "Alltag" not in store.categories
@@ -133,6 +139,9 @@ async def test_options_unchanged_form_keeps_parallel_category(
     entry = await setup_entry()
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "category_menu"}
+    )
+    result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "categories"}
     )
     prefilled = result["description_placeholders"]["current_cats"]
@@ -150,6 +159,9 @@ async def test_options_category_style_flow(
     """Test the two step category design flow."""
     entry = await setup_entry()
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "category_menu"}
+    )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "category_style"}
     )
@@ -170,9 +182,7 @@ async def test_options_category_style_flow(
     assert entry.runtime_data.category_icons == {"Alltag": "mdi:home"}
 
 
-async def _submit_general(
-    hass: HomeAssistant, entry: Any, **user_input: Any
-) -> None:
+async def _submit_general(hass: HomeAssistant, entry: Any, **user_input: Any) -> None:
     """Submit the general settings form."""
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
@@ -232,10 +242,10 @@ async def test_saving_applies_at_once_and_returns_to_menu(
     ("path", "parent"),
     [
         (["general"], "init"),
-        (["categories"], "init"),
+        (["category_menu", "categories"], "category_menu"),
         (["alexa_skill"], "init"),
         (["ai"], "init"),
-        (["category_style"], "init"),
+        (["category_menu", "category_style"], "category_menu"),
         (["reminders", "reminder_general"], "reminders"),
         (["reminders", "reminder_schedule"], "reminders"),
         (["reminders", "reminder_lists"], "reminders"),
@@ -295,7 +305,9 @@ async def test_submenu_goes_back_and_shows_status(
 
     root = Path(__file__).parents[1] / "custom_components" / "brainstorm"
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
-        step = json.loads((root / name).read_text("utf-8"))["options"]["step"]["reminders"]
+        step = json.loads((root / name).read_text("utf-8"))["options"]["step"][
+            "reminders"
+        ]
         for option, text in step["menu_option_descriptions"].items():
             assert option in result["menu_options"]
             assert text.strip("{}") in placeholders
@@ -311,7 +323,9 @@ async def test_channel_test_reports_each_channel(
 ) -> None:
     """Test that the test asks first, sends for real and reports the results."""
     calls = async_mock_service(hass, "notify", "phone")
-    entry = await setup_entry(options={"reminder_notify": ["notify.phone", "notify.gone"]})
+    entry = await setup_entry(
+        options={"reminder_notify": ["notify.phone", "notify.gone"]}
+    )
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "reminders"}
@@ -416,7 +430,7 @@ async def test_category_style_shows_and_resets_stored_design(
     store = entry.runtime_data
     await store.async_set_category_style("Alltag", icon="mdi:home", color="#ff7800")
 
-    result = await _open_options(hass, entry, "category_style")
+    result = await _open_options(hass, entry, "category_menu", "category_style")
     labels = {
         option["label"]
         for option in result["data_schema"].schema["category"].config["options"]
@@ -452,7 +466,7 @@ async def test_category_style_tolerates_an_invalid_stored_color(
     """Test that a broken color in the storage does not block the form."""
     entry = await setup_entry(stored={"category_colors": {"Alltag": "#zzzzzz"}})
 
-    result = await _open_options(hass, entry, "category_style")
+    result = await _open_options(hass, entry, "category_menu", "category_style")
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"category": "Alltag"}
     )
@@ -511,9 +525,10 @@ async def test_privacy_forms_can_go_back(
     result = await _open_options(hass, entry, step)
     assert result["step_id"] == step
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"go_back": True, "device": "x"}
+        result["flow_id"],
+        {"go_back": True, "device": "x"}
         if step == "privacy_voice"
-        else {"go_back": True, "privacy_enabled": False, "privacy_export": False}
+        else {"go_back": True, "privacy_enabled": False, "privacy_export": False},
     )
     assert result["step_id"] == "init"
     assert dict(entry.options) == before
@@ -524,7 +539,9 @@ async def test_privacy_voice_offers_alexa_media_devices(
 ) -> None:
     """Test that only media players of Alexa Media are offered as Echos."""
     entry = await setup_entry()
-    hass.states.async_set("media_player.kueche", "idle", {"friendly_name": "Echo Küche"})
+    hass.states.async_set(
+        "media_player.kueche", "idle", {"friendly_name": "Echo Küche"}
+    )
     hass.states.async_set("media_player.tv", "idle", {"friendly_name": "Fernseher"})
     hass.data.setdefault(DATA_ENTITY_SOURCE, {})["media_player.kueche"] = {
         "domain": "alexa_media",
@@ -626,7 +643,9 @@ async def test_person_rule_is_saved(
 async def test_every_setting_is_documented(page: str) -> None:
     """Test that the settings page names each field the way the forms show it."""
     repo = Path(__file__).parent.parent
-    language = "translations/de.json" if page.endswith("Einstellungen.md") else "strings.json"
+    language = (
+        "translations/de.json" if page.endswith("Einstellungen.md") else "strings.json"
+    )
     root = repo / "custom_components" / "brainstorm"
     texts = json.loads((root / language).read_text("utf-8"))
     document = (repo / page).read_text("utf-8")
@@ -704,3 +723,22 @@ async def test_calendar_and_alexa_extras_no_longer_ask_for_the_ai(
     )
     assert entry.options["ai_entity"] == "ai_task.test"
     assert entry.options["ai_text_cleanup"] is True
+
+
+async def test_category_menu_groups_both_settings(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Categories and their design share one entry in the main menu."""
+    entry = await setup_entry()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "category_menu" in result["menu_options"]
+    assert "categories" not in result["menu_options"]
+    assert "category_style" not in result["menu_options"]
+
+    result = await _open_options(hass, entry, "category_menu")
+    assert result["step_id"] == "category_menu"
+    assert {"categories", "category_style", "init"} <= set(result["menu_options"])
+    assert "Inbox" in result["description_placeholders"]["categories"]
+
+    result = await _submit_categories(hass, entry)
+    assert result["step_id"] == "category_menu"
