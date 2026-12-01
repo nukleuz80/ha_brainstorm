@@ -1104,3 +1104,24 @@ async def test_only_who_deleted_an_idea_can_restore_it(setup_entry: SetupEntry) 
     assert restored is not None
     assert restored["owner"] == OWNER
     assert store.get_idea(idea["id"])["text"] == idea["text"]
+
+
+async def test_card_still_loads_with_a_reaction(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: Any,
+) -> None:
+    """A reaction on a note must not break the list of people to share with (v1.30.8)."""
+    assert await async_setup_component(hass, "websocket_api", {})
+    entry = await setup_entry()
+    store = entry.runtime_data
+    idea = await store.async_add_idea("mit reaktion")
+    await store.async_react(idea["id"], "👍", hass_admin_user.id)
+
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "brainstorm/ideas"})
+    reply = await client.receive_json()
+
+    assert reply["success"], reply
+    assert reply["result"]["ideas"][0]["people"]
