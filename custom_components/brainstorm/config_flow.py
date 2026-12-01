@@ -256,6 +256,57 @@ def _weekday_field(multiple: bool) -> selector.SelectSelector:
     )
 
 
+
+# Settings that name one category, or a list of them
+RENAME_ONE = (
+    "default_category",
+    CONF_MEALIE_CATEGORY,
+    CONF_BRING_CATEGORY,
+    CONF_BATTERY_CATEGORY,
+    CONF_WASTE_CATEGORY,
+    CONF_WHATSAPP_CATEGORY,
+    CONF_TELEGRAM_CATEGORY,
+    CONF_MAIL_CATEGORY,
+)
+
+
+def renamed_categories(old: list[str], new: list[str]) -> list[tuple[str, str]]:
+    """Return the names changed in place in the comma list, as (old, new)."""
+    return [
+        (before, after)
+        for before, after in zip(old, new, strict=False)
+        if before != after
+        and before not in new
+        and after not in old
+        and "Inbox" not in (before, after)
+    ]
+
+
+def rename_in_options(options: dict[str, Any], old: str, new: str) -> None:
+    """Make every setting that names a category follow its new name."""
+    for key in RENAME_ONE:
+        if options.get(key) == old:
+            options[key] = new
+    if old in (options.get(CONF_CALENDAR_CATEGORIES) or []):
+        options[CONF_CALENDAR_CATEGORIES] = [
+            new if name == old else name for name in options[CONF_CALENDAR_CATEGORIES]
+        ]
+    links = options.get(CONF_TODO_SYNC)
+    if isinstance(links, dict) and old in links:
+        options[CONF_TODO_SYNC] = {
+            new if name == old else name: target for name, target in links.items()
+        }
+    rules = options.get(CONF_SENSOR_RULES)
+    if isinstance(rules, list) and any(
+        isinstance(rule, dict) and rule.get(RULE_CATEGORY) == old for rule in rules
+    ):
+        options[CONF_SENSOR_RULES] = [
+            {**rule, RULE_CATEGORY: new}
+            if isinstance(rule, dict) and rule.get(RULE_CATEGORY) == old
+            else rule
+            for rule in rules
+        ]
+
 class BrainstormConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Brainstorm Hub."""
 
@@ -1416,6 +1467,11 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 if edited_list and edited_list.strip() != self._shown_categories:
                     parsed = [c.strip() for c in edited_list.split(",") if c.strip()]
                     if parsed:
+                        # A name changed in place is a rename: its notes and
+                        # settings go with it instead of falling to the Inbox
+                        for before, after in renamed_categories(current_cats, parsed):
+                            if await store.async_rename_category(before, after):
+                                rename_in_options(options, before, after)
                         await store.async_set_categories(parsed)
 
                 # 2. Process delete
