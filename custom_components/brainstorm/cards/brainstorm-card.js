@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics } from "./brainstorm-i18n.js?v=2.0.0-beta.31";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics } from "./brainstorm-i18n.js?v=2.0.0-beta.32";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.31 - Erledigen per Sprache mit Alexa und Assist (Beta)
+ * Version 2.0.0-beta.32 - Erledigen per Sprache mit Alexa und Assist (Beta)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -217,15 +217,17 @@ class BrainstormCard extends HTMLElement {
     }
   }
 
-  // A saved category may have been deleted in the meantime
-  _checkSavedCategory(categories) {
-    if (!this._savedCategoryUnchecked || !categories.length) return;
+  // The selected category may have been renamed or deleted in the meantime,
+  // also on another device while this card is open
+  _checkSavedCategory(categories, renames = {}) {
+    if (!categories.length) return;
     this._savedCategoryUnchecked = false;
     const selected = this._selectedCategory;
-    if (selected !== "all" && selected !== "__completed__" && !categories.includes(selected)) {
-      this._selectedCategory = "all";
-      this._saveSelectedCategory();
-    }
+    if (selected === "all" || selected === "__completed__" || categories.includes(selected)) return;
+    const renamed = renames[selected];
+    this._selectedCategory = renamed && categories.includes(renamed) ? renamed : "all";
+    this._lastCategory = this._selectedCategory;
+    this._saveSelectedCategory();
   }
 
   _onPrivateData() {
@@ -5372,7 +5374,7 @@ class BrainstormCard extends HTMLElement {
 
       const attributes = sensorEntity.attributes || {};
       const categories = attributes.categories || ["Inbox"];
-      this._checkSavedCategory(categories);
+      this._checkSavedCategory(categories, attributes.category_renames || {});
       const counts = attributes.category_counts || {};
       this._privacyAttributes = attributes.privacy ? attributes : null;
       const activeIdeas = this._applyShareFilter(attributes.ideas || []);
@@ -6765,7 +6767,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.31 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.32 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

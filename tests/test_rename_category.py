@@ -283,3 +283,20 @@ async def test_only_admins_rename_under_privacy(
             context=Context(user_id=guest.id),
         )
     assert "Projekte" in entry.runtime_data.categories
+
+
+async def test_open_cards_learn_of_the_rename(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """The overview names renames, so a card showing the old name follows."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    await store.async_add_category("Projekte")
+    assert await store.async_rename_category("Projekte", "Vorhaben")
+    assert await store.async_rename_category("Vorhaben", "Pläne")
+
+    assert store.get_overview_attributes()["category_renames"] == {
+        "Projekte": "Pläne",
+        "Vorhaben": "Pläne",
+    }
+    assert store.get_public_attributes()["category_renames"]["Projekte"] == "Pläne"

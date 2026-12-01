@@ -623,6 +623,8 @@ class BrainstormStore:
             "categories": self.categories,
             "category_icons": self.category_icons,
             "category_colors": self.category_colors,
+            # Lets open cards follow a rename made elsewhere
+            "category_renames": self.renamed_to,
             "hide_empty_categories": self.hide_empty_categories,
             "allowed_echos": self.allowed_echos,
             "voice_mode": self.voice_mode,
@@ -815,6 +817,7 @@ class BrainstormStore:
             "categories": self.categories,
             "category_icons": self.category_icons,
             "category_colors": self.category_colors,
+            "category_renames": self.renamed_to,
             "active_categories": [c for c in self.categories if counts_by_cat[c] > 0],
             "hide_empty_categories": self.hide_empty_categories,
             "allowed_echos": self.allowed_echos,
