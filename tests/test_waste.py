@@ -264,3 +264,52 @@ async def test_watcher_runs_with_the_entry(
     assert [t["text"] for t in _tasks(entry.runtime_data)] == [
         "🟤 Bioabfall rausstellen"
     ]
+
+
+# The standard labels of Waste Collection Schedule 3.0 (waste_types.py, beta.12)
+WCS3_DE = {
+    "Restmüll": "⚫",
+    "Wertstoffe": "🟡",
+    "Biomüll": "🟤",
+    "Altpapier": "🔵",
+    "Glas": "🟢",
+    "Lebensmittelabfall": "🟤",
+    "Grünschnitt": "🌿",
+    "Sperrmüll": "🛋️",
+    "Problemstoff": "☣️",
+    "Elektroschrott": "🔌",
+    "Altkleider": "👕",
+    "Metall": "🔩",
+    "Plastik": "🟡",
+    "Lebensmittel- und Getränkekartons": "🟡",
+    "Sonstiges": "🗑️",
+}
+WCS3_EN = {
+    "General Waste": "⚫",
+    "Recycling": "🟡",
+    "Organic Waste": "🟤",
+    "Paper & Cardboard": "🔵",
+    "Glass": "🟢",
+    "Food Waste": "🟤",
+    "Garden Waste": "🌿",
+    "Bulky Waste": "🛋️",
+    "Hazardous Waste": "☣️",
+    "Electronic Waste": "🔌",
+    "Textiles": "👕",
+    "Metal": "🔩",
+    "Plastic": "🟡",
+    "Food and beverage cartons": "🟡",
+    "Other": "🗑️",
+}
+
+
+@pytest.mark.parametrize(
+    ("language", "label", "icon"),
+    [("de", label, icon) for label, icon in WCS3_DE.items()]
+    + [("en", label, icon) for label, icon in WCS3_EN.items()],
+)
+def test_waste_collection_schedule_3_labels_get_their_sign(
+    language: str, label: str, icon: str
+) -> None:
+    """Every standard label of Waste Collection Schedule 3.0 gets a fitting sign."""
+    assert waste_icon(label, get_pack(language)) == icon

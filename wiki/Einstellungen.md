@@ -252,7 +252,7 @@ Seit v1.13.16. Erscheint, wenn [Waste Collection Schedule](https://github.com/ma
 | Im Wechsel für (ChoreOps) | Nur mit ChoreOps: Die Aufgaben eines Abholtags gehen zusammen an eine dieser Personen, der nächste Abholtag an die nächste, als ChoreOps-Aufgabe mit Punkten. |
 | Punkte pro Aufgabe | Nur mit ChoreOps: Punkte pro Aufgabe. Leer nimmt die Standardpunkte der ChoreOps-Seite. |
 
-- **Texte:** Aus *Abfuhr Restabfall (14tägige Abfuhr)* wird *⚫ Restabfall rausstellen*. Wörter wie *Abfuhr* oder *Abholung* am Anfang und Bemerkungen in Klammern fallen weg. Das Zeichen richtet sich nach der Abfallart: 🟡 Gelbe Tonne/Verpackung, 🟤 Bio, 🔵 Papier, 🟢 Glas, 🌿 Grünschnitt, 🎄 Weihnachtsbaum, 🛋️ Sperrmüll, ☣️ Schadstoffe, ⚫ Restmüll, sonst 🗑️. Ein Eintrag wie *Abfuhr Altpapier, Abfuhr Bioabfall* wird zwei Aufgaben.
+- **Texte:** Aus *Abfuhr Restabfall (14tägige Abfuhr)* wird *⚫ Restabfall rausstellen*. Wörter wie *Abfuhr* oder *Abholung* am Anfang und Bemerkungen in Klammern fallen weg. Das Zeichen richtet sich nach der Abfallart: 🟡 Gelbe Tonne/Verpackung, 🟤 Bio, 🔵 Papier, 🟢 Glas, 🌿 Grünschnitt, 🎄 Weihnachtsbaum, 🛋️ Sperrmüll, ☣️ Schadstoffe, 🔌 Elektroschrott, 👕 Altkleider, 🔩 Metall, ⚫ Restmüll, sonst 🗑️. Die neuen einheitlichen Bezeichnungen von Waste Collection Schedule 3.0 (z. B. *Lebensmittel- und Getränkekartons*, *Problemstoff*) sind dabei. Ein Eintrag wie *Abfuhr Altpapier, Abfuhr Bioabfall* wird zwei Aufgaben.
 - **Abhaken:** Nach Mitternacht des Abholtags hakt sich eine offene Aufgabe selbst ab. Hakst du sie vorher ab, entsteht sie nicht neu.
 - **Neustart:** War Home Assistant zur Uhrzeit aus, kommen die Aufgaben für morgen etwa eine Minute nach dem Start.
 - Als Quelle zeigt die Karte *🗑️ Abfallkalender* mit dem Namen des Kalenders.

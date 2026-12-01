@@ -252,7 +252,7 @@ Since v1.13.16. Shown once [Waste Collection Schedule](https://github.com/mampfe
 | In turn for (ChoreOps) | Only with ChoreOps: the tasks of a pickup day go together to one of these people, the next pickup day to the next one, as ChoreOps chores with points. |
 | Points per task | Only with ChoreOps: points per chore. Empty uses the default points of the ChoreOps page. |
 
-- **Texts:** *Collection: Recycling (fortnightly)* becomes *🟡 Put out: Recycling*. Words like *Pickup* or *Collection* at the start and remarks in brackets are dropped. The sign follows the waste type: 🟡 recycling/packaging, 🟤 organic, 🔵 paper, 🟢 glass, 🌿 garden, 🎄 tree, 🛋️ bulky, ☣️ hazardous, ⚫ residual, otherwise 🗑️. An entry like *Paper, Organic* becomes two tasks.
+- **Texts:** *Collection: Recycling (fortnightly)* becomes *🟡 Put out: Recycling*. Words like *Pickup* or *Collection* at the start and remarks in brackets are dropped. The sign follows the waste type: 🟡 recycling/packaging, 🟤 organic, 🔵 paper, 🟢 glass, 🌿 garden, 🎄 tree, 🛋️ bulky, ☣️ hazardous, 🔌 electronic, 👕 textiles, 🔩 metal, ⚫ residual, otherwise 🗑️. The new standard labels of Waste Collection Schedule 3.0 (e.g. *Food and beverage cartons*, *Hazardous Waste*) are covered. An entry like *Paper, Organic* becomes two tasks.
 - **Ticking off:** after midnight of the pickup day an open task ticks itself off. Ticked off earlier, it is not added again.
 - **Restart:** if Home Assistant was off at the time, tomorrow's tasks come about a minute after the start.
 - As source the card shows *🗑️ Waste calendar* with the name of the calendar.
