@@ -205,7 +205,7 @@ From 2.0. Ticks off the entry a sentence names, with the same fuzzy matching as 
 
 | Field | Required | Meaning |
 | :--- | :--- | :--- |
-| `text` | Yes | The sentence, such as "I bought milk" or "list shopping milk done". |
+| `text` | Yes | The sentence, such as "I bought milk" or "list shopping milk done", at most 500 characters. A lone "done" changes nothing and gets a hint on how it works as `speech`. |
 | `language` | No | Language, otherwise the one of Home Assistant. |
 
 ## `brainstorm.test_sentence`

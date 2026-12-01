@@ -205,7 +205,7 @@ Ab 2.0. Hakt den Eintrag ab, den ein Satz nennt, mit demselben unscharfen Abglei
 
 | Feld | Pflicht | Bedeutung |
 | :--- | :--- | :--- |
-| `text` | Ja | Der Satz, etwa „Milch gekauft“ oder „Liste Alltag Zahnarzt erledigt“. |
+| `text` | Ja | Der Satz, etwa „Milch gekauft“ oder „Liste Alltag Zahnarzt erledigt“, höchstens 500 Zeichen. Ein einzelnes „erledigt“ ändert nichts und bekommt als `speech` einen Hinweis, wie es geht. |
 | `language` | Nein | Sprache, sonst die von Home Assistant. |
 
 ## `brainstorm.test_sentence`
