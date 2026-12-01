@@ -47,7 +47,12 @@ def _intents(language: str) -> Intents:
         ("de", "liste alltag", "BrainstormAnswer", {"brainstorm_category": "Alltag"}),
         ("de", "notiere zahnarzt", "BrainstormAddIdea", {"text": "zahnarzt"}),
         ("de", "milch gekauft", "BrainstormDone", {"text": "milch"}),
-        ("de", "ich habe den zahnarzt angerufen", "BrainstormDone", {"text": "den zahnarzt"}),
+        (
+            "de",
+            "ich habe den zahnarzt angerufen",
+            "BrainstormDone",
+            {"text": "den zahnarzt"},
+        ),
         ("en", "i bought milk", "BrainstormDone", {"text": "milk"}),
         ("en", "mark dentist as done", "BrainstormDone", {"text": "dentist"}),
         ("en", "brainstorm dentist done", "BrainstormDone", {"text": "dentist"}),
@@ -150,3 +155,15 @@ async def test_intents_go_away_on_unload(
     await hass.config_entries.async_unload(entry.entry_id)
 
     assert assist.INTENT_DONE not in {h.intent_type for h in intent.async_get(hass)}
+
+
+async def test_list_name_without_question_reads_the_list(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """'Liste Alltag' on its own reads the list, as on an Echo."""
+    entry = await setup_entry()
+    await entry.runtime_data.async_add_idea("Zahnarzt anrufen", category="Alltag")
+
+    answer = await _say(hass, assist.INTENT_ANSWER, brainstorm_category="Alltag")
+
+    assert "Zahnarzt anrufen" in answer

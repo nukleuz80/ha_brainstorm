@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import intent
 
-from . import voice_dialog
+from . import voice_dialog, voice_done
 from .languages import get_pack
 
 if TYPE_CHECKING:
@@ -126,9 +126,18 @@ class AnswerIntent(_BrainstormIntent):
         said = _slot(intent_obj, SLOT_ANSWER)
         answer = ANSWER_WORDS.get(said.lower(), voice_dialog.ANSWER_TEXT)
         text = _slot(intent_obj, SLOT_CATEGORY) or said
+        user_id = self._user(intent_obj)
         reply = await self._dialog.async_answer(
-            answer, text, self._user(intent_obj), pack, self._key(intent_obj)
+            answer, text, user_id, pack, self._key(intent_obj)
         )
+        if reply is None and answer == voice_dialog.ANSWER_TEXT:
+            # A list name said without a question reads that list, as on an Echo
+            category = voice_done.pick_list(
+                text, self._store.categories, voice_dialog.done_words(pack)
+            )
+            if category is not None:
+                speech = self._store.get_announcement_text(category, user_id, pack.code)
+                reply = voice_dialog.Reply(speech)
         return self._respond(
             intent_obj, reply or voice_dialog.Reply(pack.msg("done_okay"))
         )
