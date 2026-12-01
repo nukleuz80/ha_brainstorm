@@ -76,6 +76,8 @@ def test_trim_filler_keeps_the_middle() -> None:
         "E-Mail an Bernd"
     )
     assert voice_done.trim_filler("erledigt", words) == ""
+    assert voice_done.trim_filler("Quatschwort rausgebracht", words) == "Quatschwort"
+    assert voice_done.trim_filler("Bericht", words) == "Bericht"
 
 
 async def test_guesses_tick_off_nothing(

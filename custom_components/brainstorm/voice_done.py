@@ -243,12 +243,17 @@ def trim_filler(spoken: str, words: DoneWords) -> str:
 
     def is_filler(part: str) -> bool:
         found = words_of(part)
-        return bool(found) and all(word in words.filler for word in found)
+        return bool(found) and all(
+            word in words.filler or words.is_participle(word) for word in found
+        )
 
-    while parts and is_filler(parts[-1]):
+    # A done form ('rausgebracht') goes too, but never the last word left
+    while len(parts) > 1 and is_filler(parts[-1]):
         parts.pop()
-    while parts and is_filler(parts[0]):
+    while len(parts) > 1 and is_filler(parts[0]):
         parts.pop(0)
+    if len(parts) == 1 and all(word in words.filler for word in words_of(parts[0])):
+        parts = []
     return " ".join(parts)
 
 
