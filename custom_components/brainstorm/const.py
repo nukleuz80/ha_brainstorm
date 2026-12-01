@@ -536,6 +536,8 @@ SENTENCE_TEST_MODES = (
     SENTENCE_TEST_REMINDER,
     SENTENCE_TEST_TYPED,
 )
+# Only in the settings: what "… erledigt" would tick off (2.0)
+SENTENCE_TEST_DONE = "done"
 SENTENCE_TEST_MAX_LENGTH = 500
 SERVICE_TEST_SENTENCE = "test_sentence"
 

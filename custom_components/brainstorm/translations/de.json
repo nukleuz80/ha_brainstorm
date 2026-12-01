@@ -966,7 +966,8 @@
         "auto": "Automatisch",
         "voice": "Gesprochene Notiz (Alexa, Assist, Siri)",
         "reminder": "Erinnerung („erinnere mich …“)",
-        "typed": "Getippt (Schnelleingabe)"
+        "typed": "Getippt (Schnelleingabe)",
+        "done": "Erledigen („… erledigt“, es wird nichts abgehakt)"
       }
     }
   },

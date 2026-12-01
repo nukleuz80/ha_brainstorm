@@ -1,5 +1,4 @@
 """Tests for the config and options flow."""
-
 from __future__ import annotations
 
 from datetime import timedelta
@@ -111,9 +110,7 @@ async def test_options_delete_and_add_category(
     entry = await setup_entry()
     idea = await entry.runtime_data.async_add_idea("xyz abc", category="Alltag")
 
-    await _submit_categories(
-        hass, entry, delete_category="Alltag", add_category="Reisen"
-    )
+    await _submit_categories(hass, entry, delete_category="Alltag", add_category="Reisen")
 
     store = entry.runtime_data
     assert "Alltag" not in store.categories
@@ -182,7 +179,9 @@ async def test_options_category_style_flow(
     assert entry.runtime_data.category_icons == {"Alltag": "mdi:home"}
 
 
-async def _submit_general(hass: HomeAssistant, entry: Any, **user_input: Any) -> None:
+async def _submit_general(
+    hass: HomeAssistant, entry: Any, **user_input: Any
+) -> None:
     """Submit the general settings form."""
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
@@ -305,9 +304,7 @@ async def test_submenu_goes_back_and_shows_status(
 
     root = Path(__file__).parents[1] / "custom_components" / "brainstorm"
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
-        step = json.loads((root / name).read_text("utf-8"))["options"]["step"][
-            "reminders"
-        ]
+        step = json.loads((root / name).read_text("utf-8"))["options"]["step"]["reminders"]
         for option, text in step["menu_option_descriptions"].items():
             assert option in result["menu_options"]
             assert text.strip("{}") in placeholders
@@ -323,9 +320,7 @@ async def test_channel_test_reports_each_channel(
 ) -> None:
     """Test that the test asks first, sends for real and reports the results."""
     calls = async_mock_service(hass, "notify", "phone")
-    entry = await setup_entry(
-        options={"reminder_notify": ["notify.phone", "notify.gone"]}
-    )
+    entry = await setup_entry(options={"reminder_notify": ["notify.phone", "notify.gone"]})
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "reminders"}
@@ -525,10 +520,9 @@ async def test_privacy_forms_can_go_back(
     result = await _open_options(hass, entry, step)
     assert result["step_id"] == step
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"go_back": True, "device": "x"}
+        result["flow_id"], {"go_back": True, "device": "x"}
         if step == "privacy_voice"
-        else {"go_back": True, "privacy_enabled": False, "privacy_export": False},
+        else {"go_back": True, "privacy_enabled": False, "privacy_export": False}
     )
     assert result["step_id"] == "init"
     assert dict(entry.options) == before
@@ -539,9 +533,7 @@ async def test_privacy_voice_offers_alexa_media_devices(
 ) -> None:
     """Test that only media players of Alexa Media are offered as Echos."""
     entry = await setup_entry()
-    hass.states.async_set(
-        "media_player.kueche", "idle", {"friendly_name": "Echo Küche"}
-    )
+    hass.states.async_set("media_player.kueche", "idle", {"friendly_name": "Echo Küche"})
     hass.states.async_set("media_player.tv", "idle", {"friendly_name": "Fernseher"})
     hass.data.setdefault(DATA_ENTITY_SOURCE, {})["media_player.kueche"] = {
         "domain": "alexa_media",
@@ -643,9 +635,7 @@ async def test_person_rule_is_saved(
 async def test_every_setting_is_documented(page: str) -> None:
     """Test that the settings page names each field the way the forms show it."""
     repo = Path(__file__).parent.parent
-    language = (
-        "translations/de.json" if page.endswith("Einstellungen.md") else "strings.json"
-    )
+    language = "translations/de.json" if page.endswith("Einstellungen.md") else "strings.json"
     root = repo / "custom_components" / "brainstorm"
     texts = json.loads((root / language).read_text("utf-8"))
     document = (repo / page).read_text("utf-8")

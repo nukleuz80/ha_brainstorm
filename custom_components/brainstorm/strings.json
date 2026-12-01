@@ -966,7 +966,8 @@
         "auto": "Automatic",
         "voice": "Spoken note (Alexa, Assist, Siri)",
         "reminder": "Reminder (“remind me …”)",
-        "typed": "Typed (quick input)"
+        "typed": "Typed (quick input)",
+        "done": "Tick off (\"… done\", nothing is ticked off)"
       }
     }
   },

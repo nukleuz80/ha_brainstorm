@@ -1,5 +1,4 @@
 """Config flow for Brainstorm Hub integration."""
-
 from __future__ import annotations
 
 import asyncio
@@ -173,6 +172,7 @@ from .const import (
     RULE_ZONE_ENABLED,
     SENTENCE_TEST_AUTO,
     SENTENCE_TEST_MAX_LENGTH,
+    SENTENCE_TEST_DONE,
     SENTENCE_TEST_MODES,
     SHARE_ALL,
     SHARE_EDIT,
@@ -184,14 +184,9 @@ from .bring import async_batteries_to_bring, bring_lists
 from .brand import brand_strip
 from .choreops import choreops_available
 from .echo_locks import LOCK_DND, LOCK_ECHOS, LOCK_END, LOCK_SLOTS, LOCK_START
+from . import voice_dialog, voice_done
 from .languages import get_pack
-from .local_todo import (
-    CHOICE_NEW,
-    CHOICE_NONE,
-    LocalList,
-    async_create_list,
-    local_lists,
-)
+from .local_todo import CHOICE_NEW, CHOICE_NONE, LocalList, async_create_list, local_lists
 from .waste import waste_available, waste_calendars
 from .messages import last_unknown_sender, resolve_person
 from .mail import (
@@ -234,10 +229,7 @@ STORE_WAIT_SECONDS = 0.1
 
 def _with_back(schema: dict[Any, Any]) -> dict[Any, Any]:
     """Add the choice to go back, as forms of Home Assistant have no back button."""
-    return {
-        **schema,
-        vol.Optional(BACK_FIELD, default=False): selector.BooleanSelector(),
-    }
+    return {**schema, vol.Optional(BACK_FIELD, default=False): selector.BooleanSelector()}
 
 
 def _suggested(options: dict[str, Any], key: str) -> dict[str, Any]:
@@ -643,9 +635,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         fields: dict[str, str] = {}
         for item in lists:
             unique = names.count(item.name.casefold()) == 1
-            fields[item.name if unique else f"{item.name} ({item.entity_id})"] = (
-                item.entity_id
-            )
+            fields[item.name if unique else f"{item.name} ({item.entity_id})"] = item.entity_id
         return fields
 
     async def async_step_local_todo(
@@ -701,14 +691,11 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         free = [c for c in categories if c not in others]
         choices = [
             selector.SelectOptionDict(
-                value=CHOICE_NONE,
-                label=self._text("— nicht verbunden —", "— not linked —"),
+                value=CHOICE_NONE, label=self._text("— nicht verbunden —", "— not linked —")
             ),
             selector.SelectOptionDict(
                 value=CHOICE_NEW,
-                label=self._text(
-                    "➕ Als neue Kategorie übernehmen", "➕ Take over as a new category"
-                ),
+                label=self._text("➕ Als neue Kategorie übernehmen", "➕ Take over as a new category"),
             ),
             *(selector.SelectOptionDict(value=c, label=c) for c in free),
         ]
@@ -843,9 +830,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                     errors["base"] = err.translation_key or "battery_bring_nothing"
                 else:
                     added = ", ".join(result["added"]) or "—"
-                    sent = self._text(
-                        f"🛒 Auf Bring!: {added}", f"🛒 On Bring!: {added}"
-                    )
+                    sent = self._text(f"🛒 Auf Bring!: {added}", f"🛒 On Bring!: {added}")
             if not errors:
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, options=options
@@ -923,9 +908,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 default=int(options.get(CONF_MEALIE_DAYS, DEFAULT_MEALIE_DAYS)),
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(
-                    min=1,
-                    max=MEALIE_DAYS_MAX,
-                    step=1,
+                    min=1, max=MEALIE_DAYS_MAX, step=1,
                     mode=selector.NumberSelectorMode.SLIDER,
                 )
             ),
@@ -1184,11 +1167,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             else:
                 options[CONF_MAIL_ENABLED] = bool(user_input.get(CONF_MAIL_ENABLED))
                 options[CONF_MAIL_SENDERS] = senders
-                for key in (
-                    CONF_MAIL_CATEGORY,
-                    CONF_MAIL_PREFIX,
-                    CONF_MAIL_REPLY_SERVICE,
-                ):
+                for key in (CONF_MAIL_CATEGORY, CONF_MAIL_PREFIX, CONF_MAIL_REPLY_SERVICE):
                     options[key] = str(user_input.get(key) or "").strip()
                 options[CONF_MAIL_MARK_SEEN] = bool(user_input.get(CONF_MAIL_MARK_SEEN))
                 options[CONF_MAIL_MATCH] = str(
@@ -1263,13 +1242,9 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             options[CONF_CHOREOPS_POINTS] = int(
                 user_input.get(CONF_CHOREOPS_POINTS, DEFAULT_CHOREOPS_POINTS)
             )
-            options[CONF_CHOREOPS_DIGEST] = bool(
-                user_input.get(CONF_CHOREOPS_DIGEST, True)
-            )
+            options[CONF_CHOREOPS_DIGEST] = bool(user_input.get(CONF_CHOREOPS_DIGEST, True))
             options[CONF_CHOREOPS_STREAK_BONUS] = int(
-                user_input.get(
-                    CONF_CHOREOPS_STREAK_BONUS, DEFAULT_CHOREOPS_STREAK_BONUS
-                )
+                user_input.get(CONF_CHOREOPS_STREAK_BONUS, DEFAULT_CHOREOPS_STREAK_BONUS)
             )
             return await self._async_saved(options, "integrations")
         schema = {
@@ -1292,9 +1267,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             vol.Required(
                 CONF_CHOREOPS_STREAK_BONUS,
                 default=int(
-                    options.get(
-                        CONF_CHOREOPS_STREAK_BONUS, DEFAULT_CHOREOPS_STREAK_BONUS
-                    )
+                    options.get(CONF_CHOREOPS_STREAK_BONUS, DEFAULT_CHOREOPS_STREAK_BONUS)
                 ),
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(
@@ -1311,12 +1284,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
     ) -> FlowResult:
         """Show the category settings: the list itself and its design."""
         store = await self._async_store()
-        styled = len(
-            {
-                *getattr(store, "category_icons", {}),
-                *getattr(store, "category_colors", {}),
-            }
-        )
+        styled = len({*store.category_icons, *store.category_colors})
         return self.async_show_menu(
             step_id="category_menu",
             menu_options=self._get_localized_menu("category_menu"),
@@ -1360,9 +1328,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
 
         data_schema = vol.Schema(
             {
-                vol.Required(
-                    "category", default=current_cats[0]
-                ): selector.SelectSelector(
+                vol.Required("category", default=current_cats[0]): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=cat_options,
                         mode=selector.SelectSelectorMode.DROPDOWN,
@@ -1389,11 +1355,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         current_color_hex = (store.category_colors.get(cat) if store else None) or ""
 
         current_rgb = None
-        if (
-            current_color_hex
-            and current_color_hex.startswith("#")
-            and len(current_color_hex) == 7
-        ):
+        if current_color_hex and current_color_hex.startswith("#") and len(current_color_hex) == 7:
             try:
                 current_rgb = [
                     int(current_color_hex[1:3], 16),
@@ -1425,23 +1387,17 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         schema_dict: dict[Any, Any] = {}
         icon_config = selector.IconSelectorConfig()
         if current_icon:
-            schema_dict[vol.Optional("icon", default=current_icon)] = (
-                selector.IconSelector(icon_config)
-            )
+            schema_dict[vol.Optional("icon", default=current_icon)] = selector.IconSelector(icon_config)
         else:
             schema_dict[vol.Optional("icon")] = selector.IconSelector(icon_config)
 
         color_config = selector.ColorRGBSelectorConfig()
         if current_rgb:
-            schema_dict[vol.Optional("color", default=current_rgb)] = (
-                selector.ColorRGBSelector(color_config)
-            )
+            schema_dict[vol.Optional("color", default=current_rgb)] = selector.ColorRGBSelector(color_config)
         else:
             schema_dict[vol.Optional("color")] = selector.ColorRGBSelector(color_config)
 
-        schema_dict[vol.Optional("reset_style", default=False)] = (
-            selector.BooleanSelector()
-        )
+        schema_dict[vol.Optional("reset_style", default=False)] = selector.BooleanSelector()
 
         return self.async_show_form(
             step_id="category_style_edit",
@@ -1457,9 +1413,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         return self.async_show_menu(
             step_id="category_style_done",
             menu_options=self._get_localized_menu("category_style_done"),
-            description_placeholders={
-                "category": getattr(self, "_selected_style_cat", "")
-            },
+            description_placeholders={"category": getattr(self, "_selected_style_cat", "")},
         )
 
     async def async_step_close(
@@ -1504,9 +1458,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                     await store.async_add_category(cat_to_add.strip())
 
             if CONF_HIDE_EMPTY_CATEGORIES in user_input:
-                options[CONF_HIDE_EMPTY_CATEGORIES] = user_input[
-                    CONF_HIDE_EMPTY_CATEGORIES
-                ]
+                options[CONF_HIDE_EMPTY_CATEGORIES] = user_input[CONF_HIDE_EMPTY_CATEGORIES]
 
             return await self._async_saved(options, "category_menu")
 
@@ -1525,9 +1477,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                         autocomplete="off",
                     )
                 ),
-                vol.Optional(
-                    "delete_category", default="none"
-                ): selector.SelectSelector(
+                vol.Optional("delete_category", default="none"): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=delete_options,
                         mode=selector.SelectSelectorMode.DROPDOWN,
@@ -1674,19 +1624,18 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="alexa_skill",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_VOICE_MODE,
-                            default=options.get(CONF_VOICE_MODE, VOICE_MODE_NATIVE),
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=VOICE_MODES,
-                                mode=selector.SelectSelectorMode.LIST,
-                                translation_key=CONF_VOICE_MODE,
-                            )
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_VOICE_MODE,
+                        default=options.get(CONF_VOICE_MODE, VOICE_MODE_NATIVE),
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=VOICE_MODES,
+                            mode=selector.SelectSelectorMode.LIST,
+                            translation_key=CONF_VOICE_MODE,
+                        )
+                    ),
+                })
             ),
             last_step=False,
         )
@@ -1741,9 +1690,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 "linked": "✅" if skill.is_linked else "❌",
                 "unknown_device": unknown["time"] if unknown else "–",
                 "last_request": (
-                    f"{last['time']} ({last['device']}): {last['text']}"
-                    if last
-                    else "–"
+                    f"{last['time']} ({last['device']}): {last['text']}" if last else "–"
                 ),
             },
             last_step=True,
@@ -1758,9 +1705,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         options = dict(self.config_entry.options or self.config_entry.data)
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_PRIVACY_ENABLED] and not user_input.get(
-                CONF_PRIVACY_OWNER
-            ):
+            if user_input[CONF_PRIVACY_ENABLED] and not user_input.get(CONF_PRIVACY_OWNER):
                 errors[CONF_PRIVACY_OWNER] = "owner_required"
             else:
                 options.pop(CONF_SHARE_USERS, None)
@@ -1962,9 +1907,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             return f"{'🟢' if active else '⚪'} {text}{f': {detail}' if detail else ''}"
 
         def switch(active: bool, detail: str = "") -> str:
-            return item(
-                active, "An" if active else "Aus", "On" if active else "Off", detail
-            )
+            return item(active, "An" if active else "Aus", "On" if active else "Off", detail)
 
         mode = options.get(CONF_REMINDER_ALEXA, REMINDER_ALEXA_OFF)
         services = options.get(CONF_REMINDER_NOTIFY) or []
@@ -2038,9 +1981,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             ],
             "status_places": [
                 item(bool(options.get(CONF_PLACES_ENABLED)), "Orte", "Places"),
-                item(
-                    bool(options.get(CONF_ARRIVAL_ENABLED)), "Heimkommen", "Coming home"
-                ),
+                item(bool(options.get(CONF_ARRIVAL_ENABLED)), "Heimkommen", "Coming home"),
             ],
             "status_persons": [switch(bool(options.get(CONF_PERSONS_ENABLED)))],
             "status_extras": [
@@ -2136,55 +2077,50 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="reminder_general",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_REMINDERS_ENABLED,
-                            default=options.get(CONF_REMINDERS_ENABLED, True),
-                        ): selector.BooleanSelector(),
-                        vol.Required(
-                            CONF_REMINDER_ALEXA,
-                            default=options.get(
-                                CONF_REMINDER_ALEXA, REMINDER_ALEXA_OFF
-                            ),
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=REMINDER_ALEXA_MODES,
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                                translation_key=CONF_REMINDER_ALEXA,
-                            )
-                        ),
-                        vol.Optional(
-                            CONF_REMINDER_ECHOS,
-                            description=_suggested(options, CONF_REMINDER_ECHOS),
-                        ): _echo_field(multiple=True),
-                        vol.Required(
-                            CONF_NOTIFY_ENABLED,
-                            default=options.get(CONF_NOTIFY_ENABLED, True),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_REMINDER_NOTIFY,
-                            description=_suggested(options, CONF_REMINDER_NOTIFY),
-                        ): self._notify_field(),
-                        vol.Required(
-                            CONF_REMINDER_DELAY,
-                            default=options.get(CONF_REMINDER_DELAY, 0),
-                        ): self._minutes_field(240),
-                        vol.Required(
-                            CONF_URGENT_ENABLED,
-                            default=options.get(CONF_URGENT_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_URGENT_NOTIFY,
-                            description=_suggested(options, CONF_URGENT_NOTIFY),
-                        ): self._notify_field(),
-                        vol.Required(
-                            CONF_URGENT_DELAY,
-                            default=options.get(
-                                CONF_URGENT_DELAY, DEFAULT_URGENT_DELAY
-                            ),
-                        ): self._minutes_field(1440),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_REMINDERS_ENABLED,
+                        default=options.get(CONF_REMINDERS_ENABLED, True),
+                    ): selector.BooleanSelector(),
+                    vol.Required(
+                        CONF_REMINDER_ALEXA,
+                        default=options.get(CONF_REMINDER_ALEXA, REMINDER_ALEXA_OFF),
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=REMINDER_ALEXA_MODES,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            translation_key=CONF_REMINDER_ALEXA,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_REMINDER_ECHOS,
+                        description=_suggested(options, CONF_REMINDER_ECHOS),
+                    ): _echo_field(multiple=True),
+                    vol.Required(
+                        CONF_NOTIFY_ENABLED,
+                        default=options.get(CONF_NOTIFY_ENABLED, True),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_REMINDER_NOTIFY,
+                        description=_suggested(options, CONF_REMINDER_NOTIFY),
+                    ): self._notify_field(),
+                    vol.Required(
+                        CONF_REMINDER_DELAY,
+                        default=options.get(CONF_REMINDER_DELAY, 0),
+                    ): self._minutes_field(240),
+                    vol.Required(
+                        CONF_URGENT_ENABLED,
+                        default=options.get(CONF_URGENT_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_URGENT_NOTIFY,
+                        description=_suggested(options, CONF_URGENT_NOTIFY),
+                    ): self._notify_field(),
+                    vol.Required(
+                        CONF_URGENT_DELAY,
+                        default=options.get(CONF_URGENT_DELAY, DEFAULT_URGENT_DELAY),
+                    ): self._minutes_field(1440),
+                })
             ),
         )
 
@@ -2211,61 +2147,60 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="reminder_schedule",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_QUIET_ENABLED,
-                            default=options.get(CONF_QUIET_ENABLED, True),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_QUIET_START,
-                            description=_suggested(options, CONF_QUIET_START),
-                        ): time_field,
-                        vol.Optional(
-                            CONF_QUIET_END,
-                            description=_suggested(options, CONF_QUIET_END),
-                        ): time_field,
-                        vol.Required(
-                            CONF_DIGEST_ENABLED,
-                            default=options.get(CONF_DIGEST_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_DIGEST_TIME,
-                            description=_suggested(options, CONF_DIGEST_TIME),
-                        ): time_field,
-                        vol.Optional(
-                            CONF_DIGEST_PRESENCE,
-                            description=_suggested(options, CONF_DIGEST_PRESENCE),
-                        ): selector.EntitySelector(
-                            selector.EntitySelectorConfig(
-                                domain=["binary_sensor", "person"], multiple=True
-                            )
-                        ),
-                        vol.Required(
-                            CONF_REVIEW_ENABLED,
-                            default=options.get(CONF_REVIEW_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Required(
-                            CONF_REVIEW_WEEKDAY,
-                            default=options.get(CONF_REVIEW_WEEKDAY, "6"),
-                        ): _weekday_field(multiple=False),
-                        vol.Optional(
-                            CONF_REVIEW_TIME,
-                            description=_suggested(options, CONF_REVIEW_TIME),
-                        ): time_field,
-                        vol.Required(
-                            CONF_REVIEW_DAYS,
-                            default=options.get(CONF_REVIEW_DAYS, DEFAULT_REVIEW_DAYS),
-                        ): selector.NumberSelector(
-                            selector.NumberSelectorConfig(
-                                min=1,
-                                max=365,
-                                step=1,
-                                unit_of_measurement="d",
-                                mode=selector.NumberSelectorMode.BOX,
-                            )
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_QUIET_ENABLED,
+                        default=options.get(CONF_QUIET_ENABLED, True),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_QUIET_START,
+                        description=_suggested(options, CONF_QUIET_START),
+                    ): time_field,
+                    vol.Optional(
+                        CONF_QUIET_END,
+                        description=_suggested(options, CONF_QUIET_END),
+                    ): time_field,
+                    vol.Required(
+                        CONF_DIGEST_ENABLED,
+                        default=options.get(CONF_DIGEST_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_DIGEST_TIME,
+                        description=_suggested(options, CONF_DIGEST_TIME),
+                    ): time_field,
+                    vol.Optional(
+                        CONF_DIGEST_PRESENCE,
+                        description=_suggested(options, CONF_DIGEST_PRESENCE),
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(
+                            domain=["binary_sensor", "person"], multiple=True
+                        )
+                    ),
+                    vol.Required(
+                        CONF_REVIEW_ENABLED,
+                        default=options.get(CONF_REVIEW_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Required(
+                        CONF_REVIEW_WEEKDAY,
+                        default=options.get(CONF_REVIEW_WEEKDAY, "6"),
+                    ): _weekday_field(multiple=False),
+                    vol.Optional(
+                        CONF_REVIEW_TIME,
+                        description=_suggested(options, CONF_REVIEW_TIME),
+                    ): time_field,
+                    vol.Required(
+                        CONF_REVIEW_DAYS,
+                        default=options.get(CONF_REVIEW_DAYS, DEFAULT_REVIEW_DAYS),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=1,
+                            max=365,
+                            step=1,
+                            unit_of_measurement="d",
+                            mode=selector.NumberSelectorMode.BOX,
+                        )
+                    ),
+                })
             ),
         )
 
@@ -2290,19 +2225,18 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="reminder_lists",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_LIST_RULES_ENABLED,
-                            default=options.get(CONF_LIST_RULES_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional("category"): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=list(store.categories),
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                            )
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_LIST_RULES_ENABLED,
+                        default=options.get(CONF_LIST_RULES_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional("category"): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=list(store.categories),
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                })
             ),
         )
 
@@ -2326,43 +2260,41 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             description_placeholders={"category": self._rule_category},
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            RULE_CHANNEL,
-                            default=rule.get(RULE_CHANNEL, RULE_CHANNEL_DEFAULT),
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=RULE_CHANNELS,
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                                translation_key=RULE_CHANNEL,
-                            )
-                        ),
-                        vol.Optional(
-                            RULE_NOTIFY, description=_suggested(rule, RULE_NOTIFY)
-                        ): self._notify_field(),
-                        vol.Required(
-                            RULE_SCHEDULE_ENABLED,
-                            default=rule.get(RULE_SCHEDULE_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            RULE_SCHEDULE_WEEKDAYS,
-                            description=_suggested(rule, RULE_SCHEDULE_WEEKDAYS),
-                        ): _weekday_field(multiple=True),
-                        vol.Optional(
-                            RULE_SCHEDULE_TIME,
-                            description=_suggested(rule, RULE_SCHEDULE_TIME),
-                        ): selector.TimeSelector(),
-                        vol.Required(
-                            RULE_ZONE_ENABLED,
-                            default=rule.get(RULE_ZONE_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            RULE_ZONE, description=_suggested(rule, RULE_ZONE)
-                        ): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="zone")
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        RULE_CHANNEL,
+                        default=rule.get(RULE_CHANNEL, RULE_CHANNEL_DEFAULT),
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=RULE_CHANNELS,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            translation_key=RULE_CHANNEL,
+                        )
+                    ),
+                    vol.Optional(
+                        RULE_NOTIFY, description=_suggested(rule, RULE_NOTIFY)
+                    ): self._notify_field(),
+                    vol.Required(
+                        RULE_SCHEDULE_ENABLED,
+                        default=rule.get(RULE_SCHEDULE_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        RULE_SCHEDULE_WEEKDAYS,
+                        description=_suggested(rule, RULE_SCHEDULE_WEEKDAYS),
+                    ): _weekday_field(multiple=True),
+                    vol.Optional(
+                        RULE_SCHEDULE_TIME,
+                        description=_suggested(rule, RULE_SCHEDULE_TIME),
+                    ): selector.TimeSelector(),
+                    vol.Required(
+                        RULE_ZONE_ENABLED, default=rule.get(RULE_ZONE_ENABLED, False)
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        RULE_ZONE, description=_suggested(rule, RULE_ZONE)
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="zone")
+                    ),
+                })
             ),
         )
 
@@ -2373,31 +2305,28 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         if user_input is not None and user_input.pop(BACK_FIELD, False):
             return await self.async_step_reminders()
         if user_input is not None:
-            return await self._async_save_reminder_options(
-                (CONF_DEFAULT_PERSON,), user_input
-            )
+            return await self._async_save_reminder_options((CONF_DEFAULT_PERSON,), user_input)
         options = dict(self.config_entry.options or self.config_entry.data)
         return self.async_show_form(
             step_id="reminder_places",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_ARRIVAL_ENABLED,
-                            default=options.get(CONF_ARRIVAL_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Required(
-                            CONF_PLACES_ENABLED,
-                            default=options.get(CONF_PLACES_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_DEFAULT_PERSON,
-                            description=_suggested(options, CONF_DEFAULT_PERSON),
-                        ): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="person")
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_ARRIVAL_ENABLED,
+                        default=options.get(CONF_ARRIVAL_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Required(
+                        CONF_PLACES_ENABLED,
+                        default=options.get(CONF_PLACES_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_DEFAULT_PERSON,
+                        description=_suggested(options, CONF_DEFAULT_PERSON),
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="person")
+                    ),
+                })
             ),
         )
 
@@ -2421,16 +2350,15 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="reminder_persons",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_PERSONS_ENABLED,
-                            default=options.get(CONF_PERSONS_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional("person"): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="person")
-                        ),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_PERSONS_ENABLED,
+                        default=options.get(CONF_PERSONS_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional("person"): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="person")
+                    ),
+                })
             ),
         )
 
@@ -2454,15 +2382,14 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             description_placeholders={"person": self._rule_person},
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Optional(
-                            "notify", description=_suggested(rule, "notify")
-                        ): self._notify_field(),
-                        vol.Optional(
-                            "echos", description=_suggested(rule, "echos")
-                        ): _echo_field(multiple=True),
-                    }
-                )
+                {
+                    vol.Optional(
+                        "notify", description=_suggested(rule, "notify")
+                    ): self._notify_field(),
+                    vol.Optional(
+                        "echos", description=_suggested(rule, "echos")
+                    ): _echo_field(multiple=True),
+                })
             ),
         )
 
@@ -2510,7 +2437,10 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 :SENTENCE_TEST_MAX_LENGTH
             ]
             self._sentence_mode = user_input.get("mode") or SENTENCE_TEST_AUTO
-            if self._sentence:
+            if self._sentence and self._sentence_mode == SENTENCE_TEST_DONE:
+                store = await self._async_store()
+                self._sentence_result = self._format_done_preview(store)
+            elif self._sentence:
                 store = await self._async_store()
                 preview = store.preview_idea(
                     self._sentence,
@@ -2523,25 +2453,55 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="sentence_test",
             data_schema=vol.Schema(
-                _with_back(
-                    {
-                        vol.Optional(
-                            "sentence", description={"suggested_value": self._sentence}
-                        ): selector.TextSelector(),
-                        vol.Required(
-                            "mode", default=self._sentence_mode
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=list(SENTENCE_TEST_MODES),
-                                translation_key="sentence_test_mode",
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                            )
-                        ),
-                    }
-                )
+                _with_back({
+                    vol.Optional(
+                        "sentence", description={"suggested_value": self._sentence}
+                    ): selector.TextSelector(),
+                    vol.Required(
+                        "mode", default=self._sentence_mode
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[*SENTENCE_TEST_MODES, SENTENCE_TEST_DONE],
+                            translation_key="sentence_test_mode",
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                })
             ),
             description_placeholders={"result": self._sentence_result},
         )
+
+    def _format_done_preview(self, store: BrainstormStore) -> str:
+        """Show what "… erledigt" would tick off, ask or not find."""
+        pack = get_pack(getattr(self.hass.config, "language", None))
+        decision = voice_dialog.preview(store, self._sentence, pack)
+        text = self._text
+        lines: list[str] = []
+        if decision.category:
+            lines.append(text("Liste: ", "List: ") + decision.category)
+        if decision.kind == voice_done.KIND_DONE:
+            match = decision.matches[0]
+            lines.append(
+                text("✅ Würde sofort abhaken: ", "✅ Would tick off at once: ")
+                + f"**{match.text}** ({match.category}, {round(match.score * 100)} %)"
+            )
+            lines.append(text("„Rückgängig“ holt es zurück.", '"Undo" brings it back.'))
+        elif decision.kind == voice_done.KIND_NONE:
+            not_found = pack.msg(
+                "done_not_found_in" if decision.category else "done_not_found",
+                category=decision.category,
+                text=decision.spoken or "?",
+            )
+            lines.append(text("❌ Würde nichts finden: ", "❌ Would find nothing: ") + not_found)
+        else:
+            question = voice_dialog.question_for(decision, pack)
+            lines.append(text("❓ Würde nachfragen: ", "❓ Would ask: ") + f"„{question}“")
+            lines.extend(
+                f"- {match.text} ({match.category}, {round(match.score * 100)} %)"
+                for match in decision.matches
+            )
+        lines.append(text("Nichts wurde abgehakt.", "Nothing was ticked off."))
+        return "\n".join(lines)
 
     def _format_preview(self, preview: dict[str, Any]) -> str:
         """Turn the result of the sentence tester into lines a person can read."""
@@ -2614,7 +2574,9 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 f"- {text('Einträge', 'Entries')}: " + " · ".join(items),
             )
         if preview.get("tags"):
-            lines.append(f"- Tags: {', '.join('#' + tag for tag in preview['tags'])}")
+            lines.append(
+                f"- Tags: {', '.join('#' + tag for tag in preview['tags'])}"
+            )
         if preview.get("assignee"):
             lines.append(
                 f"- {text('Person', 'Person')}: {name_of(preview['assignee'])}"
@@ -2669,9 +2631,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, options=options
                 )
-            self._notice = self._text(
-                "✅ Gespeichert und aktiv.", "✅ Saved and active."
-            )
+            self._notice = self._text("✅ Gespeichert und aktiv.", "✅ Saved and active.")
             if deleted:
                 self._notice += self._text(
                     f" 🗑️ {deleted} erledigte Einträge gelöscht.",
@@ -2682,24 +2642,21 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="cleanup",
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_DELETE_DONE_DAYS,
-                            default=int(current.get(CONF_DELETE_DONE_DAYS) or 0),
-                        ): selector.NumberSelector(
-                            selector.NumberSelectorConfig(
-                                min=0,
-                                max=3650,
-                                step=1,
-                                mode=selector.NumberSelectorMode.BOX,
-                                unit_of_measurement="d",
-                            )
-                        ),
-                        vol.Required(
-                            "delete_now", default=False
-                        ): selector.BooleanSelector(),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_DELETE_DONE_DAYS,
+                        default=int(current.get(CONF_DELETE_DONE_DAYS) or 0),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=3650,
+                            step=1,
+                            mode=selector.NumberSelectorMode.BOX,
+                            unit_of_measurement="d",
+                        )
+                    ),
+                    vol.Required("delete_now", default=False): selector.BooleanSelector(),
+                })
             ),
             description_placeholders={
                 "done": str(len(store.done_ideas()) if store else 0),
@@ -2735,9 +2692,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             else:
                 options[CONF_TODO_SYNC] = {**kept, **targets}
                 return await self._async_saved(options, "init")
-        current = (
-            user_input if user_input is not None else options.get(CONF_TODO_SYNC) or {}
-        )
+        current = user_input if user_input is not None else options.get(CONF_TODO_SYNC) or {}
         # Its own lists would mirror Brainstorm into itself
         own_lists = [
             entity_id
@@ -2807,9 +2762,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                         CONF_BRING_LISTS: chosen,
                         CONF_BRING_DEFAULT_LIST: default,
                         CONF_BRING_DONE_DAYS: int(
-                            user_input.get(
-                                CONF_BRING_DONE_DAYS, DEFAULT_BRING_DONE_DAYS
-                            )
+                            user_input.get(CONF_BRING_DONE_DAYS, DEFAULT_BRING_DONE_DAYS)
                         ),
                     }
                 )
@@ -2990,16 +2943,16 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             return await self.async_step_sensor_rule_edit()
 
         choices = [
-            selector.SelectOptionDict(
-                value=NEW_SENSOR_RULE, label=self._text("➕ Neue Regel", "➕ New rule")
-            )
+            selector.SelectOptionDict(value=NEW_SENSOR_RULE, label=self._text(
+                "➕ Neue Regel", "➕ New rule"
+            ))
         ] + [
             selector.SelectOptionDict(value=rule[RULE_ID], label=self._rule_label(rule))
             for rule in rules
         ]
-        overview = "\n".join(
-            f"• {self._rule_label(rule)}" for rule in rules
-        ) or self._text("Noch keine Regel.", "No rule yet.")
+        overview = "\n".join(f"• {self._rule_label(rule)}" for rule in rules) or self._text(
+            "Noch keine Regel.", "No rule yet."
+        )
         return self.async_show_form(
             step_id="sensor_rules",
             data_schema=vol.Schema(
@@ -3041,11 +2994,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
         options = dict(self.config_entry.options or self.config_entry.data)
         rules = [dict(rule) for rule in options.get(CONF_SENSOR_RULES) or []]
         index = next(
-            (
-                i
-                for i, rule in enumerate(rules)
-                if rule.get(RULE_ID) == self._sensor_rule_id
-            ),
+            (i for i, rule in enumerate(rules) if rule.get(RULE_ID) == self._sensor_rule_id),
             None,
         )
         rule = rules[index] if index is not None else {}
@@ -3058,9 +3007,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             new_rule = self._sensor_rule_from(user_input, errors)
             if not errors:
                 category = new_rule[RULE_CATEGORY]
-                if not any(
-                    c.casefold() == category.casefold() for c in store.categories
-                ):
+                if not any(c.casefold() == category.casefold() for c in store.categories):
                     await store.async_add_category(category)
                 new_rule[RULE_ID] = rule.get(RULE_ID) or uuid.uuid4().hex[:8]
                 if index is None:
@@ -3096,9 +3043,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             vol.Required(
                 RULE_TEXT, description=_suggested(current, RULE_TEXT)
             ): selector.TextSelector(),
-            vol.Required(
-                RULE_CATEGORY, default=default_category
-            ): selector.SelectSelector(
+            vol.Required(RULE_CATEGORY, default=default_category): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=categories,
                     custom_value=True,
@@ -3113,9 +3058,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             ): selector.TextSelector(),
             vol.Optional(
                 RULE_RESET_ENTITY, description=_suggested(current, RULE_RESET_ENTITY)
-            ): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain=RESET_DOMAINS)
-            ),
+            ): selector.EntitySelector(selector.EntitySelectorConfig(domain=RESET_DOMAINS)),
         }
         if store.choreops is not None:
             users = list(store.choreops.users)
@@ -3123,8 +3066,7 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 users.append(wanted)
             schema[
                 vol.Optional(
-                    RULE_CHOREOPS_USER,
-                    description=_suggested(current, RULE_CHOREOPS_USER),
+                    RULE_CHOREOPS_USER, description=_suggested(current, RULE_CHOREOPS_USER)
                 )
             ] = selector.SelectSelector(
                 selector.SelectSelectorConfig(
@@ -3323,33 +3265,32 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             },
             data_schema=vol.Schema(
                 _with_back(
-                    {
-                        vol.Required(
-                            CONF_CALENDAR_ENABLED,
-                            default=options.get(CONF_CALENDAR_ENABLED, False),
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_CALENDAR_ENTITY,
-                            description=_suggested(options, CONF_CALENDAR_ENTITY),
-                        ): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="calendar")
-                        ),
-                        vol.Optional(CALENDAR_CATEGORY_FIELD): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=categories,
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                            )
-                        ),
-                        vol.Optional(
-                            CALENDAR_CATEGORY_ENTITY_FIELD
-                        ): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="calendar")
-                        ),
-                        vol.Required(
-                            CONF_NATIVE_REMINDERS,
-                            default=options.get(CONF_NATIVE_REMINDERS, False),
-                        ): selector.BooleanSelector(),
-                    }
-                )
+                {
+                    vol.Required(
+                        CONF_CALENDAR_ENABLED,
+                        default=options.get(CONF_CALENDAR_ENABLED, False),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_CALENDAR_ENTITY,
+                        description=_suggested(options, CONF_CALENDAR_ENTITY),
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="calendar")
+                    ),
+                    vol.Optional(CALENDAR_CATEGORY_FIELD): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=categories,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(
+                        CALENDAR_CATEGORY_ENTITY_FIELD
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="calendar")
+                    ),
+                    vol.Required(
+                        CONF_NATIVE_REMINDERS,
+                        default=options.get(CONF_NATIVE_REMINDERS, False),
+                    ): selector.BooleanSelector(),
+                })
             ),
         )

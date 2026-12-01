@@ -155,3 +155,39 @@ async def test_command_word_with_comma_is_removed(
     with_comma = store.preview_idea("Merke dir, dass ich Reifen wechseln muss", "voice")
     without = store.preview_idea("Merke dir dass ich Reifen wechseln muss", "voice")
     assert with_comma["text"] == without["text"] == "Reifen wechseln"
+
+
+async def test_options_step_shows_what_done_would_tick_off(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Mode 'done' shows the match or the question, and ticks nothing off (2.0)."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    dentist = await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    await store.async_add_idea("Zahnarzttermin vereinbaren", category="Alltag")
+    await store.async_add_idea("Milch", category="Einkauf")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "sentence_test"}
+    )
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sentence": "milch gekauft", "mode": "done"}
+    )
+    shown = result["description_placeholders"]["result"]
+    assert "✅" in shown
+    assert "**Milch**" in shown
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sentence": "zahnarzt erledigt", "mode": "done"}
+    )
+    shown = result["description_placeholders"]["result"]
+    assert "❓" in shown
+    assert "- Zahnarzt anrufen (Alltag" in shown
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sentence": "quatsch erledigt", "mode": "done"}
+    )
+    assert "❌" in result["description_placeholders"]["result"]
+    assert store.get_idea(dentist["id"])["status"] == "active"
+    assert all(idea["status"] == "active" for idea in store.ideas)

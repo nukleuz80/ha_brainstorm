@@ -75,6 +75,36 @@ def join_or(items: list[str], pack: LanguagePack) -> str:
     return f"{', '.join(items[:-1])} {pack.messages['or']} {items[-1]}"
 
 
+def question_for(decision: voice_done.Decision, pack: LanguagePack) -> str:
+    """Return the question for an unclear decision, as Alexa and Assist ask it."""
+    if decision.kind == voice_done.KIND_CONFIRM:
+        match = decision.matches[0]
+        if decision.other_list:
+            return pack.msg(
+                "done_confirm_other_list",
+                category=decision.category,
+                other=match.category,
+                text=match.spoken,
+            )
+        return pack.msg("done_confirm", text=match.spoken)
+    if decision.kind == voice_done.KIND_CHOOSE_LIST:
+        return pack.msg("done_choose_list", lists=pack.join(decision.lists))
+    return pack.msg(
+        "done_choose_item",
+        choices=join_or([m.spoken for m in decision.matches], pack),
+    )
+
+
+def preview(
+    ideas: BrainstormStore, text: str, pack: LanguagePack
+) -> voice_done.Decision:
+    """Return what "… erledigt" would do, without ticking anything off."""
+    candidates = [
+        idea for idea in ideas.visible_ideas(None) if ideas.can_edit(idea, None)
+    ]
+    return voice_done.decide(candidates, text, ideas.categories, done_words(pack))
+
+
 class DoneDialog:
     """Tick off entries by voice, ask when unsure and undo on request."""
 
@@ -207,24 +237,7 @@ class DoneDialog:
                     )
                 )
             return Reply(pack.msg("done_not_found", text=spoken))
-        if decision.kind == voice_done.KIND_CONFIRM:
-            match = decision.matches[0]
-            if decision.other_list:
-                question = pack.msg(
-                    "done_confirm_other_list",
-                    category=decision.category,
-                    other=match.category,
-                    text=match.spoken,
-                )
-            else:
-                question = pack.msg("done_confirm", text=match.spoken)
-        elif decision.kind == voice_done.KIND_CHOOSE_LIST:
-            question = pack.msg("done_choose_list", lists=pack.join(decision.lists))
-        else:
-            question = pack.msg(
-                "done_choose_item",
-                choices=join_or([m.spoken for m in decision.matches], pack),
-            )
+        question = question_for(decision, pack)
         self._questions[key] = _Question(
             decision.kind,
             voice_done.idea_ids(decision.matches),
