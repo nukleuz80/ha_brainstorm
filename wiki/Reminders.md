@@ -7,7 +7,7 @@
 Brainstorm reminds you of due ideas on its own, over the services you have already set up in Home Assistant. Everything is optional and runs locally.
 
 **Setting a time**
-- **By voice (skill):** *"Alexa, ask Brainstorm to remind me tomorrow at 8 to take out the bins"*. Phrases like *tonight*, *tomorrow morning*, *on Friday*, *next week*, *March 15th*, *in two hours* are understood. Numeric dates like 3/4 are not, because countries read them differently, and *at 5* without am or pm means the next time it comes up.
+- **By voice (skill):** *"Alexa, ask Brainstorm to remind me tomorrow at 8 to take out the bins"*. Phrases like *tonight*, *tomorrow morning*, *on Friday*, *next week*, *March 15th*, *in two hours* are understood. Numeric dates like 3/4 are not, because countries read them differently, and *at 5* without am or pm means the next time it comes up. In German, minutes that Alexa writes apart (*„um zwölf Uhr fünf und fünfzig“*) still mean 12:55 (v1.30.19).
 - **In the lists:** Set a due date in the Home Assistant to-do lists. A plain date means 09:00.
 - **On the card:** Long-press an idea ➔ choose a reminder.
 - **In the edit dialog:** Both cards show a date and a time field, without a time Brainstorm reminds you at 09:00. Below, *Remind on* opens with a tap and chooses the Echos that speak this reminder. Without a choice, the reminder settings apply.
