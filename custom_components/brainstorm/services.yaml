@@ -123,6 +123,11 @@ add_idea:
       default: false
       selector:
         boolean:
+    verbatim:
+      required: false
+      default: false
+      selector:
+        boolean:
     assignee:
       required: false
       selector:

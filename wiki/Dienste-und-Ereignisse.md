@@ -59,12 +59,13 @@ Fügt blitzschnell eine neue Brainstorm-Idee hinzu. Erkennt automatisch Kategori
 | `text` | Ja | Der Inhalt des Gedankens oder der Idee. |
 | `category` | Nein | Thema/Kategorie. Bleibt dies leer, wird sie aus dem Text ermittelt oder 'Inbox' zugewiesen. |
 | `priority` | Nein | Dringlichkeit der Idee (low, medium, high, urgent). Wird andernfalls automatisch erkannt. |
-| `source` | Nein | Woher die Idee stammt (z.B. alexa, assist, dashboard). Ohne Quelle gilt der Text als getippt und behält seinen Wortlaut. Nur mit einer Sprachquelle werden gesprochene Sätze gekürzt. |
+| `source` | Nein | Woher die Idee stammt (z.B. alexa, assist, dashboard). Ohne Quelle gilt der Text als getippt und behält seinen Wortlaut. Jede andere Quelle außer `dashboard` und `todo_list` gilt als Sprache: Sätze werden gekürzt, und eine Zeitangabe darin wird zum Termin. |
 | `device` | Nein | Das auslösende Gerät (z.B. "Echo Show Küche", "Wohnzimmer Echo Dot", "Olaf (Handy)"). |
 | `tags` | Nein | Zusätzliche Schlagworte. |
 | `parent_id` | Nein | ID der übergeordneten Idee für Unteraufgaben/Einrückung (optional). |
 | `due` | Nein | Wann Brainstorm an diese Idee erinnern soll. |
 | `parse_due` | Nein | Erkennt Angaben wie "morgen um 8" im Text und nimmt sie als Termin. |
+| `verbatim` | Nein | Übernimmt Text und Kategorie genau so, egal welche Quelle (v1.30.20): kein Datum, keine Kategorie, kein Tag und keine Umformulierung wird herausgelesen. Gedacht für KI-Agenten und Skripte, die eine Quelle angeben. |
 | `assignee` | Nein | Wer erinnert werden soll. |
 | `zone` | Nein | Erinnert beim Betreten dieser Zone. |
 | `snoozed_until` | Nein | Stellt die Idee bis zu diesem Tag zurück (v1.29.0): ausgeblendet, zählt nicht, wird nicht vorgelesen und steht an dem Tag wieder oben in ihrer Liste. Gesprochene Notizen wie „Hecke schneiden ab März“ setzen das selbst. |
