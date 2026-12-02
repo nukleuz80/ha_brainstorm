@@ -187,6 +187,22 @@ async def test_approved_while_off(hass: HomeAssistant, setup_entry: SetupEntry) 
     assert stored.runtime_data.get_idea("a1")["status"] == "completed"
 
 
+async def test_users_after_choreops_loads(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Test that people show up when ChoreOps sets its states after Brainstorm."""
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create("sensor", "choreops", "entry1_jan_points")
+    store = await _setup(setup_entry)
+    assert store.choreops is not None
+    assert store.choreops.users == []
+    # ChoreOps restores its sensors only now: the registry already knew them
+    hass.states.async_set(entry.entity_id, "3", {"user_name": "Jan"})
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    assert store.choreops.users == ["Jan"]
+
+
 async def test_settings_page(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
     """Test the ChoreOps page under connected integrations."""
     _choreops_user(hass, "Lenja")
