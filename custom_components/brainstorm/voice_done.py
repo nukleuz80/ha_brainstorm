@@ -95,6 +95,9 @@ class DoneWords:
     participle: re.Pattern[str] | None = None
     # Where an entry keeps its verb: 'Bank anrufen' (last), 'Call mom' (first)
     verb_first: bool = False
+    # 'Zahnarzt anrufen soll erledigt werden': a whole sentence that ticks off,
+    # even when Alexa or Assist took it for a new note
+    sentence: re.Pattern[str] | None = None
 
     @classmethod
     def from_messages(cls, messages: dict[str, str]) -> DoneWords:
@@ -116,11 +119,18 @@ class DoneWords:
             },
             participle=re.compile(messages["done_participle_pattern"], re.IGNORECASE),
             verb_first=messages.get("done_verb_position") == "first",
+            sentence=re.compile(pattern, re.IGNORECASE)
+            if (pattern := messages.get("done_sentence_pattern"))
+            else None,
         )
 
     def normalize(self, words: list[str]) -> list[str]:
         """Return the words with spoken numbers as digits."""
         return [self.numbers.get(word, word) for word in words]
+
+    def is_done_sentence(self, text: str) -> bool:
+        """Return whether a whole sentence says that something is done."""
+        return bool(self.sentence and self.sentence.fullmatch(" ".join(text.split())))
 
     def is_participle(self, word: str) -> bool:
         """Return whether a word says what was done, like 'gekauft'."""

@@ -1337,4 +1337,19 @@ class AlexaSkill:
             return self._speech(pack.msg("done_okay"))
         if action == ACTION_SNOOZE:
             return await self._async_snooze(voice_user, pack)
+        if self._names_done_entry(text, voice_user, pack):
+            # "Zahnarzt anrufen soll erledigt werden" reached Alexa as a note
+            if pending is not None and pending in self._pending:
+                pending.future.cancel()
+                self._pending.remove(pending)
+            return await self._async_done(text, voice_user, pack, key)
         return await self._async_capture(text, echo, pending, pack)
+
+    def _names_done_entry(
+        self, text: str, user_id: str | None, pack: LanguagePack
+    ) -> bool:
+        """Tell whether a captured sentence ticks off an entry that exists."""
+        if not voice_dialog.done_words(pack).is_done_sentence(text):
+            return False
+        decision = voice_dialog.preview(self._ideas, text, pack, user_id)
+        return decision.kind != voice_done.KIND_NONE

@@ -9,6 +9,7 @@ Sag einfach, was du erledigt hast, am Echo mit dem eigenen Skill oder mit Home A
 - *„Zahnarzt erledigt“*, *„Milch gekauft“*, *„ich habe die Bank angerufen“*, *„Auto gewaschen“*, *„Müll rausgebracht“*, *„fertig mit der Wäsche“*, *„Liste Einkauf Milch erledigt“*
 - Der Abgleich ist unscharf: „Rasenmähen“ findet „Rasen mähen“, „zwei“ findet „2“, eine verhörte Abkürzung wie „t. r. v.“ wird zu „TRV“. Wörter wie gekauft, angerufen oder bezahlt zählen nicht gegen den Eintrag.
 - Ein klarer Treffer wird sofort abgehakt, ein wörtlich genannter Eintrag gewinnt („Milch“ statt „Hafermilch“). Ist er unsicher, fragt Brainstorm einmal nach; bei mehreren Treffern nennt es bis zu drei zur Auswahl, steht derselbe Eintrag in mehreren Listen, fragt es nach der Liste. Ein Satz nur aus einer Verbform (*„angerufen“*) oder einer, der nur das Verb des Eintrags trifft (*„Gericht anrufen“* bei „Bank anrufen“), wird nie sofort abgehakt.
+- Hält Alexa einen Erledigt-Satz für eine neue Notiz (*„Zahnarzt anrufen soll erledigt werden“*), hakt der Skill trotzdem ab, wenn es den Eintrag gibt. *„… muss erledigt werden“* bleibt eine neue Aufgabe.
 - *„Rückgängig“* holt den zuletzt abgehakten Eintrag 5 Minuten lang zurück.
 - Ein einzelnes *„erledigt“* hakt die letzte Erinnerung ab. Bei wiederkehrenden Einträgen sagt die Antwort, wann sie wiederkommen.
 - Das Logbuch zeigt, wer per Sprache abgehakt hat; „erledigt von“ zählt für Statistik und Zuständigkeit im Wechsel.

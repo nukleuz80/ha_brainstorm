@@ -1478,3 +1478,65 @@ def test_no_sample_sits_in_two_intents(code: str) -> None:
         for sample in intent.get("samples", []):
             key = re.sub(r"\{\w+\}", "{slot}", sample.casefold().strip())
             assert owner.setdefault(key, intent["name"]) == intent["name"], sample
+
+
+async def test_skill_ticks_off_a_done_sentence_taken_for_a_note(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """Test that "Alltag soll der Zahnarzt anrufen erledigt werden" ticks off."""
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+    await store.async_set_categories([*store.categories, "Alltag"])
+    dentist = await store.async_add_idea("Zahnarzt anrufen", category="Alltag")
+    count = len(store.ideas)
+
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {
+            "application_id": SKILL_ID,
+            "text": "Alltag soll der Zahnarzt anrufen erledigt werden",
+        },
+    )
+
+    assert response.status == 200
+    assert len(store.ideas) == count
+    assert store.get_idea(dentist["id"])["status"] == "completed"
+
+
+async def test_skill_keeps_a_task_that_must_be_done_as_a_note(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """Test that "Steuer muss erledigt werden" stays a new note."""
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+    tax = await store.async_add_idea("Steuer", category="Inbox")
+
+    await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "Steuer muss erledigt werden"},
+    )
+
+    assert store.get_idea(tax["id"])["status"] != "completed"
+    assert any(i["source"] == "alexa_skill" for i in store.ideas)
+
+
+def test_done_sentences() -> None:
+    """Test which whole sentences count as ticking off."""
+    from custom_components.brainstorm import voice_dialog  # noqa: PLC0415
+
+    german = voice_dialog.done_words(GERMAN)
+    assert german.is_done_sentence("Alltag soll der Zahnarzt anrufen erledigt werden")
+    assert german.is_done_sentence("Zahnarzt anrufen ist erledigt")
+    assert german.is_done_sentence("Milch abgehakt")
+    assert not german.is_done_sentence("Steuer muss erledigt werden")
+    assert not german.is_done_sentence("Zahnarzt ist nicht erledigt")
+    assert not german.is_done_sentence("Steuer erledigen")
+    english = voice_dialog.done_words(ENGLISH)
+    assert english.is_done_sentence("call the dentist is done")
+    assert not english.is_done_sentence("the taxes must be done")
