@@ -458,7 +458,7 @@ _NOT_NOUNS_AFTER_ADJECTIVE = frozenset(
 
 
 def _is_adjective_before_noun(word: str, words: list[str], idx: int) -> bool:
-    """Return whether words[idx] is an adjective that a noun follows (v1.30.20).
+    """Return whether words[idx] is an adjective that a noun follows (v1.30.19).
 
     'über den langsamen fallback nachdenken': the word after 'langsamen' is a
     known noun, or a word that is no verb, adverb or adjective with more text
@@ -748,7 +748,7 @@ def _format_words(text: str) -> str:
             and len(lower_w) > 2
         ):
             # 'über den langsamen fallback': an adjective before its noun
-            # stays small (v1.30.20); alone it is used as a noun ('die kleinen')
+            # stays small (v1.30.19); alone it is used as a noun ('die kleinen')
             word_cap = (
                 clean_w
                 if _is_adjective_before_noun(lower_w, words, idx)
@@ -1076,7 +1076,7 @@ def _day_number(value: str) -> int:
     return int(lowered) if lowered.isdigit() else _ORDINALS[lowered]
 
 
-# 'zwölf Uhr fünf und fünfzig': Alexa writes the minutes apart (v1.30.20)
+# 'zwölf Uhr fünf und fünfzig': Alexa writes the minutes apart (v1.30.19)
 _RE_SPLIT_MINUTES = re.compile(
     r"\b(uhr\s+|(?:um|gegen)\s+(?:\d{1,2}|ein|eins|zwei|drei|vier|fünf|sechs|"
     r"sieben|acht|neun|zehn|elf|zwölf)\s+)"
