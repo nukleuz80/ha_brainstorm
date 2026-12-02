@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.brainstorm.languages.de import PACK
+from custom_components.brainstorm.languages.de import PACK, extract_spoken_due
 
 # Found on the Echo: said at 12:25, Alexa answered "liegt in der Vergangenheit"
 NOW = datetime(2026, 12, 1, 12, 25, tzinfo=ZoneInfo("Europe/Berlin"))
@@ -47,3 +47,21 @@ def test_today_at_a_gone_hour_means_the_evening() -> None:
 def test_number_before_a_holiday_is_no_time() -> None:
     """'drei Tage vor Weihnachten' is not a time of day."""
     assert PACK.parse_due("drei tage vor weihnachten", NOW)[0] is None
+
+
+@pytest.mark.parametrize(
+    ("spoken", "hour", "minute"),
+    [
+        ("morgen um zwölf uhr fünf und fünfzig kinder abholen", 12, 55),
+        ("morgen um 12 uhr fünf und zwanzig müll rausbringen", 12, 25),
+        ("morgen um acht Uhr drei und dreißig zum arzt", 8, 33),
+        ("morgen um zwölf fünf und fünfzig kinder abholen", 12, 55),
+        ("morgen um 9 vier und vierzig zum bäcker", 9, 44),
+    ],
+)
+def test_minutes_written_apart(spoken: str, hour: int, minute: int) -> None:
+    """Alexa writes 'fünfundfünfzig' as 'fünf und fünfzig' (v1.30.19)."""
+    due, remaining = extract_spoken_due(spoken, datetime(2026, 12, 1, 12, 26))
+    assert due is not None
+    assert (due.day, due.hour, due.minute) == (2, hour, minute)
+    assert "und" not in remaining.split()

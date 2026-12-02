@@ -7,7 +7,7 @@
 Brainstorm erinnert dich von selbst an fällige Einträge, und zwar über die Dienste, die du in Home Assistant ohnehin eingerichtet hast. Alles ist optional und läuft lokal.
 
 **Termin festlegen**
-- **Per Sprache (Skill):** *„Alexa, sage Brainstorm erinnere mich morgen um 8 an die Mülltonnen“*. Verstanden werden z. B. *heute Abend*, *morgen früh*, *übermorgen*, *am Freitag*, *nächste Woche*, *am 25.11.*, *in zwei Stunden*, *um halb neun*. Auch ausgesprochene Tage klappen: *„am zweiten Dezember um zwölf Uhr“* oder *„am zweiten Zwölften um zwölf“* speichern den 02.12. um 12:00 Uhr. Liegt das Datum dieses Jahr schon hinter dir, nimmt Brainstorm das nächste Jahr.
+- **Per Sprache (Skill):** *„Alexa, sage Brainstorm erinnere mich morgen um 8 an die Mülltonnen“*. Verstanden werden z. B. *heute Abend*, *morgen früh*, *übermorgen*, *am Freitag*, *nächste Woche*, *am 25.11.*, *in zwei Stunden*, *um halb neun*. Auch ausgesprochene Tage klappen: *„am zweiten Dezember um zwölf Uhr“* oder *„am zweiten Zwölften um zwölf“* speichern den 02.12. um 12:00 Uhr. Schreibt Alexa die Minuten getrennt (*„um zwölf Uhr fünf und fünfzig“*), gilt trotzdem 12:55 (v1.30.19). Liegt das Datum dieses Jahr schon hinter dir, nimmt Brainstorm das nächste Jahr.
 - **Per Sprache (nativ):** *„Alexa, erinnere mich morgen um 8 an …“*. Amazon legt dabei eventuell zusätzlich eine eigene Erinnerung an.
 - **In den Listen:** Fälligkeitsdatum in den To-do-Listen von Home Assistant setzen. Ein reines Datum bedeutet 9:00 Uhr.
 - **Auf der Karte:** Eintrag lange drücken ➔ *Erinnern: heute Abend / morgen früh / nächste Woche / Zeitpunkt wählen*.

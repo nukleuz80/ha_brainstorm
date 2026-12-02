@@ -448,6 +448,45 @@ def _is_sure_adjective(word: str) -> bool:
     return False
 
 
+# Words that follow an adjective used as a noun ('für die kleinen etwas kaufen')
+_NOT_NOUNS_AFTER_ADJECTIVE = frozenset(
+    ["etwas", "was", "nichts", "viel", "mal", "noch", "auch", "nur", "schon",
+     "zusammen", "schnell", "gleich", "bald", "später", "wieder", "dann",
+     "heute", "morgen", "jetzt", "sofort", "und", "oder", "aber", "sowie",
+     "bitte", "doch", "sehr", "gern", "gerne", "kurz", "eben"]
+)
+
+
+def _is_adjective_before_noun(word: str, words: list[str], idx: int) -> bool:
+    """Return whether words[idx] is an adjective that a noun follows (v1.30.19).
+
+    'über den langsamen fallback nachdenken': the word after 'langsamen' is a
+    known noun, or a word that is no verb, adverb or adjective with more text
+    behind it; 'mit dem großen roten auto' looks past the second adjective.
+    'für die kleinen', 'die neuen, …' and nouns ending like an adjective
+    ('teller') stay nouns.
+    """
+    if (
+        idx + 1 >= len(words)
+        or words[idx].endswith((",", ";", ":", ".", "!", "?"))
+        or not _is_sure_adjective(word)
+        or _is_noun(word)
+    ):
+        return False
+    next_word = words[idx + 1].lower().strip(_PUNCTUATION)
+    if _is_noun(next_word):
+        return True
+    if _is_sure_adjective(next_word):
+        return _is_adjective_before_noun(next_word, words, idx + 1)
+    return (
+        idx + 2 < len(words)
+        and len(next_word) > 2
+        and next_word not in ARTICLES_AND_PRONOUNS
+        and next_word not in _NOT_NOUNS_AFTER_ADJECTIVE
+        and not next_word.endswith(("en", "ern", "eln"))
+    )
+
+
 def _is_noun_after_preposition(
     preposition: str,
     word: str,
@@ -708,6 +747,23 @@ def _format_words(text: str) -> str:
             and words[idx - 1].lower() in ARTICLES_AND_PRONOUNS
             and len(lower_w) > 2
         ):
+            # 'über den langsamen fallback': an adjective before its noun
+            # stays small (v1.30.19); alone it is used as a noun ('die kleinen')
+            word_cap = (
+                clean_w
+                if _is_adjective_before_noun(lower_w, words, idx)
+                else capitalize_first(clean_w)
+            )
+        elif (
+            idx > 2
+            and words[idx - 3].lower() in PREPOSITION_TRIGGERS
+            and words[idx - 2].lower() in ARTICLES_AND_PRONOUNS
+            and _is_adjective_before_noun(
+                words[idx - 1].lower().strip(_PUNCTUATION), words, idx - 1
+            )
+            and not _is_adjective_before_noun(lower_w, words, idx)
+        ):
+            # ... and the noun after it is capitalized
             word_cap = capitalize_first(clean_w)
         else:
             word_cap = clean_w
@@ -1020,6 +1076,16 @@ def _day_number(value: str) -> int:
     return int(lowered) if lowered.isdigit() else _ORDINALS[lowered]
 
 
+# 'zwölf Uhr fünf und fünfzig': Alexa writes the minutes apart (v1.30.19)
+_RE_SPLIT_MINUTES = re.compile(
+    r"\b(uhr\s+|(?:um|gegen)\s+(?:\d{1,2}|ein|eins|zwei|drei|vier|fünf|sechs|"
+    r"sieben|acht|neun|zehn|elf|zwölf)\s+)"
+    r"(ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun)\s+und\s+"
+    r"(zwanzig|dreißig|vierzig|fünfzig)\b",
+    re.IGNORECASE,
+)
+
+
 def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a spoken German date and time, returning it and the remaining text.
 
@@ -1027,6 +1093,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     means 09:00, or the next full hour when that is today and 09:00 has
     passed. The result carries the time zone of now.
     """
+    text = _RE_SPLIT_MINUTES.sub(r"\1\2und\3", text)
     spans: list[tuple[int, int]] = []
 
     def take(pattern: re.Pattern[str]) -> re.Match[str] | None:

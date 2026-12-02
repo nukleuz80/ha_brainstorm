@@ -6,6 +6,7 @@ Every version of [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm), t
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.19`** | 2026-12-02 | **🕐 „zwölf Uhr fünf und fünfzig“ is 12:55.** Alexa sometimes writes German minutes apart: *„morgen um zwölf Uhr fünf und fünfzig Kinder abholen“* was saved for 12:05 with the note *„Fünfzig Kinder abholen“*. Now the minutes are joined again, also without *Uhr* after *um*. **🔤 „über den langsamen Fallback“:** after a preposition and an article, an adjective was capitalized (*„Mit dem Neuen Auto fahren“*). Now the adjective stays lowercase and the noun after it is capitalized, also with two adjectives (*„mit dem großen roten Auto“*); *„für die Kleinen“* stays a noun. |
 | **`v1.30.18`** | 2026-12-02 | **🏅 ChoreOps people after a restart.** When ChoreOps started after Brainstorm, the list of people stayed empty until a chore was added, so names could not be picked or matched. Brainstorm now reads them again once ChoreOps has set up its sensors. |
 | **`v1.30.17`** | 2026-12-01 | **🔋 Odd quantities.** An infinite battery count crashed the Battery Notes sync, and Mealie ingredients could put "inf" or "nan" on the shopping list. Both are caught now. |
 | **`v1.30.16`** | 2026-12-01 | **📅 English: "on 12/1" is a date.** Numeric dates were not read at all; "dentist on 12/1 at 10" went to today at 10. Month/day (US style) now counts after "on" or with a year ("12/31/2026"); "1/2 kg" stays a fraction. |
