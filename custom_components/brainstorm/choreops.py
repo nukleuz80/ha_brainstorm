@@ -20,6 +20,7 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -172,6 +173,14 @@ class ChoreOpsBridge:
                 er.EVENT_ENTITY_REGISTRY_UPDATED, self._registry_changed
             )
         )
+        # ChoreOps may load after Brainstorm: its sensors are in the registry
+        # then, but their states (with the user names) only come a bit later
+        self._unsubs.append(
+            self.hass.bus.async_listen(
+                EVENT_STATE_CHANGED, self._sensor_appeared, event_filter=self._new_sensor
+            )
+        )
+        self._unsubs.append(async_at_started(self.hass, self._started))
         self._refresh()
 
     @callback
@@ -188,10 +197,33 @@ class ChoreOpsBridge:
         return event_data["entity_id"] in self._entities
 
     @callback
+    def _new_sensor(self, event_data: EventStateChangedData) -> bool:
+        return (
+            event_data["old_state"] is None
+            and event_data["new_state"] is not None
+            and event_data["entity_id"].startswith("sensor.")
+        )
+
+    @callback
+    def _sensor_appeared(self, event: Event[EventStateChangedData]) -> None:
+        entry = er.async_get(self.hass).async_get(event.data["entity_id"])
+        if entry is not None and entry.platform == CHOREOPS_DOMAIN:
+            self._schedule_refresh()
+
+    @callback
+    def _started(self, _hass: HomeAssistant) -> None:
+        self._refresh()
+
+    @callback
     def _registry_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
         # ChoreOps adds the sensors of a new chore a moment after creating it
         entity_id = event.data.get("entity_id", "")
-        if not entity_id.startswith("sensor.") or self._refresh_timer is not None:
+        if entity_id.startswith("sensor."):
+            self._schedule_refresh()
+
+    @callback
+    def _schedule_refresh(self) -> None:
+        if self._refresh_timer is not None:
             return
         self._refresh_timer = async_call_later(
             self.hass, REFRESH_DELAY, self._delayed_refresh
