@@ -1285,6 +1285,10 @@
           "name": "Parse due",
           "description": "Detects phrases like `morgen um 8` in the text and uses them as the time."
         },
+        "verbatim": {
+          "name": "Verbatim",
+          "description": "Keeps the text and category exactly as given: no date, category, tag or wording is taken out of it."
+        },
         "assignee": {
           "name": "Assignee",
           "description": "The person to remind."

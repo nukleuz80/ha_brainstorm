@@ -50,6 +50,32 @@ async def test_add_idea_with_due_time_and_subtask(
     assert idea["parent_id"] == parent["id"]
 
 
+async def test_add_idea_verbatim_keeps_the_text(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Test that verbatim keeps date, articles and case even with a source."""
+    await setup_entry()
+    text = "Die Erinnerung am 01.12. sollte vom selben Echo nur einmal kommen"
+    spoken = (
+        await _call(hass, "add_idea", text=text, source="Claude", category="Brainstorm")
+    )["idea"]
+    assert spoken["text"] != text
+    idea = (
+        await _call(
+            hass,
+            "add_idea",
+            text=text,
+            source="Claude",
+            category="Brainstorm",
+            verbatim=True,
+        )
+    )["idea"]
+    assert idea["text"] == text
+    assert idea["category"] == "Brainstorm"
+    assert idea.get("due") is None
+    assert idea["source"] == "Claude"
+
+
 async def test_update_idea_changes_the_optional_fields(
     hass: HomeAssistant, setup_entry: SetupEntry
 ) -> None:

@@ -52,6 +52,7 @@ from .const import (
     ATTR_ORDER,
     ATTR_PARENT_ID,
     ATTR_PARSE_DUE,
+    ATTR_VERBATIM,
     ATTR_PRIORITY,
     ATTR_RESULT,
     ATTR_DESCRIPTION,
@@ -215,6 +216,7 @@ SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
         vol.Optional(ATTR_PARENT_ID): vol.Any(None, cv.string),
         vol.Optional(ATTR_DUE): vol.Any(None, cv.datetime),
         vol.Optional(ATTR_PARSE_DUE): cv.boolean,
+        vol.Optional(ATTR_VERBATIM): cv.boolean,
         vol.Optional(ATTR_ASSIGNEE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_ZONE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_LANGUAGE): vol.Any(None, cv.string),
@@ -765,6 +767,7 @@ def _register_services(hass: HomeAssistant) -> None:
             owner=call.context.user_id or store.voice_user_for(device),
             language=language,
             spoken=spoken,
+            verbatim=bool(call.data.get(ATTR_VERBATIM)),
             description=call.data.get(ATTR_DESCRIPTION),
             snoozed=call.data.get(ATTR_SNOOZED) or None,
         )

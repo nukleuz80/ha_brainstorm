@@ -6,6 +6,7 @@ Alle Versionen von [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm),
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.20`** | 02.12.2026 | **✍️ `verbatim` für `add_idea`.** Bei KI-Agenten und Skripten mit Quelle galt der Text als gesprochen: Ein Datum mitten im Satz wurde zum Termin, Artikel fielen weg. Das neue Feld `verbatim: true` übernimmt Text und Kategorie genau so. |
 | **`v1.30.19`** | 02.12.2026 | **🕐 „zwölf Uhr fünf und fünfzig“ ist 12:55.** Alexa schreibt Minuten manchmal getrennt: *„morgen um zwölf Uhr fünf und fünfzig Kinder abholen“* landete um 12:05 mit der Notiz *„Fünfzig Kinder abholen“*. Jetzt werden die Minuten wieder zusammengesetzt, nach *um* auch ohne *Uhr*. **🔤 „über den langsamen Fallback“:** Nach Präposition und Artikel wurde ein Adjektiv großgeschrieben (*„Mit dem Neuen Auto fahren“*). Jetzt bleibt das Adjektiv klein und das Nomen dahinter wird großgeschrieben, auch bei zwei Adjektiven (*„mit dem großen roten Auto“*); *„für die Kleinen“* bleibt ein Nomen. |
 | **`v1.30.18`** | 02.12.2026 | **🏅 ChoreOps-Personen nach Neustart.** Startete ChoreOps nach Brainstorm, blieb die Personenliste leer, bis eine Aufgabe dazukam; Namen ließen sich weder wählen noch zuordnen. Brainstorm liest sie jetzt nach, sobald ChoreOps seine Sensoren angelegt hat. |
 | **`v1.30.17`** | 01.12.2026 | **🔋 Seltsame Mengen.** Eine unendliche Batterieanzahl brachte den Battery-Notes-Abgleich zum Absturz, und Mealie-Zutaten konnten „inf“ oder „nan“ auf die Einkaufsliste schreiben. Beides wird jetzt abgefangen. |

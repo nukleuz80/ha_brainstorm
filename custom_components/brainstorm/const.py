@@ -342,6 +342,7 @@ ATTACHMENT_TYPES: dict[str, str] = {
 ATTR_REMINDED_AT = "reminded_at"
 ATTR_ESCALATED = "escalated"
 ATTR_PARSE_DUE = "parse_due"
+ATTR_VERBATIM = "verbatim"
 ATTR_ASSIGNEE = "assignee"
 # Hand-over to ChoreOps: chore_id, user, points, status, since
 ATTR_CHOREOPS = "choreops"

@@ -1285,6 +1285,10 @@
           "name": "Termin aus dem Text erkennen",
           "description": "Erkennt Angaben wie \"morgen um 8\" im Text und nimmt sie als Termin."
         },
+        "verbatim": {
+          "name": "Wörtlich übernehmen",
+          "description": "Übernimmt Text und Kategorie genau so: kein Datum, keine Kategorie, kein Tag und keine Umformulierung wird herausgelesen."
+        },
         "assignee": {
           "name": "Für Person (Optional)",
           "description": "Wer erinnert werden soll."

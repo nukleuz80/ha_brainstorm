@@ -58,12 +58,13 @@ Adds a new idea and detects the category in the text, such as `Garden: plant flo
 | `text` | Yes | The content of the idea. |
 | `category` | No | Category. If empty, it is detected from the text or set to `Inbox`. |
 | `priority` | No | Urgency (`low`, `medium`, `high`, `urgent`). Detected automatically if empty. |
-| `source` | No | Where the idea comes from, such as `alexa`, `assist` or `dashboard`. Without a source the text counts as typed and keeps its wording. Only a voice source shortens spoken sentences. |
+| `source` | No | Where the idea comes from, such as `alexa`, `assist` or `dashboard`. Without a source the text counts as typed and keeps its wording. Any other source except `dashboard` and `todo_list` counts as speech, so sentences are shortened and a time in them becomes the due date. |
 | `device` | No | The device that triggered it, such as `Echo Show Küche`. |
 | `tags` | No | Additional keywords. |
 | `parent_id` | No | ID of the parent idea, to create a subtask. |
 | `due` | No | When Brainstorm should remind you of this idea. |
 | `parse_due` | No | Detects phrases like `tomorrow at 8` in the text and uses them as the time. |
+| `verbatim` | No | Keeps text and category exactly as given, whatever the source (v1.30.20): no date, category, tag or wording is taken out. Useful for AI agents and scripts that name a source. |
 | `assignee` | No | The person to remind. |
 | `zone` | No | Reminds when entering this zone. |
 | `snoozed_until` | No | Puts the idea off until this day (v1.29.0): hidden, not counted, not read out, and back at the top of its list on that day. Spoken notes like "trim hedge from March" set it themselves. |
