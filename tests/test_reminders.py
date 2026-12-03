@@ -1250,6 +1250,10 @@ async def test_skill_person_place_and_native(
 
     reply = await post("remind", "morgen um 9 an das paket")
     idea_id = reply["alexa_reminder"]["id"]
+    # said again: one note and no second Alexa reminder (v1.30.21)
+    again = await post("remind", "morgen um 9 an das paket")
+    assert again["speech"].startswith("Okay, ich erinnere dich morgen um 9 Uhr")
+    assert "alexa_reminder" not in again
     assert await post("native_confirm", idea_id) == {"ok": True}
     assert entry.runtime_data._ideas[idea_id]["alexa_native"] is True  # noqa: SLF001
 
