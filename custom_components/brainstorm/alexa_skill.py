@@ -995,6 +995,8 @@ class AlexaSkill:
             self._ideas.options.get(CONF_NATIVE_REMINDERS)
             and request.due
             and not request.assignee
+            # said again: the reminder of the first time is already set (v1.30.21)
+            and not idea.get("duplicate")
         ):
             local_due = dt_util.as_local(request.due)
             data["alexa_reminder"] = {

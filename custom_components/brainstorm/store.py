@@ -2209,12 +2209,17 @@ class BrainstormStore:
             and not verbatim
             and not parent_id
             and snoozed_until is None
-            and due is None
             and trigger is None
             and not description
         ):
+            # a reminder said again for the same minute is the same note (v1.30.21)
             user_id = owner or (context.user_id if context else None)
-            twins = [self.find_twin(item, resolved_cat, user_id) for item in items]
+            twins = [
+                self.find_twin(
+                    item, resolved_cat, user_id, due=due, assignee=assignee
+                )
+                for item in items
+            ]
             fresh = [item for item, twin in zip(items, twins) if twin is None]
             if not fresh:
                 return await self._async_bring_up_twin(
@@ -2337,13 +2342,20 @@ class BrainstormStore:
         return idea
 
     def find_twin(
-        self, text: str, category: str, user_id: str | None
+        self,
+        text: str,
+        category: str,
+        user_id: str | None,
+        *,
+        due: datetime | None = None,
+        assignee: str | None = None,
     ) -> dict[str, Any] | None:
         """Return an open note of the category with the same text, if any.
 
         Case, punctuation, spaces and tags do not count, so "Milch" and
         "milch." are the same. A subtask, or a note the user cannot change,
-        is never a twin.
+        is never a twin. With a due date, only a note due within the same
+        minute for the same person counts (v1.30.21).
         """
         wanted = _twin_key(text)
         if not wanted:
@@ -2356,6 +2368,13 @@ class BrainstormStore:
                 and idea.get(ATTR_CATEGORY) == category
                 and not idea.get(ATTR_PARENT_ID)
                 and _twin_key(idea.get(ATTR_TEXT) or "") == wanted
+                and (
+                    due is None
+                    or (
+                        _same_minute(idea.get(ATTR_DUE), due)
+                        and idea.get(ATTR_ASSIGNEE) == assignee
+                    )
+                )
                 and self.can_edit(idea, user_id)
             ),
             None,
@@ -5697,6 +5716,20 @@ def _clean_rotation(value: Any) -> dict[str, Any] | None:
     if len(people) < 2:
         return None
     return {"mode": value["mode"], "people": people[:ROTATION_MAX_PEOPLE]}
+
+
+def _same_minute(stored: Any, due: datetime) -> bool:
+    """Return whether a stored due date is less than a minute away from due."""
+    if not isinstance(stored, str):
+        return False
+    parsed = dt_util.parse_datetime(stored)
+    if parsed is None:
+        return False
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+    if due.tzinfo is None:
+        due = due.replace(tzinfo=dt_util.get_default_time_zone())
+    return abs(parsed - due) < timedelta(minutes=1)
 
 
 def _twin_key(text: str) -> str:

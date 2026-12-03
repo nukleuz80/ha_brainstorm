@@ -131,3 +131,75 @@ async def test_the_service_answers_with_the_twin(
     )
     assert again["idea"]["duplicate"] is True
     assert again["idea"]["id"] == first["idea"]["id"]
+
+
+async def test_the_same_reminder_is_not_added_twice(store: BrainstormStore) -> None:
+    """Said three times in a row: one reminder with that due date (v1.30.21)."""
+    due = (dt_util.now() + timedelta(days=1)).replace(
+        hour=8, minute=0, second=0, microsecond=0
+    )
+    first = await store.async_add_idea("Müll", category="Alltag", due=due)
+    again = await store.async_add_idea("müll", category="Alltag", due=due)
+    assert again["duplicate"] is True
+    assert again["id"] == first["id"]
+    # seconds do not count, it is the same minute
+    third = await store.async_add_idea(
+        "Müll", category="Alltag", due=due + timedelta(seconds=20)
+    )
+    assert third["id"] == first["id"]
+    assert _open(store, "Alltag").count("Müll") == 1
+
+
+async def test_a_reminder_at_another_time_is_a_new_note(store: BrainstormStore) -> None:
+    """Another due date or another person keeps both notes apart."""
+    due = (dt_util.now() + timedelta(days=1)).replace(
+        hour=8, minute=0, second=0, microsecond=0
+    )
+    first = await store.async_add_idea("Müll", category="Alltag", due=due)
+    later = await store.async_add_idea(
+        "Müll", category="Alltag", due=due + timedelta(hours=1)
+    )
+    assert "duplicate" not in later
+    assert later["id"] != first["id"]
+    dated_next_day = await store.async_add_idea(
+        "Müll", category="Alltag", due=due + timedelta(days=1)
+    )
+    assert "duplicate" not in dated_next_day
+
+
+async def test_a_reminder_said_again_across_a_full_minute(
+    store: BrainstormStore,
+) -> None:
+    """'In 10 Minuten' said at :50 and again at :05 is still one note."""
+    due = (dt_util.now() + timedelta(days=1)).replace(
+        hour=10, minute=10, second=50, microsecond=0
+    )
+    first = await store.async_add_idea("Pizza", category="Alltag", due=due)
+    again = await store.async_add_idea(
+        "Pizza", category="Alltag", due=due + timedelta(seconds=15)
+    )
+    assert again["id"] == first["id"]
+    # a naive time means local time
+    naive = await store.async_add_idea(
+        "Pizza", category="Alltag", due=dt_util.as_local(due).replace(tzinfo=None)
+    )
+    assert naive["id"] == first["id"]
+
+
+async def test_a_reminder_for_someone_else_is_a_new_note(
+    store: BrainstormStore,
+) -> None:
+    """The same reminder for Lenja does not vanish into the one for Jan."""
+    due = (dt_util.now() + timedelta(days=1)).replace(
+        hour=8, minute=0, second=0, microsecond=0
+    )
+    mine = await store.async_add_idea("Müll", category="Alltag", due=due)
+    hers = await store.async_add_idea(
+        "Müll", category="Alltag", due=due, assignee="person.lenja"
+    )
+    assert "duplicate" not in hers
+    assert hers["id"] != mine["id"]
+    again = await store.async_add_idea(
+        "Müll", category="Alltag", due=due, assignee="person.lenja"
+    )
+    assert again["id"] == hers["id"]
