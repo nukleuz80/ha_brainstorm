@@ -166,7 +166,7 @@ Mit dem Skill antwortet Alexa nur einmal. Die Einrichtung steht [oben](#variante
 | Verschieben | „… **später**“ schiebt die letzte Erinnerung um eine Stunde |
 | Liste zeigen (Echo Show) | „… **zeige meine Listen**“, „… **zeige** Einkaufen“ |
 | Mindmap zeigen (Echo Show) | „… **zeig mir die Mindmap** Haus und Garten“, „… **zeige die Mindmap**“ (seit v1.17.0) |
-| Vorlesen | „… **Ansage**“, „… **lies** Haus und Garten“, „… **Kategorie** Projekte“, „… **alles vorlesen**“ |
+| Vorlesen | „… **Ansage**“, „… **lies** Haus und Garten“, „… **Kategorie** Projekte“, „… **alles vorlesen**“, „… was steht auf meiner Liste Alltag“ (seit v1.30.22) |
 | Freier Satz | „… Duschgel ist alle“ → Alexa sagt „Okay, notiert“, der Eintrag kommt wenige Sekunden später aus dem Alexa-Verlauf |
 
 > [!TIP]

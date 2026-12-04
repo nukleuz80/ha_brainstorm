@@ -366,6 +366,45 @@ def is_show_command(sentence: str, pack: LanguagePack) -> bool:
     return not rest or wants_mindmap(rest, pack) or any(w in lists for w in words[1:])
 
 
+def _question_words(text: str, fillers: set[str]) -> str:
+    """Lower a sentence or list name to its words, without fillers and apostrophes."""
+    text = text.casefold().replace("’", "").replace("'", "").replace("&", " & ")
+    return " ".join(w for w in re.split(r"[\s.!?,]+", text) if w and w not in fillers)
+
+
+def read_question(
+    sentence: str, categories: list[str], pack: LanguagePack
+) -> tuple[bool, str | None]:
+    """Tell whether a sentence asks what is on a list, and which list.
+
+    "Was steht auf meiner Liste Alltag" gives (True, "Alltag"), "was steht auf
+    meiner Liste" (True, None) for the overview. Only a question about an
+    existing list or about the lists in general counts; any other sentence
+    stays a note, so that nothing said gets lost (v1.30.22).
+    """
+    spoken = _question_words(sentence, set())
+    starts = sorted(pack.msg("skill_read_question_starts").split("|"), key=len)
+    start = next(
+        (s for s in reversed(starts) if s and spoken.startswith(s + " ")), None
+    )
+    if start is None:
+        return False, None
+    fillers = set(pack.msg("skill_read_question_fillers").split("|"))
+    rest = _question_words(spoken[len(start) :], fillers)
+    if not rest:
+        # Only "auf meiner Liste": the overview of all lists, if a list was named
+        lists = set(pack.msg("skill_list_words").split("|"))
+        return bool(lists & set(spoken[len(start) :].split())), None
+    for category in categories:
+        names = {
+            _question_words(category, fillers),
+            _question_words(pack.spoken_category(category), fillers),
+        }
+        if rest in names:
+            return True, category
+    return False, None
+
+
 DEVICE_DOMAINS = (
     "light", "switch", "fan", "cover", "media_player", "climate", "lock",
     "input_boolean", "scene", "script", "vacuum",
@@ -1260,4 +1299,10 @@ class AlexaSkill:
             return await self._async_done(text, voice_user, pack)
         if action == ACTION_SNOOZE:
             return await self._async_snooze(voice_user, pack)
+        if not buffered:
+            # "Was steht auf meiner Liste Alltag" reached Home Assistant as a
+            # note; a buffered sentence is no longer heard, it stays a note
+            asked, category = read_question(text, self._ideas.categories, pack)
+            if asked:
+                return self._read(category, wants_display, voice_user, pack)
         return await self._async_capture(text, echo, pending, pack)

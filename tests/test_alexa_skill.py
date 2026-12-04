@@ -577,6 +577,93 @@ async def test_echo_selection_applies_to_skill(
     assert not entry.runtime_data.ideas
 
 
+async def test_list_question_reads_the_list_instead_of_noting_it(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """"Was steht auf meiner Liste Alltag" reads the list (v1.30.22).
+
+    03.12.: Alexa sent the question as free text and it became a note in
+    the list it asked about.
+    """
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+    await store.async_add_idea("rosen schneiden", category="Alltag")
+    await store.async_add_idea("licht dimmen", category="Projekte")
+
+    for sentence in (
+        "was steht auf meiner liste alltag",
+        "Was steht auf der Liste Alltag?",
+        "was steht noch auf alltag drauf",
+        "was ist auf meiner alltag liste",
+        "was gibt es in alltag",
+        "was gibt’s auf alltag",
+    ):
+        response = await _post(
+            hass_client_no_auth, entry, {"application_id": SKILL_ID, "text": sentence}
+        )
+        speech = (await response.json())["speech"]
+        assert "Alltag" in speech, sentence
+        assert "Projekte" not in speech, sentence
+    assert len(store.ideas) == 2
+
+    # The default list with "&", spoken with "und"
+    await store.async_add_idea("hecke schneiden", category="Haus & Garten")
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "was steht auf haus und garten"},
+    )
+    assert "hecke" in (await response.json())["speech"].lower()
+    assert len(store.ideas) == 3
+
+    # Asking about "my list" without a name gives the overview
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "was steht auf meiner liste"},
+    )
+    assert (await response.json())["speech"].startswith("Du hast 3 Einträge")
+    assert len(store.ideas) == 3
+
+    # A buffered question is no longer heard by anyone: it stays a note
+    await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "was steht auf alltag", "buffered": True},
+    )
+    assert len(store.ideas) == 4
+
+    # A sentence that only looks like it, or names no list, stays a note
+    for sentence in (
+        "was steht auf dem plan für samstag klären",
+        "was steht auf meiner liste urlaub",
+    ):
+        await _post(
+            hass_client_no_auth, entry, {"application_id": SKILL_ID, "text": sentence}
+        )
+    assert len(store.ideas) == 6
+
+
+def test_english_list_question() -> None:
+    """"What's on my list garden" is a question in English too."""
+    categories = ["Garden", "Shopping list", "Home & Garden"]
+    ask = alexa_skill.read_question
+    assert ask("what's on my list garden", categories, ENGLISH) == (True, "Garden")
+    assert ask("what is on the shopping list", categories, ENGLISH) == (
+        True,
+        "Shopping list",
+    )
+    assert ask("whats on home and garden", categories, ENGLISH) == (
+        True,
+        "Home & Garden",
+    )
+    assert ask("what's on my list", categories, ENGLISH) == (True, None)
+    assert ask("what's on tv tonight", categories, ENGLISH) == (False, None)
+    assert ask("what's on", categories, ENGLISH) == (False, None)
+
+
 async def test_read_ideas_and_menu(
     hass: HomeAssistant,
     setup_entry: SetupEntry,

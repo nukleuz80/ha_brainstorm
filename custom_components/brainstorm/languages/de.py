@@ -2172,6 +2172,15 @@ MESSAGES: dict[str, str] = {
     "skill_device_command": "Das klingt nach einem Gerätebefehl, den habe ich nicht notiert. Sag ihn bitte ohne Brainstorm.",
     "skill_show_words": "zeige|zeig|zeigt|anzeigen|öffne",
     "skill_list_words": "liste|listen|einträge|notizen|aufgaben",
+    # "Was steht auf meiner Liste Alltag": a question about a list, no note
+    "skill_read_question_starts": (
+        "was steht|was ist|was gibt es|was gibts|was hab ich|was habe ich|"
+        "was haben wir"
+    ),
+    "skill_read_question_fillers": (
+        "noch|alles|so|auf|in|im|der|die|dem|den|meiner|meine|meinem|unserer|"
+        "unsere|unserem|liste|kategorie|drauf|drin|darauf|darin"
+    ),
 }
 
 

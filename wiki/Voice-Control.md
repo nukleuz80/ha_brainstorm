@@ -139,7 +139,7 @@ With the skill Alexa answers only once. The setup is [above](#️-optional-your-
 | Reminder | "… **remind me** tomorrow at 8 to take out the bins" |
 | Complete | "… **done** take out the bins"; just "… **done**" completes the last reminder |
 | Postpone | "… **later**" moves the last reminder by one hour |
-| Read out | "… **read**" (overview), "… **read** daily life", "… **read everything**" |
+| Read out | "… **read**" (overview), "… **read** daily life", "… **read everything**", "… what's on my list daily life" (since v1.30.22) |
 | Show (Echo Show) | "… **show my lists**", "… **show** daily life" |
 | Show the mind map (Echo Show) | "… **show the mind map** house and garden", "… **show the mind map**" (since v1.17.0) |
 | Free sentence | "… we are out of shower gel" → Alexa says "Okay, noted", the note follows a few seconds later from the Alexa history |

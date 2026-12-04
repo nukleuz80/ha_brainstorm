@@ -1249,6 +1249,12 @@ MESSAGES: dict[str, str] = {
     "skill_device_command": "That sounds like a device command, so I did not note it. Please say it without Brainstorm.",
     "skill_show_words": "show|display|open",
     "skill_list_words": "list|lists|entries|notes|tasks",
+    # "What's on my list garden": a question about a list, no note
+    "skill_read_question_starts": (
+        "whats on|what is on|whats in|what is in|what do i have on|"
+        "what do we have on"
+    ),
+    "skill_read_question_fillers": "my|our|the|list|category|still|on|in",
 }
 
 

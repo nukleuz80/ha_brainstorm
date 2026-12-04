@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.21-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.22-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.22`** | 2026-12-04 | **📖 A list question reads the list instead of noting it.** *„Alexa, tell Brainstorm: what's on my list daily life?“* arrived as free text and was stored as a new note in that very list. Questions like *„Was steht auf …“* or *„What's on my list …“* that name an existing list now read it out. A sentence that names no existing list stays a note, so nothing gets lost. |
 | **`v1.30.21`** | 2026-12-03 | **🔁 A reminder said twice is one note.** *„Erinnere mich morgen um 8 an den Müll“* said three times in a row, because Alexa did not answer quickly enough, made three reminders. Now a reminder with the same text, a due time less than a minute apart and the same person counts as the same note: it moves to the top, and no second Alexa reminder is set. Another time or another person still gives a new note. |
 | **`v1.30.20`** | 2026-12-02 | **✍️ `verbatim` for `add_idea`.** AI agents and scripts that name a source had their text treated as speech: a date in the middle of a sentence became the due date, and articles went missing. The new field `verbatim: true` keeps text and category exactly as given. |
 | **`v1.30.19`** | 2026-12-02 | **🕐 „zwölf Uhr fünf und fünfzig“ is 12:55.** Alexa sometimes writes German minutes apart: *„morgen um zwölf Uhr fünf und fünfzig Kinder abholen“* was saved for 12:05 with the note *„Fünfzig Kinder abholen“*. Now the minutes are joined again, also without *Uhr* after *um*. **🔤 „über den langsamen Fallback“:** after a preposition and an article, an adjective was capitalized (*„Mit dem Neuen Auto fahren“*). Now the adjective stays lowercase and the noun after it is capitalized, also with two adjectives (*„mit dem großen roten Auto“*); *„für die Kleinen“* stays a noun. |
 | **`v1.30.18`** | 2026-12-02 | **🏅 ChoreOps people after a restart.** When ChoreOps started after Brainstorm, the list of people stayed empty until a chore was added, so names could not be picked or matched. Brainstorm now reads them again once ChoreOps has set up its sensors. |
-| **`v1.30.17`** | 2026-12-01 | **🔋 Odd quantities.** An infinite battery count crashed the Battery Notes sync, and Mealie ingredients could put "inf" or "nan" on the shopping list. Both are caught now. |
 
 ---
 
