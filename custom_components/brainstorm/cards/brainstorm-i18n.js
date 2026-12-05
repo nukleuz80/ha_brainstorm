@@ -246,6 +246,10 @@ const DICTIONARIES = {
     "Als erledigt markieren": "Mark as done",
     "Ansehen": "View",
     "Aufnahme beenden": "Stop recording",
+    "Wird erkannt …": "Recognising …",
+    "Ich habe nichts verstanden.": "I didn't catch anything.",
+    "Die Spracherkennung ist fehlgeschlagen.": "Speech recognition failed.",
+    "Sprechen": "Speak",
     "Ausrücken": "Outdent",
     "Ausrücken (zu Hauptaufgabe)": "Outdent (to main task)",
     "Auto (Erkennen)": "Auto (detect)",
@@ -4656,4 +4660,236 @@ export function tabCounts(tabs, ideas) {
     if (tab) counts[tab.id] = tabCount(tab, ideas);
   });
   return counts;
+}
+
+/* ---------- Speaking into a text field ---------- */
+
+export const MIC_CSS = `
+  .bs-mic-field { position: relative; }
+  .bs-mic-field.has-mic > textarea { padding-right: 52px; }
+  .bs-mic-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+    border-radius: 10px;
+    background: var(--card-background-color, transparent);
+    color: var(--primary-text-color);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0;
+  }
+  .bs-mic-btn.recording {
+    background: var(--error-color, #db4437);
+    border-color: var(--error-color, #db4437);
+    animation: bs-mic-pulse 1.2s ease-in-out infinite;
+  }
+  .bs-mic-btn.busy { opacity: 0.55; cursor: progress; }
+  @keyframes bs-mic-pulse { 50% { opacity: 0.6; } }
+  .bs-mic-status {
+    margin: 4px 0 2px;
+    font-size: 0.8rem;
+    color: var(--secondary-text-color);
+  }
+`;
+
+/** Whether this browser may record: only over HTTPS and with a microphone API. */
+export function micAvailable() {
+  return !!(
+    typeof window !== "undefined" &&
+    window.isSecureContext &&
+    navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia
+  );
+}
+
+/**
+ * Record from the microphone and turn it into text with the speech-to-text
+ * of the Assist pipeline. Returns a session with stop() (recognise what was
+ * said) and cancel() (throw it away), or null when the microphone is refused.
+ */
+export async function startDictation(hass, { onState = () => {}, onStatus = () => {}, onText = () => {} } = {}) {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    onStatus(t("Das Mikrofon ist nicht erlaubt. Bitte im Browser freigeben."));
+    return null;
+  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  const audioContext = new AudioContextClass();
+  await audioContext.resume();
+  const session = { handlerId: null, queue: [], finished: false, ended: false, unsubscribe: null };
+  const send = (pcm) => {
+    const data = new Uint8Array(1 + pcm.length * 2);
+    data[0] = session.handlerId;
+    data.set(new Uint8Array(pcm.buffer), 1);
+    hass.connection.socket.send(data);
+  };
+  const release = () => {
+    if (session.released) return;
+    session.released = true;
+    if (session.processor) session.processor.disconnect();
+    if (session.source) session.source.disconnect();
+    stream.getTracks().forEach((track) => track.stop());
+    if (audioContext.state !== "closed") audioContext.close();
+  };
+  const end = (message) => {
+    if (session.ended) return;
+    session.ended = true;
+    session.finished = true;
+    clearTimeout(session.timeout);
+    release();
+    if (session.unsubscribe) session.unsubscribe();
+    onState("idle");
+    onStatus(message);
+  };
+  // Stops the recording, the result of the recognition still has to come
+  const stop = () => {
+    if (session.finished) return;
+    session.finished = true;
+    clearTimeout(session.timeout);
+    release();
+    onState("busy");
+    onStatus(t("Wird erkannt …"), true);
+    if (session.handlerId !== null) {
+      hass.connection.socket.send(new Uint8Array([session.handlerId]));
+    } else {
+      end("");
+    }
+  };
+  const onEvent = (event) => {
+    if (session.ended) return;
+    if (event.type === "run-start") {
+      session.handlerId = event.data.runner_data.stt_binary_handler_id;
+      session.queue.forEach(send);
+      session.queue = [];
+      if (session.finished) hass.connection.socket.send(new Uint8Array([session.handlerId]));
+    } else if (event.type === "stt-vad-end") {
+      stop();
+    } else if (event.type === "stt-end") {
+      const text = ((event.data.stt_output || {}).text || "").trim();
+      if (text) onText(text);
+      end(text ? "" : t("Ich habe nichts verstanden."));
+    } else if (event.type === "error") {
+      console.error("[Brainstorm] Speech recognition error:", event.data);
+      const nothing = event.data && event.data.code === "stt-no-text-recognized";
+      end(nothing ? t("Ich habe nichts verstanden.") : t("Die Spracherkennung ist fehlgeschlagen."));
+    } else if (event.type === "run-end") {
+      end("");
+    }
+  };
+
+  onState("recording");
+  onStatus(t("Ich höre zu … Zum Beenden nochmal tippen."), true);
+  const source = audioContext.createMediaStreamSource(stream);
+  const processor = audioContext.createScriptProcessor(4096, 1, 1);
+  processor.onaudioprocess = (event) => {
+    if (session.finished) return;
+    const samples = event.inputBuffer.getChannelData(0);
+    const pcm = new Int16Array(samples.length);
+    for (let i = 0; i < samples.length; i += 1) {
+      const sample = Math.max(-1, Math.min(1, samples[i]));
+      pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+    }
+    if (session.handlerId === null) session.queue.push(pcm);
+    else send(pcm);
+  };
+  source.connect(processor);
+  processor.connect(audioContext.destination);
+  session.processor = processor;
+  session.source = source;
+  session.timeout = setTimeout(stop, 30000);
+
+  const handle = { stop, cancel: () => end(""), get active() { return !session.ended; } };
+  try {
+    session.unsubscribe = await hass.connection.subscribeMessage(onEvent, {
+      type: "assist_pipeline/run",
+      start_stage: "stt",
+      end_stage: "stt",
+      input: { sample_rate: audioContext.sampleRate },
+    });
+    // Closed while the pipeline was still starting
+    if (session.ended) session.unsubscribe();
+  } catch (err) {
+    console.error("[Brainstorm] Could not start speech recognition:", err);
+    end(t("Die Spracherkennung konnte nicht starten."));
+  }
+  return handle;
+}
+
+/** A text area with a microphone button that appends what was said. */
+export function micTextarea(textareaHtml, id) {
+  const label = escapeHtml(t("Sprechen"));
+  return `<div class="bs-mic-field">${textareaHtml}<button type="button" class="bs-mic-btn" data-mic-for="${escapeHtml(id)}" title="${label}" aria-label="${label}" hidden>🎙️</button></div><div class="bs-mic-status" data-mic-status-for="${escapeHtml(id)}" role="status" hidden></div>`;
+}
+
+/**
+ * Wire every microphone button made by micTextarea() inside root. Only one
+ * recording runs at a time. Returns a function that ends a running recording,
+ * for when the dialog closes.
+ */
+export function wireMics(root, getHass) {
+  let current = null;
+  let currentButton = null;
+  const available = micAvailable();
+  root.querySelectorAll("[data-mic-for]").forEach((button) => {
+    const id = button.getAttribute("data-mic-for");
+    const field = root.querySelector(`#${CSS.escape(id)}`);
+    const status = root.querySelector(`[data-mic-status-for="${CSS.escape(id)}"]`);
+    if (!available || !field) return;
+    button.hidden = false;
+    button.parentElement.classList.add("has-mic");
+    let timer = null;
+    const showStatus = (text, keep = false) => {
+      if (!status) return;
+      clearTimeout(timer);
+      status.textContent = text || "";
+      status.hidden = !text;
+      if (text && !keep) timer = setTimeout(() => showStatus(""), 5000);
+    };
+    const setState = (state) => {
+      button.classList.toggle("recording", state === "recording");
+      button.classList.toggle("busy", state === "busy");
+      const label = state === "recording" ? t("Aufnahme beenden") : t("Sprechen");
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      if (state === "idle" && currentButton === button) {
+        current = null;
+        currentButton = null;
+      }
+    };
+    button.addEventListener("click", async () => {
+      if (currentButton === button) {
+        if (current) current.stop();
+        return;
+      }
+      if (current) current.cancel();
+      currentButton = button;
+      const hass = typeof getHass === "function" ? getHass() : getHass;
+      const session = await startDictation(hass, {
+        onState: setState,
+        onStatus: showStatus,
+        onText: (text) => {
+          const old = field.value.trim();
+          field.value = old ? `${old} ${text}` : text;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          field.focus();
+        },
+      });
+      if (currentButton !== button) {
+        if (session) session.cancel();
+        return;
+      }
+      current = session && session.active ? session : null;
+      if (!current) currentButton = null;
+    });
+  });
+  return () => {
+    if (current) current.cancel();
+    current = null;
+    currentButton = null;
+  };
 }

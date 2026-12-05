@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- Browser test for speaking into text fields, the save button on top and the statistics in the header. -->
+<meta charset="utf-8">
+<pre id="out">RUNNING</pre>
+<script type="module">
+const out = document.getElementById("out");
+const fails = [];
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) fails.push(`${what}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+try {
+  // A microphone and audio that do nothing
+  let tracksStopped = 0;
+  navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop: () => (tracksStopped += 1) }] });
+  window.AudioContext = class {
+    constructor() { this.state = "running"; this.sampleRate = 16000; this.destination = {}; }
+    async resume() {}
+    createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
+    createScriptProcessor() { return { connect() {}, disconnect() {} }; }
+    close() { this.state = "closed"; }
+  };
+  const runs = [];
+  const sent = [];
+  const services = [];
+  let unsubscribed = 0;
+  const ideas = [{ id: "a1", text: "Garten", category: "Haus", priority: "medium", status: "active", created_at: "2026-12-01T10:00:00" }];
+  const hass = {
+    language: "de",
+    locale: { language: "de" },
+    user: { id: "u1", is_admin: true },
+    states: { "sensor.brainstorm_ideen_ubersicht": { entity_id: "sensor.brainstorm_ideen_ubersicht", state: "1", last_updated: "2026-12-05T10:00:00", attributes: { ideas, categories: ["Haus"] } } },
+    callWS: async () => ({}),
+    callService: async (domain, service, data) => { services.push([domain, service, data]); },
+    connection: {
+      socket: { send: (data) => sent.push(Array.from(data)) },
+      subscribeMessage: async (cb, msg) => { runs.push({ cb, msg }); return () => (unsubscribed += 1); },
+    },
+  };
+
+  const i18n = await import("../../custom_components/brainstorm/cards/brainstorm-i18n.js");
+  i18n.setLanguage(hass);
+  eq(i18n.micAvailable(), true, "available on localhost");
+
+  // A text area with a microphone appends what was said
+  const box = document.createElement("div");
+  box.innerHTML = i18n.micTextarea('<textarea id="desc">Alt</textarea>', "desc");
+  document.body.appendChild(box);
+  let inputs = 0;
+  box.querySelector("#desc").addEventListener("input", () => (inputs += 1));
+  const end = i18n.wireMics(box, () => hass);
+  const mic = box.querySelector("[data-mic-for=desc]");
+  eq(mic.hidden, false, "button shown");
+  eq(mic.parentElement.classList.contains("has-mic"), true, "room for the button");
+  mic.click();
+  await tick(); await tick();
+  eq(runs.length, 1, "one pipeline");
+  eq(runs[0].msg.type, "assist_pipeline/run", "stt pipeline");
+  eq(runs[0].msg.start_stage, "stt", "start stage");
+  eq(mic.classList.contains("recording"), true, "recording");
+  runs[0].cb({ type: "run-start", data: { runner_data: { stt_binary_handler_id: 7 } } });
+  mic.click(); // tapping again ends the recording
+  eq(sent[sent.length - 1], [7], "end of audio sent");
+  eq(mic.classList.contains("busy"), true, "busy while recognising");
+  runs[0].cb({ type: "stt-end", data: { stt_output: { text: "Hallo Welt" } } });
+  eq(box.querySelector("#desc").value, "Alt Hallo Welt", "text appended");
+  eq(inputs, 1, "input event");
+  eq(mic.classList.contains("recording") || mic.classList.contains("busy"), false, "idle again");
+  eq(unsubscribed, 1, "pipeline closed");
+  eq(tracksStopped, 1, "microphone released");
+
+  // Closing the dialog throws a running recording away
+  mic.click();
+  await tick(); await tick();
+  eq(runs.length, 2, "second recording");
+  end();
+  eq(unsubscribed, 2, "closed on end");
+  eq(mic.classList.contains("recording"), false, "not recording after end");
+  runs[1].cb({ type: "stt-end", data: { stt_output: { text: "zu spät" } } });
+  eq(box.querySelector("#desc").value, "Alt Hallo Welt", "late text ignored");
+
+  // Nothing understood
+  mic.click();
+  await tick(); await tick();
+  runs[2].cb({ type: "error", data: { code: "stt-no-text-recognized" } });
+  eq(box.querySelector("[data-mic-status-for=desc]").textContent, "Ich habe nichts verstanden.", "nothing understood");
+
+  // The card: statistics in the header, microphone and save on top in the dialogs
+  await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
+  await import("../../custom_components/brainstorm/cards/brainstorm-mindmap-card.js");
+  const card = document.createElement("brainstorm-card");
+  card.setConfig({ allow_edit: true });
+  document.body.appendChild(card);
+  card.hass = hass;
+  await tick(50);
+  const root = card.shadowRoot;
+  eq(!!root.querySelector(".header-actions #headerStatsBtn"), true, "statistics in the header");
+  eq(!!root.querySelector("#statsBtn"), false, "not in the filter bar");
+  card._editIdea("a1", "Garten", "Haus", "medium");
+  const body = root.getElementById("cardDialogBody");
+  eq(!!body.querySelector("#saveEditTopBtn"), true, "save on top");
+  eq(!!body.querySelector("#saveEditBtn"), true, "save at the bottom");
+  eq(body.querySelector("[data-mic-for=editDescription]").hidden, false, "microphone at the description");
+  body.querySelector("#editDescription").value = "Neue Beschreibung";
+  body.querySelector("#saveEditTopBtn").click();
+  await tick();
+  const update = services.find(([d, s]) => d === "brainstorm" && s === "update_idea");
+  eq(update && update[2].description, "Neue Beschreibung", "saved from the top button");
+  eq(root.getElementById("cardDialog").style.display, "none", "dialog closed");
+  card._showAddSubtaskDialog(ideas[0]);
+  eq(body.querySelector("[data-mic-for=addSubtaskText]").hidden, false, "microphone at the subtask");
+  body.querySelector("[data-mic-for=addSubtaskText]").click();
+  await tick(); await tick();
+  const run = runs[runs.length - 1];
+  run.cb({ type: "run-start", data: { runner_data: { stt_binary_handler_id: 3 } } });
+  run.cb({ type: "stt-end", data: { stt_output: { text: "Rasen mähen" } } });
+  eq(body.querySelector("#addSubtaskText").value, "Rasen mähen", "subtask spoken");
+  eq(body.querySelector("#saveSubtaskBtn").disabled, false, "add button ready");
+  root.getElementById("headerStatsBtn").click();
+  eq(root.getElementById("cardDialogTitle").textContent, "📊 Statistik", "statistics open");
+  eq(run.cb && unsubscribed >= 4, true, "dialog change ends nothing twice");
+
+  // The mindmap has the same dialogs
+  const map = document.createElement("brainstorm-mindmap-card");
+  map.setConfig({ allow_edit: true });
+  document.body.appendChild(map);
+  map.hass = hass;
+  await tick(50);
+  const mapBody = map.shadowRoot.getElementById("dialogBody");
+  map._showEditDialog("a1", "Garten", "Haus", "medium");
+  eq(!!mapBody.querySelector("#saveEditTopBtn"), true, "map: save on top");
+  eq(mapBody.querySelector("[data-mic-for=editDescription]").hidden, false, "map: microphone at the description");
+  mapBody.querySelector("#editDescription").value = "Karte";
+  mapBody.querySelector("#saveEditTopBtn").click();
+  await tick();
+  const mapUpdate = services.filter(([d, s]) => d === "brainstorm" && s === "update_idea").pop();
+  eq(mapUpdate && mapUpdate[2].description, "Karte", "map: saved from the top button");
+  map._showAddDialog(ideas[0]);
+  eq(mapBody.querySelector("[data-mic-for=addTextarea]").hidden, false, "map: microphone at the new subtask");
+  mapBody.querySelector("[data-mic-for=addTextarea]").click();
+  await tick(); await tick();
+  const before = unsubscribed;
+  map._closeDialog();
+  eq(unsubscribed, before + 1, "map: closing ends the recording");
+} catch (err) { fails.push(String(err && err.stack || err)); }
+out.textContent = fails.length ? "FAIL\n" + fails.join("\n") : "PASS";
+</script>

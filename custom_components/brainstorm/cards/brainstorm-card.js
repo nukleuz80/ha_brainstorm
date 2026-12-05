@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics } from "./brainstorm-i18n.js?v=2.0.0-beta.45";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.46";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.45 - Erledigen per Sprache mit Alexa und Assist (Beta)
+ * Version 2.0.0-beta.46 - Erledigen per Sprache mit Alexa und Assist (Beta)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -756,7 +756,6 @@ class BrainstormCard extends HTMLElement {
       ${canShareCategory ? `<button class="share-filter-btn share-category-btn" id="shareCategoryBtn">${t("👥 {category} freigeben", { category: this._escapeHtml(selected) })}</button>` : ""}
       ${isCompletedView ? "" : `<button class="share-filter-btn ${this._myDayOnly ? "active" : ""}" id="myDayBtn" aria-pressed="${!!this._myDayOnly}" title="${t("Nur Notizen, die du dir für heute vorgenommen hast")}">${t("☀️ Mein Tag")}</button>`}
       ${canSelect ? `<button class="share-filter-btn ${this._selectionMode ? "active" : ""}" id="selectionToggleBtn" data-lvl="normal">${t("☑️ Auswählen")}</button>` : ""}
-      <button class="share-filter-btn" id="statsBtn" data-lvl="normal" title="${t("Erledigt pro Woche, Durchlaufzeit und wer was abgehakt hat")}">${t("📊 Statistik")}</button>
       ${canSelect ? `<button class="share-filter-btn" id="templatesBtn" data-lvl="normal" title="${t("Eigene Vorlagen: Notizen mit Unteraufgaben immer wieder anlegen")}">${t("📋 Vorlagen")}</button>` : ""}
       ${canSelect ? `<button class="share-filter-btn" id="trashBtn" data-lvl="normal" title="${t("Papierkorb: gelöschte Notizen zurückholen")}">${t("🗑️ Papierkorb")}</button>` : ""}
     `;
@@ -786,13 +785,6 @@ class BrainstormCard extends HTMLElement {
         this._myDayOnly = !this._myDayOnly;
         this._lastUpdated = null;
         this._updateContent();
-      });
-    }
-    const statsBtn = bar.querySelector("#statsBtn");
-    if (statsBtn) {
-      statsBtn.addEventListener("click", () => {
-        const category = selected && selected !== "all" && !isCompletedView ? selected : null;
-        this._openDialog(t("📊 Statistik"), (body) => renderStatistics(body, { hass: this._hass, close: () => this._closeDialog(), category, prefix: "action-dialog" }));
       });
     }
     const templatesBtn = bar.querySelector("#templatesBtn");
@@ -838,10 +830,7 @@ class BrainstormCard extends HTMLElement {
     const button = this.shadowRoot.getElementById("micBtn");
     if (!button) return;
     // Browsers only allow the microphone over HTTPS
-    const available =
-      this._config.show_mic !== false &&
-      window.isSecureContext &&
-      !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const available = this._config.show_mic !== false && micAvailable();
     button.style.display = available ? "" : "none";
     if (!button.dataset.bound) {
       button.dataset.bound = "true";
@@ -849,19 +838,20 @@ class BrainstormCard extends HTMLElement {
     }
   }
 
-  _showMicStatus(text) {
+  _showMicStatus(text, keep = false) {
     const status = this.shadowRoot.getElementById("micStatus");
     if (!status) return;
     clearTimeout(this._micStatusTimer);
-    status.textContent = text;
+    status.textContent = text || "";
     status.style.display = text ? "block" : "none";
-    if (text && !this._micSession) {
+    if (text && !keep) {
       this._micStatusTimer = setTimeout(() => this._showMicStatus(""), 5000);
     }
   }
 
   _setMicState(state) {
     const button = this.shadowRoot.getElementById("micBtn");
+    if (state === "idle") this._micSession = null;
     if (!button) return;
     button.classList.toggle("recording", state === "recording");
     button.classList.toggle("busy", state === "busy");
@@ -870,146 +860,28 @@ class BrainstormCard extends HTMLElement {
     button.setAttribute("aria-label", label);
   }
 
-  _toggleMic() {
+  async _toggleMic() {
     if (this._micSession) {
-      this._finishMicAudio();
-    } else {
-      this._startMic();
-    }
-  }
-
-  async _startMic() {
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (err) {
-      this._showMicStatus(t("Das Mikrofon ist nicht erlaubt. Bitte im Browser freigeben."));
+      if (this._micSession !== "starting") this._micSession.stop();
       return;
     }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    const audioContext = new AudioContextClass();
-    await audioContext.resume();
-    const session = {
-      stream,
-      audioContext,
-      handlerId: null,
-      queue: [],
-      finished: false,
-      unsubscribe: null,
-    };
-    this._micSession = session;
-    this._setMicState("recording");
-    this._showMicStatus(t("Ich höre zu … Zum Beenden nochmal tippen."));
-
-    const source = audioContext.createMediaStreamSource(stream);
-    const processor = audioContext.createScriptProcessor(4096, 1, 1);
-    processor.onaudioprocess = (event) => {
-      this._sendMicAudio(session, event.inputBuffer.getChannelData(0));
-    };
-    source.connect(processor);
-    processor.connect(audioContext.destination);
-    session.processor = processor;
-    session.source = source;
-    session.timeout = setTimeout(() => this._finishMicAudio(), 30000);
-
-    try {
-      session.unsubscribe = await this._hass.connection.subscribeMessage(
-        (event) => this._handleMicEvent(session, event),
-        {
-          type: "assist_pipeline/run",
-          start_stage: "stt",
-          end_stage: "stt",
-          input: { sample_rate: audioContext.sampleRate },
-        }
-      );
-    } catch (err) {
-      console.error("[Brainstorm] Could not start speech recognition:", err);
-      this._endMic(session, t("Die Spracherkennung konnte nicht starten."));
-    }
-  }
-
-  _sendMicAudio(session, samples) {
-    if (session.finished) return;
-    const pcm = new Int16Array(samples.length);
-    for (let i = 0; i < samples.length; i += 1) {
-      const sample = Math.max(-1, Math.min(1, samples[i]));
-      pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-    }
-    if (session.handlerId === null) {
-      session.queue.push(pcm);
-      return;
-    }
-    this._sendMicChunk(session, pcm);
-  }
-
-  _sendMicChunk(session, pcm) {
-    const data = new Uint8Array(1 + pcm.length * 2);
-    data[0] = session.handlerId;
-    data.set(new Uint8Array(pcm.buffer), 1);
-    this._hass.connection.socket.send(data);
-  }
-
-  // Stops the recording, the result of the recognition still has to come
-  _finishMicAudio() {
-    const session = this._micSession;
-    if (!session || session.finished) return;
-    session.finished = true;
-    clearTimeout(session.timeout);
-    this._releaseMicAudio(session);
-    this._setMicState("busy");
-    this._showMicStatus("Wird erkannt …");
-    if (session.handlerId !== null) {
-      this._hass.connection.socket.send(new Uint8Array([session.handlerId]));
-    } else {
-      this._endMic(session, "");
-    }
-  }
-
-  _releaseMicAudio(session) {
-    if (session.processor) session.processor.disconnect();
-    if (session.source) session.source.disconnect();
-    session.stream.getTracks().forEach((track) => track.stop());
-    if (session.audioContext.state !== "closed") session.audioContext.close();
-  }
-
-  _handleMicEvent(session, event) {
-    if (event.type === "run-start") {
-      session.handlerId = event.data.runner_data.stt_binary_handler_id;
-      session.queue.forEach((pcm) => this._sendMicChunk(session, pcm));
-      session.queue = [];
-      if (session.finished) {
-        this._hass.connection.socket.send(new Uint8Array([session.handlerId]));
-      }
-    } else if (event.type === "stt-vad-end") {
-      this._finishMicAudio();
-    } else if (event.type === "stt-end") {
-      const text = ((event.data.stt_output || {}).text || "").trim();
-      if (text) {
+    this._micSession = "starting";
+    const session = await startDictation(this._hass, {
+      onState: (state) => this._setMicState(state),
+      onStatus: (text, keep) => this._showMicStatus(text, keep),
+      onText: (text) => {
         const input = this.shadowRoot.getElementById("ideaInput");
-        if (input) {
-          input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text;
-          input.focus();
-        }
-      }
-      this._endMic(session, text ? "" : "Ich habe nichts verstanden.");
-    } else if (event.type === "error") {
-      console.error("[Brainstorm] Speech recognition error:", event.data);
-      const nothing = event.data && event.data.code === "stt-no-text-recognized";
-      this._endMic(session, nothing ? "Ich habe nichts verstanden." : "Die Spracherkennung ist fehlgeschlagen.");
-    } else if (event.type === "run-end" && this._micSession === session) {
-      this._endMic(session, "");
+        if (!input) return;
+        input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text;
+        input.focus();
+      },
+    });
+    if (this._micSession !== "starting") {
+      // The card was taken off the page while the microphone started
+      if (session) session.cancel();
+      return;
     }
-  }
-
-  _endMic(session, message) {
-    if (this._micSession !== session) return;
-    this._micSession = null;
-    session.finished = true;
-    clearTimeout(session.timeout);
-    if (session.audioContext.state !== "closed") this._releaseMicAudio(session);
-    if (session.unsubscribe) session.unsubscribe();
-    this._setMicState("idle");
-    this._showMicStatus(message);
+    this._micSession = session && session.active ? session : null;
   }
 
   connectedCallback() {
@@ -1018,7 +890,8 @@ class BrainstormCard extends HTMLElement {
 
   disconnectedCallback() {
     window.removeEventListener("brainstorm-rules-changed", this._onRulesChanged);
-    if (this._micSession) this._endMic(this._micSession, "");
+    if (this._micSession && this._micSession !== "starting") this._micSession.cancel();
+    this._micSession = null;
   }
 
   _selectedIdeas() {
@@ -1488,7 +1361,7 @@ class BrainstormCard extends HTMLElement {
       body.innerHTML = `
         <div class="action-dialog-label">${t("Unter: {text}", { text: this._escapeHtml(parent.text) })}</div>
         <div class="action-dialog-label">${t("Idee / Gedanke:")}</div>
-        <textarea class="action-dialog-textarea" id="addSubtaskText" placeholder="${t("Was möchtest du festhalten?...")}" rows="3"></textarea>
+        ${micTextarea(`<textarea class="action-dialog-textarea" id="addSubtaskText" placeholder="${t("Was möchtest du festhalten?...")}" rows="3"></textarea>`, "addSubtaskText")}
         <div class="action-dialog-footer">
           <button class="action-dialog-btn action-dialog-btn-cancel" id="cancelSubtaskBtn">${t("Abbrechen")}</button>
           <button class="action-dialog-btn action-dialog-btn-primary" id="saveSubtaskBtn" disabled>${t("Hinzufügen")}</button>
@@ -1524,6 +1397,7 @@ class BrainstormCard extends HTMLElement {
       });
       body.querySelector("#cancelSubtaskBtn").addEventListener("click", () => this._closeDialog());
       saveBtn.addEventListener("click", save);
+      if (this._config.show_mic !== false) this._dialogMics = wireMics(body, () => this._hass);
       setTimeout(() => textarea.focus(), 50);
     });
   }
@@ -1638,6 +1512,7 @@ class BrainstormCard extends HTMLElement {
     const bodyEl = this.shadowRoot.getElementById("cardDialogBody");
     if (!dialog || !titleEl || !bodyEl) return;
 
+    this._endDialogMics();
     this._isDialogOpen = true;
     titleEl.innerHTML = title;
     if (bodyEl._bsAttachments) bodyEl._bsAttachments.abort();
@@ -1668,7 +1543,23 @@ class BrainstormCard extends HTMLElement {
     });
   }
 
+  // Statistics of the open category, or of all of them
+  _openStatistics() {
+    const selected = this._selectedCategory;
+    const category = selected && selected !== "all" && selected !== "__completed__" ? selected : null;
+    this._openDialog(t("📊 Statistik"), (body) => renderStatistics(body, { hass: this._hass, close: () => this._closeDialog(), category, prefix: "action-dialog" }));
+  }
+
+  // Ends a recording that a dialog started, so the microphone is free again
+  _endDialogMics() {
+    if (!this._dialogMics) return;
+    const end = this._dialogMics;
+    this._dialogMics = null;
+    end();
+  }
+
   _closeDialog() {
+    this._endDialogMics();
     const dialog = this.shadowRoot.getElementById("cardDialog");
     if (dialog) dialog.style.display = "none";
     this._isDialogOpen = false;
@@ -1702,11 +1593,14 @@ class BrainstormCard extends HTMLElement {
 
     this._openDialog(t("✏️ Notiz bearbeiten"), (body) => {
       body.innerHTML = `
+        <div class="action-dialog-top-actions">
+          <button class="action-dialog-btn action-dialog-btn-primary" id="saveEditTopBtn">${t("Speichern")}</button>
+        </div>
         <div class="action-dialog-label">${t("Titel:")}</div>
         <textarea class="action-dialog-textarea" id="editTextarea" rows="2">${this._escapeHtml(currentText)}</textarea>
         <div class="action-dialog-error" id="editTextError" style="display: none;"></div>
         <div class="action-dialog-label">${t("Beschreibung:")}</div>
-        <textarea class="action-dialog-textarea" id="editDescription" rows="4" placeholder="${t("Optional: Details, Links, Notizen …")}">${this._escapeHtml(idea.description || "")}</textarea>
+        ${micTextarea(`<textarea class="action-dialog-textarea" id="editDescription" rows="4" placeholder="${t("Optional: Details, Links, Notizen …")}">${this._escapeHtml(idea.description || "")}</textarea>`, "editDescription")}
         <div class="lvl" data-lvl="normal"><div class="action-dialog-label">${t("Anhänge:")}</div>
         <div id="editAttachments"></div></div>
         ${rawText && rawText !== currentText ? `<div class="lvl" data-lvl="pro">
@@ -2050,7 +1944,9 @@ class BrainstormCard extends HTMLElement {
       };
 
       saveBtn.addEventListener("click", handleSave);
+      body.querySelector("#saveEditTopBtn").addEventListener("click", handleSave);
       cancelBtn.addEventListener("click", () => this._closeDialog());
+      if (this._config.show_mic !== false) this._dialogMics = wireMics(body, () => this._hass);
       textarea.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
@@ -3629,6 +3525,17 @@ class BrainstormCard extends HTMLElement {
           border-color: var(--primary-color, #03a9f4);
           box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #03a9f4) 20%, transparent);
         }
+        .action-dialog-top-actions {
+          position: sticky;
+          top: -1px;
+          z-index: 2;
+          display: flex;
+          justify-content: flex-end;
+          margin: -4px 0 2px;
+          padding: 4px 0;
+          background: var(--card-background-color, var(--ha-card-background, #ffffff));
+        }
+        ${MIC_CSS}
         .action-dialog-footer {
           display: flex;
           align-items: center;
@@ -5127,6 +5034,7 @@ class BrainstormCard extends HTMLElement {
             </div>
           </div>
           <div class="header-actions">
+            <button class="color-mode-btn" id="headerStatsBtn" data-lvl="normal" title="${t("Erledigt pro Woche, Durchlaufzeit und wer was abgehakt hat")}" aria-label="${t("📊 Statistik")}">📊</button>
             <button class="color-mode-btn" id="cardColorModeBtn" style="display: ${this._config.show_color_toggle === true ? "flex" : "none"};" title="${this._colorMode === 'theme' ? t("Farbmodus: Theme-Farben aktiv (Klicken für Bunt)") : t("Farbmodus: Bunt aktiv (Klicken für Theme-Farben)")}">${this._colorMode === 'theme' ? '🎨' : '🌈'}</button>
             <button class="view-toggle-btn" id="viewToggleBtn" style="display: ${this._config.show_mindmap_button === true ? "flex" : "none"};" title="${t("Mindmap als Layer öffnen")}">
               <span class="btn-icon">🧠</span>
@@ -5244,6 +5152,11 @@ class BrainstormCard extends HTMLElement {
       appleContextMenu.addEventListener("click", (e) => {
         if (e.target === appleContextMenu) this._closeContextMenu();
       });
+    }
+
+    const headerStatsBtn = this.shadowRoot.getElementById("headerStatsBtn");
+    if (headerStatsBtn) {
+      headerStatsBtn.addEventListener("click", () => this._openStatistics());
     }
 
     const cardColorModeBtn = this.shadowRoot.getElementById("cardColorModeBtn");
@@ -6767,7 +6680,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.45 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.46 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

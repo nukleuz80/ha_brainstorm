@@ -31,6 +31,10 @@ Jede Kategorie hat einen Sensor mit ihren offenen Einträgen (`sensor.brainstorm
 
 Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol (auch Elektroschrott 🔌, Altkleider 👕, Metall 🔩, Problemstoff ☣️, Getränkekartons 🟡).
 
+## 🎙️ Sprechen in Dialogen
+
+Neue Unteridee und Beschreibung einer Notiz lassen sich jetzt einsprechen: 🎙️ im Dialog *🌿 Neue Unteridee* und an der Beschreibung im Dialog *✏️ Notiz bearbeiten*, in Liste und Mindmap. Der Bearbeiten-Dialog hat oben einen zweiten *Speichern*-Knopf. Die 📊 Statistik sitzt jetzt als Knopf oben im Kartenkopf.
+
 ## Enthalten aus 1.30.x
 
 1.30.8 (leere Liste bei Reaktionen mit Privatsphäre), 1.30.9 (Uhrzeiten wie „fünf vor eins“, „heute um elf“ am Abend), 1.30.10 (Umbenennen einer Kategorie behält ihre Notizen und Einstellungen), 1.30.11 (eine gelöschte Kategorie vergisst ihre Freigaben), 1.30.12 (nach dem Löschen bleibt keine Notiz verdeckt), 1.30.13 (eine Kategorie pro Name, egal wie geschrieben), 1.30.14 (Import behält das Erledigt-Datum) und 1.30.15 („1.12. 10 Uhr“ ist zehn Uhr, nicht 2010), 1.30.16 (Englisch: „on 12/1“ ist ein Datum), 1.30.17 (seltsame Mengen).
@@ -56,6 +60,10 @@ Just say what you have done, on an Echo with your own skill or with Home Assista
 ## 🗑️ Waste calendar
 
 Every standard waste type of Waste Collection Schedule 3.0 gets its sign.
+
+## 🎙️ Speaking in dialogs
+
+You can now speak a new subidea and the description of a note: 🎙️ in the *🌿 New subidea* dialog and at the description in the *✏️ Edit note* dialog, in the list and on the mind map. The edit dialog has a second *Save* button on top. The 📊 statistics now sit as a button in the card header.
 
 ## Included from 1.30.x
 

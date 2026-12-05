@@ -1,8 +1,8 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, BRING_TAB_ID, bringBadge, bringSentText, unblockedText, compactNodeInfo, nextNodeDetail, nodeDetailButton, nodeDetailCompact, nodeDetailMode, bringTab, canSendToBring, renderBringSend, CHORE_MAP_CSS, choreMapData, renderChoreMap, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, MAP_TAB_CSS, activeMapTab, branchTabs, configTabs, mapTabBar, tabCounts, ruleFilter, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, voteTotal, addMoreFields, levelAllows, levelLabel, uiLevel, BOARDS, MARKERS, NODE_SHAPES, NUMBERING, parentOptions, shapeLabel, sortChoices, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, attachmentUrl, coverAttachment, RULE_COLORS, filterToRule, loadRules, ruleFor, ruleSummary, saveRules, boardColumnOf, boardColumns, boardDrop, contentTemplates, alexaEchos, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, emptyFilter, filterActive, formatDueInput, formatText, ideaMarkers, ideaMatches, ideaTags, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, numberingLabel, numberLabels, importFileText, outlineFreemind, outlineMarkdown, outlineOpml, outlinePdf, minimapFrame, minimapToMap, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark } from "./brainstorm-i18n.js?v=2.0.0-beta.45";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, BRING_TAB_ID, bringBadge, bringSentText, unblockedText, compactNodeInfo, nextNodeDetail, nodeDetailButton, nodeDetailCompact, nodeDetailMode, bringTab, canSendToBring, renderBringSend, CHORE_MAP_CSS, choreMapData, renderChoreMap, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, MAP_TAB_CSS, activeMapTab, branchTabs, configTabs, mapTabBar, tabCounts, ruleFilter, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, voteTotal, addMoreFields, levelAllows, levelLabel, uiLevel, BOARDS, MARKERS, NODE_SHAPES, NUMBERING, parentOptions, shapeLabel, sortChoices, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, attachmentUrl, coverAttachment, RULE_COLORS, filterToRule, loadRules, ruleFor, ruleSummary, saveRules, boardColumnOf, boardColumns, boardDrop, contentTemplates, alexaEchos, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, emptyFilter, filterActive, formatDueInput, formatText, ideaMarkers, ideaMatches, ideaTags, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, numberingLabel, numberLabels, importFileText, outlineFreemind, outlineMarkdown, outlineOpml, outlinePdf, minimapFrame, minimapToMap, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, MIC_CSS, micTextarea, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.46";
 
 /**
  * Brainstorm Hub - Interactive Mindmap Card
- * Version: 2.0.0-beta.45 - Erledigen per Sprache mit Alexa und Assist (Beta)
+ * Version: 2.0.0-beta.46 - Erledigen per Sprache mit Alexa und Assist (Beta)
  * 
  * An interactive, visual mindmap for Home Assistant ideas and brainstorm notes.
  * Minimalist UI / Mushroom-inspired theme styling.
@@ -1012,6 +1012,7 @@ class BrainstormMindmapCard extends HTMLElement {
       <style>
         ${LEVEL_CSS}
         ${SOCIAL_CSS}
+        ${MIC_CSS}
         ${MAP_TAB_CSS}
         ${CHORE_MAP_CSS}
         ${BRING_SEND_CSS}
@@ -3902,6 +3903,16 @@ class BrainstormMindmapCard extends HTMLElement {
         .dialog-textarea:focus {
           border-color: var(--primary-color, #03a9f4);
           box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #03a9f4) 20%, transparent);
+        }
+        .dialog-top-actions {
+          position: sticky;
+          top: -1px;
+          z-index: 2;
+          display: flex;
+          justify-content: flex-end;
+          margin: -4px 0 2px;
+          padding: 4px 0;
+          background: var(--card-background-color, var(--ha-card-background, #ffffff));
         }
         .dialog-footer {
           display: flex;
@@ -10220,11 +10231,14 @@ class BrainstormMindmapCard extends HTMLElement {
 
     this._openDialog(t("✏️ Notiz bearbeiten"), (body) => {
       body.innerHTML = `
+        <div class="dialog-top-actions">
+          <button class="dialog-btn dialog-btn-primary" id="saveEditTopBtn">${t("Speichern")}</button>
+        </div>
         <div class="dialog-label">${t("Titel:")}</div>
         <textarea class="dialog-textarea" id="editTextarea" rows="2">${this._escapeHtml(currentText)}</textarea>
         <div class="dialog-error" id="editTextError" style="display: none;"></div>
         <div class="dialog-label">${t("Beschreibung:")}</div>
-        <textarea class="dialog-textarea" id="editDescription" rows="4" placeholder="${t("Optional: Details, Links, Notizen …")}">${this._escapeHtml(idea.description || "")}</textarea>
+        ${micTextarea(`<textarea class="dialog-textarea" id="editDescription" rows="4" placeholder="${t("Optional: Details, Links, Notizen …")}">${this._escapeHtml(idea.description || "")}</textarea>`, "editDescription")}
         <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("Anhänge:")}</div>
         <div id="editAttachments"></div></div>
         ${rawText && rawText !== currentText ? `<div class="lvl" data-lvl="pro">
@@ -10552,7 +10566,9 @@ class BrainstormMindmapCard extends HTMLElement {
       };
 
       saveBtn.addEventListener("click", handleSave);
+      body.querySelector("#saveEditTopBtn").addEventListener("click", handleSave);
       cancelBtn.addEventListener("click", () => this._closeDialog());
+      this._dialogCleanup = wireMics(body, () => this._hass);
       textarea.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
@@ -10576,7 +10592,7 @@ class BrainstormMindmapCard extends HTMLElement {
       body.innerHTML = `
         ${parent ? `<div class="dialog-label">${t("Unter: {text}", { text: this._escapeHtml(parent.text) })}</div>` : ""}
         <div class="dialog-label">${t("Idee / Gedanke:")}</div>
-        <textarea class="dialog-textarea" id="addTextarea" placeholder="${t("Was möchtest du festhalten?...")}" rows="3"></textarea>
+        ${micTextarea(`<textarea class="dialog-textarea" id="addTextarea" placeholder="${t("Was möchtest du festhalten?...")}" rows="3"></textarea>`, "addTextarea")}
         <div class="dialog-error" id="addTextError" style="display: none;"></div>
 
         <div class="dialog-label">${t("Priorität:")}</div>
@@ -10677,6 +10693,7 @@ class BrainstormMindmapCard extends HTMLElement {
       };
 
       saveBtn.addEventListener("click", handleAdd);
+      this._dialogCleanup = wireMics(body, () => this._hass);
       cancelBtn.addEventListener("click", () => this._closeDialog());
       textarea.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -11379,7 +11396,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-mindmap-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-MINDMAP-CARD %c v2.0.0-beta.45 ",
+  "%c BRAINSTORM-MINDMAP-CARD %c v2.0.0-beta.46 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );
