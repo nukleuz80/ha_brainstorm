@@ -1188,6 +1188,16 @@ MESSAGES: dict[str, str] = {
     "skill_unreachable": "Home Assistant cannot be reached. Nothing was saved.",
     "skill_buffered": "Home Assistant cannot be reached right now. I kept it and will add it the next time you use Brainstorm.",
     "skill_inactive": "Skill mode is not active in Brainstorm. Nothing was saved.",
+    "skill_aborted": "Okay, cancelled.",
+    "skill_fallback_aborted": (
+        "I did not note “{text}”, the sentence ended with a cancel like "
+        "“no stop”."
+    ),
+    # Endings that break a sentence off; "stop" alone stays a word of the note,
+    # "forget it" alone too ("don't forget it")
+    "skill_abort_endings": (
+        "no stop|stop stop|no cancel|never mind|no forget it|stop forget it"
+    ),
     "skill_no_text": "I did not understand any text.",
     "skill_help": (
         "For example, say: note dim the basement light, remind me tomorrow at 8 to take "

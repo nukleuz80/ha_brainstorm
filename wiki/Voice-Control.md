@@ -139,6 +139,7 @@ With the skill Alexa answers only once. The setup is [above](#️-optional-your-
 | Reminder | "… **remind me** tomorrow at 8 to take out the bins" |
 | Complete | "… **done** take out the bins"; just "… **done**" completes the last reminder |
 | Postpone | "… **later**" moves the last reminder by one hour |
+| Cancel | End the sentence with "… **no stop**", "… **stop stop**", "… **no cancel**", "… **never mind**" or "… **no, forget it**": nothing is noted (since v1.30.23) |
 | Read out | "… **read**" (overview), "… **read** daily life", "… **read everything**", "… what's on my list daily life" (since v1.30.22) |
 | Show (Echo Show) | "… **show my lists**", "… **show** daily life" |
 | Show the mind map (Echo Show) | "… **show the mind map** house and garden", "… **show the mind map**" (since v1.17.0) |

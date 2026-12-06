@@ -369,7 +369,22 @@ def is_show_command(sentence: str, pack: LanguagePack) -> bool:
 def _question_words(text: str, fillers: set[str]) -> str:
     """Lower a sentence or list name to its words, without fillers and apostrophes."""
     text = text.casefold().replace("’", "").replace("'", "").replace("&", " & ")
-    return " ".join(w for w in re.split(r"[\s.!?,]+", text) if w and w not in fillers)
+    words = re.split(r"[\s.!?,;:\u2013\u2014]+", text)
+    return " ".join(w for w in words if w and w != "-" and w not in fillers)
+
+
+def breaks_off(sentence: str, pack: LanguagePack) -> bool:
+    """Tell whether a sentence ends with a spoken abort like "nein stopp".
+
+    Alexa only stops on "Stopp" said alone; said after a sentence, it reaches
+    Home Assistant as part of the note.
+    """
+    spoken = _question_words(sentence, set())
+    return any(
+        spoken == phrase or spoken.endswith(" " + phrase)
+        for phrase in pack.msg("skill_abort_endings").split("|")
+        if phrase
+    )
 
 
 def read_question(
@@ -809,6 +824,16 @@ class AlexaSkill:
             )
             return
         sentence = sentence_after_invocation(summary)
+        if breaks_off(sentence, pack):
+            # Alexa already said "noted", so the dropped sentence is shown
+            _LOGGER.info("Not storing %r, the sentence was broken off", sentence)
+            persistent_notification.async_create(
+                self.hass,
+                pack.msg("skill_fallback_aborted", text=sentence[:MAX_TEXT_LENGTH]),
+                title="Brainstorm Hub",
+                notification_id=FALLBACK_NOTIFICATION_ID,
+            )
+            return
         if is_show_command(sentence, pack):
             # Alexa did not place "show me the mind map", which is no idea
             _LOGGER.info("Not storing the show command %r as an idea", sentence)
@@ -1293,6 +1318,13 @@ class AlexaSkill:
             return self._read(
                 self._category_from_speech(text), wants_display, voice_user, pack
             )
+        if action in (ACTION_REMIND, ACTION_DONE, ACTION_CAPTURE) and breaks_off(
+            text, pack
+        ):
+            # "Milch kaufen, nein stopp" was broken off, nothing is noted; the
+            # pending request stays, so that it takes its own history entry
+            _LOGGER.info("Ignoring %r, the sentence was broken off", text)
+            return self._speech(pack.msg("skill_aborted"))
         if action == ACTION_REMIND:
             return await self._async_remind(text, echo, pending, pack)
         if action == ACTION_DONE:

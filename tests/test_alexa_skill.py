@@ -21,6 +21,7 @@ from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.brainstorm import alexa_display
 from custom_components.brainstorm import alexa_skill
+from custom_components.brainstorm.languages import get_pack
 from custom_components.brainstorm.languages.de import PACK as GERMAN
 from custom_components.brainstorm.languages.en import PACK as ENGLISH
 from custom_components.brainstorm.alexa_skill import (
@@ -1310,6 +1311,24 @@ async def test_unplaced_sentence_is_answered_at_once_and_stored_later(
     assert idea["source"] == "alexa_skill"
 
 
+async def test_unplaced_sentence_broken_off_is_not_stored(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """A history sentence ending in "nein stopp" stores nothing (v1.30.23)."""
+    entry = await _setup_skill(hass, setup_entry)
+    _add_echo(hass)
+
+    await _post(hass_client_no_auth, entry, _fallback_payload())
+    _alexa_event(hass, "sage brainstorm duschgel ist alle nein stopp", response=LATER)
+    await hass.async_block_till_done()
+    assert not entry.runtime_data.ideas
+    # Alexa had already said "noted", so the dropped sentence is shown
+    notes = persistent_notification._async_get_or_create_notifications(hass)
+    assert any("duschgel ist alle" in n["message"] for n in notes.values())
+
+
 async def test_unplaced_sentence_in_open_session_uses_its_own_answer(
     hass: HomeAssistant,
     setup_entry: SetupEntry,
@@ -1547,3 +1566,98 @@ async def test_skill_says_when_a_note_is_already_there(
     assert "steht schon unter" in speech
     ideas = [i for i in entry.runtime_data.ideas if i["source"] == "alexa_skill"]
     assert len(ideas) == 1
+
+
+async def test_spoken_abort_at_the_end_stores_nothing(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """"… nein stopp" at the end of a sentence cancels the note (v1.30.23).
+
+    04.12.: "chat assistant braucht unbedingt die auswahl nein stopp" was
+    stored as a note, although the speaker broke the sentence off.
+    """
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+
+    for sentence in (
+        "chat assistant braucht unbedingt die auswahl nein stopp",
+        "Milch kaufen, nein, stopp!",
+        "rasen mähen stopp stopp",
+        "Fenster putzen vergiss es",
+        "erinnere mich morgen um 9 an den Zahnarzt nein abbrechen",
+        "Milch kaufen – nein – stopp",
+        "Brot backen: nein; stopp",
+    ):
+        response = await _post(
+            hass_client_no_auth, entry, {"application_id": SKILL_ID, "text": sentence}
+        )
+        speech = (await response.json())["speech"]
+        assert speech == "Okay, abgebrochen.", sentence
+    assert not store.ideas
+
+    # A buffered sentence was broken off just the same
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "auto waschen nein stopp", "buffered": True},
+    )
+    assert not store.ideas
+
+    # "Stopp" inside a note, or a note that only mentions cancelling, stays
+    for sentence in (
+        "Stoppschild am Gartentor reparieren",
+        "Bushaltestelle stopp beim Bäcker prüfen",
+        "Training abbrechen",
+        "nicht vergessen den Müll rauszubringen",
+    ):
+        await _post(
+            hass_client_no_auth, entry, {"application_id": SKILL_ID, "text": sentence}
+        )
+    assert len(store.ideas) == 4
+
+
+async def test_spoken_abort_ticks_nothing_off(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """"Duschgel kaufen erledigt, nein stopp" leaves the entry open (v1.30.23)."""
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+    await store.async_add_idea("duschgel kaufen", category="Einkauf")
+
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {
+            "application_id": SKILL_ID,
+            "action": "done",
+            "text": "duschgel kaufen nein stopp",
+        },
+    )
+    assert (await response.json())["speech"] == "Okay, abgebrochen."
+    assert store.ideas[0]["status"] == "active"
+
+
+def test_english_spoken_abort() -> None:
+    """English endings that break a sentence off (v1.30.23)."""
+    pack = get_pack("en")
+    for sentence in (
+        "buy milk no stop",
+        "call the plumber, never mind",
+        "wash the car, no, forget it",
+        "clean the shed stop stop",
+    ):
+        assert alexa_skill.breaks_off(sentence, pack), sentence
+    for sentence in (
+        "bus stop sign",
+        "cancel the gym membership",
+        "stop watch",
+        "call the dentist, don't forget it",
+        "remember the keys, do not forget that",
+        "buy Nirvana Nevermind",
+        "call the gym and cancel that",
+    ):
+        assert not alexa_skill.breaks_off(sentence, pack), sentence
