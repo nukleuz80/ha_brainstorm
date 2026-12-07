@@ -1741,3 +1741,52 @@ def test_english_spoken_abort() -> None:
         "call the gym and cancel that",
     ):
         assert not alexa_skill.breaks_off(sentence, pack), sentence
+
+
+def test_spoken_abort_with_a_polite_word_after_it() -> None:
+    """"… nein stopp bitte" breaks the sentence off too (v1.30.24)."""
+    for code, sentences, notes in (
+        (
+            "de",
+            (
+                "milch kaufen nein stopp bitte",
+                "auto waschen, vergiss es, danke",
+                "brot backen nein stopp danke schön",
+                "rasen mähen nein stopp, vielen Dank",
+                "keller fegen nein stopp bitte danke",
+                "fenster putzen, nein, bitte stopp",
+            ),
+            ("milch kaufen bitte", "danke sagen", "stopp bitte"),
+        ),
+        (
+            "en",
+            (
+                "buy milk no stop please",
+                "wash the car, never mind, thanks",
+                "call mom no stop thank you very much",
+                "buy milk, no, please stop",
+            ),
+            ("buy milk please", "say thanks"),
+        ),
+    ):
+        pack = get_pack(code)
+        for sentence in sentences:
+            assert alexa_skill.breaks_off(sentence, pack), sentence
+        for sentence in notes:
+            assert not alexa_skill.breaks_off(sentence, pack), sentence
+
+
+async def test_spoken_abort_with_a_polite_word_answers_cancelled(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """The skill drops "… nein stopp, danke" and says so (v1.30.24)."""
+    entry = await _setup_skill(hass, setup_entry)
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "text": "Milch kaufen, nein stopp, danke"},
+    )
+    assert (await response.json())["speech"] == "Okay, abgebrochen."
+    assert not entry.runtime_data.ideas
