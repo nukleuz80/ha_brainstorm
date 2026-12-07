@@ -380,6 +380,15 @@ def breaks_off(sentence: str, pack: LanguagePack) -> bool:
     Home Assistant as part of the note.
     """
     spoken = _question_words(sentence, set())
+    # "… nein stopp bitte": a polite word after the abort still breaks off
+    polite = [p for p in pack.msg("skill_abort_polite").split("|") if p]
+    trimmed = True
+    while trimmed:
+        trimmed = False
+        for word in polite:
+            if spoken.endswith(" " + word):
+                spoken = spoken[: -len(word) - 1]
+                trimmed = True
     return any(
         spoken == phrase or spoken.endswith(" " + phrase)
         for phrase in pack.msg("skill_abort_endings").split("|")

@@ -1196,7 +1196,11 @@ MESSAGES: dict[str, str] = {
     # Endings that break a sentence off; "stop" alone stays a word of the note,
     # "forget it" alone too ("don't forget it")
     "skill_abort_endings": (
-        "no stop|stop stop|no cancel|never mind|no forget it|stop forget it"
+        "no stop|stop stop|no cancel|never mind|no forget it|stop forget it|"
+        "no please stop"
+    ),
+    "skill_abort_polite": (
+        "please|thanks|thank you|thank you very much|thanks a lot|thank you alexa"
     ),
     "skill_no_text": "I did not understand any text.",
     "skill_help": (

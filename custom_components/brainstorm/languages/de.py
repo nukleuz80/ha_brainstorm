@@ -2119,7 +2119,11 @@ MESSAGES: dict[str, str] = {
     # Endings that break a sentence off; "stopp" alone stays a word of the note
     "skill_abort_endings": (
         "nein stopp|nein stop|stopp stopp|stop stop|halt stopp|nein abbrechen|"
-        "stopp abbrechen|vergiss es|vergiss das|nein vergiss es"
+        "stopp abbrechen|vergiss es|vergiss das|nein vergiss es|nein bitte stopp"
+    ),
+    "skill_abort_polite": (
+        "bitte|danke|dankeschön|danke schön|vielen dank|danke sehr|danke dir|"
+        "bitte schön|bitteschön"
     ),
     "skill_no_text": "Ich habe keinen Text verstanden.",
     "skill_help": (
