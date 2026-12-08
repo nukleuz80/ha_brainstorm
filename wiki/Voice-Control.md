@@ -238,6 +238,7 @@ A spoken sentence with a point in time gets a due date, for example after **"rem
 | "… the day after tomorrow in the morning" | in two days 08:00 |
 | "… on Friday at half past eight" | Friday 08:30 |
 | "… next week" | Monday next week 09:00 |
+| "… on the weekend", "… this/next weekend" | coming Saturday 09:00, today when said on a weekend (since v1.30.25) |
 | "… in 20 minutes", "in 2 hours", "in 3 days" | now + that time |
 | "… on November 25 at 2 pm" | 25 Nov 14:00 |
 | "… tomorrow afternoon" | tomorrow 15:00 |

@@ -1,9 +1,9 @@
 """English rules and words of Brainstorm Hub."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
-import re
 
 from ..const import PRIORITY_HIGH, PRIORITY_LOW, PRIORITY_MEDIUM, PRIORITY_URGENT
 from .common import (
@@ -26,6 +26,7 @@ from .common import (
     snooze_month,
     snooze_next,
     validate_rewrite,
+    weekend_day,
 )
 
 # Verbs of everyday tasks, needed to recognize their forms for certain
@@ -414,6 +415,12 @@ _RE_NEXT_WEEK = re.compile(r"\b(?:next|coming)\s+week\b", re.I)
 _RE_WEEKDAY = re.compile(
     r"\b(?:(?:on|next|this|coming)\s+)?(" + "|".join(_WEEKDAYS) + r")\b(?!s\b|'s)", re.I
 )
+# 'on the weekend' is the coming Saturday; 'over the weekend' describes the task
+_RE_WEEKEND = re.compile(
+    r"\b(?:(?:on|at)\s+the\s+|(?:(?:on|at)\s+)?(?:the\s+)?(this|next|coming)\s+)"
+    r"weekend\b(?!'s)",
+    re.IGNORECASE,
+)
 # Month/day as in the US; only after "on" or with a year, so that
 # "1/2 kg flour" stays a fraction
 _RE_NUMERIC_DATE = re.compile(
@@ -637,6 +644,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     else:
         day: date | None = None
         month_day = 0
+        weekend = False
         if match := take(_RE_NUMERIC_DATE):
             month_, day_, year_ = (
                 match.groups()[:3] if match.group(1) else match.groups()[3:]
@@ -664,11 +672,18 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         elif match := take(_RE_WEEKDAY):
             ahead = (_WEEKDAYS.index(match.group(1).lower()) - now.weekday()) % 7
             day = now.date() + timedelta(days=ahead or 7)
+        elif match := take(_RE_WEEKEND):
+            word = (match.group(1) or "").lower()
+            day = weekend_day(now.date(), word in ("next", "coming"))
+            weekend = True
         elif match := take(_RE_DAY_OF_MONTH):
             # last: 'tomorrow' or 'on Monday' said in the same sentence wins
             month_day = int(match.group(1))
             day = next_day_of_month(now.date(), month_day)
         due = _combine(now, day, take, evening)
+        if weekend and due is not None and due <= now:
+            # 'on the weekend at 3 pm' on Sunday evening: that weekend is over
+            due += timedelta(days=1 if now.weekday() == 5 else 6)
         if month_day and due is not None and due < now:
             # 'on the 29th at 5:30' at 6:00 on the 29th: the next month with a 29th
             due = move_to_next_day_of_month(due, month_day)
@@ -700,6 +715,7 @@ _RE_SPOKEN_DATE = re.compile(
     rf"|{_RE_RELATIVE.pattern}"
     rf"|{_RE_HALF_AN_HOUR.pattern}"
     rf"|{_RE_NEXT_WEEK.pattern}"
+    rf"|{_RE_WEEKEND.pattern}"
     rf"|\b(?:{'|'.join(_WEEKDAYS)})\b(?!s\b|'s)"
     rf"|{_RE_MONTH_DATE.pattern}"
     rf"|{_RE_HOLIDAY.pattern}"
