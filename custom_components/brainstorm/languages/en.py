@@ -611,12 +611,63 @@ def _combine(
     return datetime.combine(day, clock, now.tzinfo)
 
 
+# 'around eight', 'shortly before eight': a rough time is still a time (v1.30.26)
+_ROUGH_HOUR = rf"(?:(?:half\s+past|quarter\s+(?:to|past))\s+)?(?:{_NUMBER})"
+_RE_ROUGH_CLOCK = re.compile(rf"\b(?:at\s+)?around\s+(?={_ROUGH_HOUR}\b)", re.I)
+# 'walk around 3 blocks' is no time
+_RE_BEFORE_ROUGH = re.compile(
+    rf"(?:^|[,.]|\b(?:me|us|today|tomorrow|tonight|weekend|{_DAY_PART}|"
+    rf"{'|'.join(_WEEKDAYS)}))\s*$",
+    re.I,
+)
+_RE_AFTER_ROUGH = re.compile(
+    rf"{_ROUGH_HOUR}(?::\d{{2}}|\s*[,.!?]|\s*$|\s*(?:am|pm|a\.m\.|p\.m\.|o'clock)\b"
+    rf"|\s+(?:to|today|tomorrow|tonight|in\s+the)\b)",
+    re.I,
+)
+_RE_SHORTLY = re.compile(
+    rf"\b(?:at\s+)?(?:shortly|just)\s+(before|after)\s+({_NUMBER})\b"
+    r"(?:\s*(am|pm|a\.m\.|p\.m\.)(?!\w)|\s+o'clock\b)?"
+    r"(?!\s*(?:minutes?|hours?|days?|weeks?|months?|years?)\b|[:.]\d)",
+    re.I,
+)
+
+
+def _exact_times(text: str) -> str:
+    """Rewrite rough times into the exact ones the parser reads."""
+
+    def around(match: re.Match[str]) -> str:
+        source = match.string
+        if _RE_BEFORE_ROUGH.search(source[: match.start()]) or _RE_AFTER_ROUGH.match(
+            source, match.end()
+        ):
+            return "at "
+        return match.group(0)
+
+    def shortly(match: re.Match[str]) -> str:
+        before = match.group(1).lower() == "before"
+        hour = _number(match.group(2))
+        marker = (match.group(3) or "").lower().replace(".", "")
+        if hour > 24:
+            return match.group(0)
+        if before:
+            if hour == 12 and marker:
+                # five minutes before 12 pm is 11:55 am
+                marker = "am" if marker == "pm" else "pm"
+            hour = {0: 23, 1: 12}.get(hour, hour - 1)
+        return f"at {hour}:{55 if before else '05'} {marker}".strip()
+
+    return _RE_SHORTLY.sub(shortly, _RE_ROUGH_CLOCK.sub(around, text))
+
+
 def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a spoken English date and time, returning it and the remaining text.
 
     Numeric dates like 3/4 are not read, as countries read them differently. Without
     a date, a time means the next time it comes up. Without a time, a day means 09:00.
     """
+    spoken = text
+    text = _exact_times(text)
     spans: list[tuple[int, int]] = []
 
     def take(pattern: re.Pattern[str]) -> re.Match[str] | None:
@@ -689,7 +740,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             due = move_to_next_day_of_month(due, month_day)
 
     if due is None:
-        return None, text.strip()
+        return None, spoken.strip()
 
     remaining = text
     for start, end in sorted(spans, reverse=True):
