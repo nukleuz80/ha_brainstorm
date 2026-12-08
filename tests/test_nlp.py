@@ -508,3 +508,102 @@ def test_reminder_at_three_means_the_afternoon() -> None:
     due, text = parse_due("erinnere mich um 3 uhr an den müll", _APPOINTMENT_NOW)
     assert due == _at(3, 15)
     assert text == "erinnere mich an den müll"
+
+
+@pytest.mark.parametrize(
+    ("spoken", "now", "due", "text"),
+    [
+        (
+            "am wochenende garage aufräumen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=9),
+            "garage aufräumen",
+        ),
+        (
+            "am wochenende um zehn uhr rasen mähen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=10),
+            "rasen mähen",
+        ),
+        (
+            "dieses wochenende oma besuchen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=9),
+            "oma besuchen",
+        ),
+        (
+            "am wochenende garage aufräumen",
+            _APPOINTMENT_NOW.replace(day=8, hour=7),
+            _APPOINTMENT_NOW.replace(day=8, hour=9),
+            "garage aufräumen",
+        ),
+        (
+            "nächstes wochenende oma besuchen",
+            _APPOINTMENT_NOW.replace(day=7, hour=7),
+            _APPOINTMENT_NOW.replace(day=14, hour=9),
+            "oma besuchen",
+        ),
+    ],
+)
+def test_weekend_is_saturday(
+    spoken: str, now: datetime, due: datetime, text: str
+) -> None:
+    """Test that 'am Wochenende' means the coming Saturday (v1.30.25)."""
+    assert extract_spoken_due(spoken, now) == (due, text)
+
+
+@pytest.mark.parametrize(
+    "spoken",
+    [
+        "auto übers wochenende stehen lassen",
+        "jedes wochenende joggen",
+        "das wochenende planen",
+    ],
+)
+def test_weekend_without_date_stays_text(spoken: str) -> None:
+    """Test that a weekend that describes the task is no due date."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (None, spoken)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "now", "due", "text"),
+    [
+        (
+            "bis nächstes wochenende oma besuchen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=9),
+            "oma besuchen",
+        ),
+        (
+            "für dieses wochenende kuchen backen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=9),
+            "kuchen backen",
+        ),
+        (
+            "an diesem wochenende kuchen backen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=7, hour=9),
+            "kuchen backen",
+        ),
+        (
+            # Sunday 20:00: 15:00 of this weekend is gone, so the next Saturday
+            "am wochenende um 15 uhr müll rausbringen",
+            _APPOINTMENT_NOW.replace(day=8, hour=20),
+            _APPOINTMENT_NOW.replace(day=14, hour=15),
+            "müll rausbringen",
+        ),
+        (
+            # Saturday 20:00: Sunday is still left of this weekend
+            "am wochenende um 15 uhr müll rausbringen",
+            _APPOINTMENT_NOW.replace(day=7, hour=20),
+            _APPOINTMENT_NOW.replace(day=8, hour=15),
+            "müll rausbringen",
+        ),
+    ],
+)
+def test_weekend_connector_and_past_time(
+    spoken: str, now: datetime, due: datetime, text: str
+) -> None:
+    """Test 'bis/für' before a weekend and a weekend time already gone."""
+    assert extract_spoken_due(spoken, now) == (due, text)

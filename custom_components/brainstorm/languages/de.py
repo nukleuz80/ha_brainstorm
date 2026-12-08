@@ -32,6 +32,7 @@ from .common import (
     snooze_month,
     snooze_next,
     validate_rewrite,
+    weekend_day,
 )
 from .german_nouns import AMBIGUOUS_PLURALS, GERMAN_NOUNS
 
@@ -975,6 +976,12 @@ _RE_NEXT_WEEK = re.compile(r"\b(?:nächste|kommende)\s+woche\b", re.IGNORECASE)
 _RE_WEEKDAY = re.compile(
     r"\b(?:am\s+|nächsten\s+|kommenden\s+)?(" + "|".join(_WEEKDAYS) + r")\b", re.IGNORECASE
 )
+# 'am Wochenende' is the coming Saturday; 'übers Wochenende' describes the task
+_RE_WEEKEND = re.compile(
+    r"\b(?:am\s+(?:(nächsten|kommenden)\s+)?|an\s+diesem\s+|(nächstes|kommendes|dieses)\s+)"
+    r"wochenende\b",
+    re.IGNORECASE,
+)
 # A year follows the date directly ('24.12.26') or as four digits after a
 # space; '1.12. 10 Uhr' and '1.12. 15:30' carry a time, not the year 2010
 _RE_DATE = re.compile(
@@ -1119,6 +1126,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     else:
         day = None
         month_day = 0
+        weekend = False
         if match := take(_RE_DATE):
             day = _date_in_future(
                 now, int(match.group(1)), int(match.group(2)), match.group(3) or match.group(4)
@@ -1140,11 +1148,19 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         elif match := take(_RE_WEEKDAY):
             ahead = (_WEEKDAYS.index(match.group(1).lower()) - now.weekday()) % 7
             day = now.date() + timedelta(days=ahead or 7)
+        elif match := take(_RE_WEEKEND):
+            word = (match.group(1) or match.group(2) or "").lower()
+            following = word in ("nächsten", "kommenden", "nächstes", "kommendes")
+            day = weekend_day(now.date(), following)
+            weekend = True
         elif match := take(_RE_DAY_OF_MONTH):
             # last: 'morgen' or 'am Montag' said in the same sentence wins
             month_day = _day_number(match.group(1) or match.group(2))
             day = next_day_of_month(now.date(), month_day)
         due = _combine(now, day, take)
+        if weekend and due is not None and due <= now:
+            # 'am Wochenende um 15 Uhr' on Sunday evening: that weekend is over
+            due += timedelta(days=1 if now.weekday() == 5 else 6)
         if month_day and due is not None and due < now:
             # 'am 29. um 5:30' at 6:00 on the 29th: the next month with a 29th
             due = move_to_next_day_of_month(due, month_day)
@@ -1275,6 +1291,7 @@ _RE_SPOKEN_DATE = re.compile(
     r"|(?<!am )(?<!jeden )(?<!guten )(?<!den )\bmorgen\b"
     rf"|{_RE_RELATIVE.pattern}"
     rf"|{_RE_NEXT_WEEK.pattern}"
+    rf"|{_RE_WEEKEND.pattern}"
     rf"|\b(?:{'|'.join(_WEEKDAYS)})\b"
     r"|\b\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?(?![\d.])"
     rf"|{_RE_MONTH_DATE.pattern}"
@@ -1291,6 +1308,7 @@ _RE_NO_DUE_DATE = re.compile(
 _RE_DATE_CONNECTOR = re.compile(
     r"\b(?:bis\s+(?:spätestens\s+)?|spätestens\s+|für\s+|ab\s+)"
     rf"(?=(?:übermorgen|heute|morgen|nächste|kommende|am\s|um\s|halb\s|viertel\s"
+    rf"|(?:nächstes|kommendes|dieses)\s+wochenende"
     rf"|dreiviertel\s|\d|{'|'.join(_WEEKDAYS)})\b"
     rf"|(?:{_NUMBER})\s+uhr\b)",
     re.IGNORECASE,

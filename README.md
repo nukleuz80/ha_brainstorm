@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.24-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.25-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,11 +270,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.25`** | 2026-12-08 | **📅 "On the weekend" is Saturday.** *„Alexa, tell Brainstorm: clean the garage on the weekend“* was stored without a due date. Now "on the weekend", "this weekend" and "next weekend" (German *„am Wochenende“*, *„dieses/nächstes Wochenende“*) mean the coming Saturday at 9:00, with a time like *"at 10 am"* at that time; said on a weekend it is today (or the next fitting day once that time has passed), and "next weekend" the one after. "Over the weekend" or "every weekend" stays text. |
 | **`v1.30.24`** | 2026-12-07 | **✋ "No stop, please" cancels too.** Since v1.30.23 a sentence ending in "no stop" or "never mind" notes nothing – but with a polite word after it (*„… no stop, please“*, *„… never mind, thanks“*) it was still stored. "Please", "thanks", "thank you (very much)" or "thanks a lot" (German „bitte“, „danke“, „vielen Dank“, „bitte schön“) after the cancel words no longer get in the way, and "no, please stop" (German „nein, bitte stopp“) cancels too. A note like "buy milk please" stays a note. |
 | **`v1.30.23`** | 2026-12-06 | **✋ "No, stop" at the end notes nothing.** *„Alexa, tell Brainstorm: buy milk … no, stop“* – Alexa only stops on "stop" said alone, so the whole sentence including "no stop" became a note. A sentence ending in "no stop", "stop stop", "no cancel", "never mind" or "no, forget it" (German: „nein stopp“, „stopp stopp“, „nein abbrechen“, „vergiss es“) is now dropped – it neither notes, reminds nor ticks off anything – and Alexa says *"Okay, cancelled."* If Alexa had already answered "noted", a notification shows the dropped sentence. "Stop" inside a note ("bus stop sign") or "don't forget it" still counts. |
 | **`v1.30.22`** | 2026-12-04 | **📖 A list question reads the list instead of noting it.** *„Alexa, tell Brainstorm: what's on my list daily life?“* arrived as free text and was stored as a new note in that very list. Questions like *„Was steht auf …“* or *„What's on my list …“* that name an existing list now read it out. A sentence that names no existing list stays a note, so nothing gets lost. |
 | **`v1.30.21`** | 2026-12-03 | **🔁 A reminder said twice is one note.** *„Erinnere mich morgen um 8 an den Müll“* said three times in a row, because Alexa did not answer quickly enough, made three reminders. Now a reminder with the same text, a due time less than a minute apart and the same person counts as the same note: it moves to the top, and no second Alexa reminder is set. Another time or another person still gives a new note. |
-| **`v1.30.20`** | 2026-12-02 | **✍️ `verbatim` for `add_idea`.** AI agents and scripts that name a source had their text treated as speech: a date in the middle of a sentence became the due date, and articles went missing. The new field `verbatim: true` keeps text and category exactly as given. |
 
 ---
 

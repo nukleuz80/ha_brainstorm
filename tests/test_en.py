@@ -479,3 +479,69 @@ def test_skill_code_has_its_own_texts_in_every_language() -> None:
     assert "nichts gespeichert" in namespace["_text"](event, "skill_unreachable")
     event = {"request": {"locale": "fr-FR"}}
     assert "Nothing was saved" in namespace["_text"](event, "skill_unreachable")
+
+
+@pytest.mark.parametrize(
+    ("spoken", "due", "text"),
+    [
+        (
+            "clean the garage on the weekend",
+            NOW.replace(day=14, hour=9),
+            "clean the garage",
+        ),
+        (
+            "visit grandma this weekend",
+            NOW.replace(day=14, hour=9),
+            "visit grandma",
+        ),
+        (
+            "mow the lawn next weekend at 10 am",
+            NOW.replace(day=14, hour=10),
+            "mow the lawn",
+        ),
+    ],
+)
+def test_weekend_is_saturday(spoken: str, due: datetime, text: str) -> None:
+    """'On the weekend' means the coming Saturday (v1.30.25)."""
+    assert extract_spoken_due(spoken, NOW) == (due, text)
+
+
+@pytest.mark.parametrize(
+    "spoken", ["leave the car over the weekend", "jog every weekend", "plan the weekend"]
+)
+def test_weekend_without_date_stays_text(spoken: str) -> None:
+    """A weekend that describes the task is no due date."""
+    assert extract_spoken_due(spoken, NOW) == (None, spoken)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "now", "due", "text"),
+    [
+        (
+            "mow the lawn on the next weekend",
+            NOW,
+            NOW.replace(day=14, hour=9),
+            "mow the lawn",
+        ),
+        (
+            # Sunday 8 pm: 3 pm of this weekend is gone, so the next Saturday
+            "take out the trash on the weekend at 3 pm",
+            NOW.replace(day=15, hour=20),
+            NOW.replace(day=21, hour=15),
+            "take out the trash",
+        ),
+    ],
+)
+def test_weekend_wording_and_past_time(
+    spoken: str, now: datetime, due: datetime, text: str
+) -> None:
+    """'On the next weekend' and a weekend time already gone."""
+    assert extract_spoken_due(spoken, now) == (due, text)
+
+
+def test_weekend_possessive_is_no_date() -> None:
+    """'This weekend's trip' describes the task (v1.30.25)."""
+    assert extract_spoken_due("plan this weekend's trip", NOW) == (
+        None,
+        "plan this weekend's trip",
+    )

@@ -105,6 +105,17 @@ def holiday_date(key: str, today: date) -> date:
     return day if day >= today else _holiday_in_year(key, today.year + 1)
 
 
+def weekend_day(today: date, following: bool) -> date:
+    """Return the Saturday of the coming weekend, today on a weekend (v1.30.25).
+
+    'nächstes Wochenende' said on a Saturday or Sunday means the one after.
+    """
+    if today.weekday() >= 5:
+        saturday = today - timedelta(days=today.weekday() - 5)
+        return saturday + timedelta(days=7) if following else today
+    return today + timedelta(days=5 - today.weekday())
+
+
 def next_day_of_month(today: date, day: int) -> date | None:
     """Return the next date with that day of the month, today included (v1.30.4).
 
