@@ -433,12 +433,14 @@ _RE_MONTH_DATE = re.compile(
     rf"|\b(?:on\s+)?({_MONTH})\s+(?:the\s+)?{_ORDINAL}\b(?!\s*(?:am|pm|o'clock)\b)",
     re.I,
 )
-_RE_PAST_HOUR = re.compile(rf"\b(?:at\s+)?half\s+past\s+({_NUMBER})(?:\s*(am|pm))?\b", re.I)
+_AROUND = r"(?:at\s+)?around\s+"
+_CLOCK_PREFIX = rf"(?:{_AROUND}|at\s+)"
+_RE_PAST_HOUR = re.compile(rf"\b{_CLOCK_PREFIX}?half\s+past\s+({_NUMBER})(?:\s*(am|pm))?\b", re.I)
 _RE_QUARTER = re.compile(
-    rf"\b(?:at\s+)?quarter\s+(to|past)\s+({_NUMBER})(?:\s*(am|pm))?\b", re.I
+    rf"\b{_CLOCK_PREFIX}?quarter\s+(to|past)\s+({_NUMBER})(?:\s*(am|pm))?\b", re.I
 )
 _RE_CLOCK = re.compile(
-    rf"\bat\s+({_NUMBER})(?:[:.](\d{{2}})|\s+({_NUMBER}))?(?:\s*(am|pm|a\.m\.|p\.m\.)|\s*o'clock)?(?=\s|$|[,.])"
+    rf"\b{_CLOCK_PREFIX}({_NUMBER})(?:[:.](\d{{2}})|\s+({_NUMBER}))?(?:\s*(am|pm|a\.m\.|p\.m\.)|\s*o'clock)?(?=\s|$|[,.])"
     rf"|\b({_NUMBER})(?:[:.](\d{{2}}))?\s*(am|pm|a\.m\.|p\.m\.|o'clock)(?=\s|$|[,.])",
     re.I,
 )
@@ -486,6 +488,7 @@ _RE_HOLIDAY = re.compile(
 _RE_DAY_OF_MONTH = re.compile(
     r"\b(?:on|by|until|till)\s+the\s+(3[01]|[12]\d|0?[1-9])(?:st|nd|rd|th)\b"
     r"(?=\s+(?:at|around|from|to|in\s+the|morning|afternoon|evening|night)\b"
+    r"|\s+(?:shortly|just)\s+(?:before|after)\b"
     r"|\s*[,.!?]|\s*$)",
     re.I,
 )
@@ -529,17 +532,18 @@ def _date_in_future(now: datetime, day: int, month: int) -> date | None:
     return result
 
 
-def _next_time(now: datetime, hour: int, minute: int, meridiem: bool) -> datetime:
+def _next_time(
+    now: datetime, hour: int, minute: int, offset: int, *, ambiguous: bool = False
+) -> datetime:
     """Return the next time of day. Without am or pm, it may be either half of the day."""
     day = now.date()
-    candidates = [hour] if meridiem or hour > 12 or hour == 0 else [hour % 12, hour % 12 + 12]
-    for candidate in candidates:
-        result = datetime.combine(day, time(candidate % 24, minute), now.tzinfo)
-        if result > now:
-            return result
-    return datetime.combine(
-        day + timedelta(days=1), time(candidates[0] % 24, minute), now.tzinfo
-    )
+    hours = (hour % 12, hour % 12 + 12) if ambiguous and 1 <= hour <= 12 else (hour,)
+    clocks = []
+    for candidate in hours:
+        h, m = divmod((candidate * 60 + minute + offset) % (24 * 60), 60)
+        result = datetime.combine(day, time(h, m), now.tzinfo)
+        clocks.append(result if result > now else result + timedelta(days=1))
+    return min(clocks)
 
 
 def _combine(
@@ -552,7 +556,15 @@ def _combine(
     hour: int | None = None
     minute = 0
     meridiem: str | None = None
-    if match := take(_RE_PAST_HOUR):
+    offset = 0
+    if match := take(_RE_SHORTLY):
+        hour = _number(match.group("hour"))
+        minute_text = match.group("minute") or match.group("spoken_minute")
+        if minute_text:
+            minute = _number(minute_text)
+        meridiem = match.group("meridiem")
+        offset = -5 if match.group("direction").lower() == "before" else 5
+    elif match := take(_RE_PAST_HOUR):
         hour, minute, meridiem = _number(match.group(1)), 30, match.group(2)
     elif match := take(_RE_QUARTER):
         base = _number(match.group(2))
@@ -599,65 +611,70 @@ def _combine(
                 day += timedelta(days=1)
         return datetime.combine(day, clock, now.tzinfo)
     if day is None and meridiem is None:
-        return _next_time(now, hour, minute, False)
+        return _next_time(now, hour, minute, offset, ambiguous=True)
     resolved = _resolve_hour(hour, meridiem, day is not None)
     if resolved is None:
         return None
-    clock = time(resolved % 24, minute)
     if day is None:
-        day = now.date()
-        if datetime.combine(day, clock, now.tzinfo) <= now:
-            day += timedelta(days=1)
-    return datetime.combine(day, clock, now.tzinfo)
+        return _next_time(now, resolved, minute, offset)
+    return datetime.combine(day, time(resolved % 24, minute), now.tzinfo) + timedelta(minutes=offset)
 
 
-# 'around eight', 'shortly before eight': a rough time is still a time (v1.30.26)
-_ROUGH_HOUR = rf"(?:(?:half\s+past|quarter\s+(?:to|past))\s+)?(?:{_NUMBER})"
-_RE_ROUGH_CLOCK = re.compile(rf"\b(?:at\s+)?around\s+(?={_ROUGH_HOUR}\b)", re.I)
-# 'walk around 3 blocks' is no time
+_ROUGH_HOUR = rf"(?:(?:half\s+past|quarter\s+(?:to|past))\s+)?({_NUMBER})(?=\b|(?:am|pm)\b)"
+_RE_ROUGH_CLOCK = re.compile(rf"\b{_AROUND}{_ROUGH_HOUR}", re.I)
 _RE_BEFORE_ROUGH = re.compile(
     rf"(?:^|[,.]|\b(?:me|us|today|tomorrow|tonight|weekend|{_DAY_PART}|"
     rf"{'|'.join(_WEEKDAYS)}))\s*$",
     re.I,
 )
 _RE_AFTER_ROUGH = re.compile(
-    rf"{_ROUGH_HOUR}(?::\d{{2}}|\s*[,.!?]|\s*$|\s*(?:am|pm|a\.m\.|p\.m\.|o'clock)\b"
-    rf"|\s+(?:to|today|tomorrow|tonight|in\s+the)\b)",
+    r"(?:[:.]\d{2}(?!\d)|\s*[,.!?](?!\d)|\s*$|\s*(?:am\b|pm\b|a\.m\.(?!\w)|p\.m\.(?!\w)|o'clock\b)"
+    r"|\s+(?:today|tomorrow|tonight|in\s+the)\b)",
     re.I,
 )
+_RE_RANGE = re.compile(rf"\s*(?:to\s+|[-–]\s*)(?:{_NUMBER})\b", re.I)
+_RE_FIRST_WORD = re.compile(r"\s+(?:to\s+)?([a-z]+)\b", re.I)
 _RE_SHORTLY = re.compile(
-    rf"\b(?:at\s+)?(?:shortly|just)\s+(before|after)\s+({_NUMBER})\b"
-    r"(?:\s*(am|pm|a\.m\.|p\.m\.)(?!\w)|\s+o'clock\b)?"
-    r"(?!\s*(?:minutes?|hours?|days?|weeks?|months?|years?)\b|[:.]\d)",
+    rf"\b(?:at\s+)?(?:shortly|just)\s+(?P<direction>before|after)\s+(?P<hour>{_NUMBER})"
+    rf"(?:[:.](?P<minute>\d{{2}})|\s+(?P<spoken_minute>{_NUMBER})\b)?"
+    r"(?:\s*(?P<meridiem>am|pm|a\.m\.|p\.m\.)|\s+(?P<clock>o'clock))?"
+    r"(?=\s|$|[,.!?])(?![:.]\d)",
+    re.I,
+)
+# 'just after 2 weeks' or 'shortly after one of the tests' name no time
+_RE_COUNTED = re.compile(
+    r"\s*(?:minutes?|hours?|days?|weeks?|months?|years?|miles?|times|of)\b", re.I
+)
+_RE_RECURRING_TIME = re.compile(
+    rf"\b(?:daily|weekly|monthly|yearly|(?:every|each)\s+"
+    rf"(?:(?:{_NUMBER}|other)\s+)?(?:days?|weeks?|months?|years?|weekends?|"
+    rf"(?:{'|'.join(_WEEKDAYS)})s?))\b",
     re.I,
 )
 
 
-def _exact_times(text: str) -> str:
-    """Rewrite rough times into the exact ones the parser reads."""
+def _starts_task(text: str, pos: int) -> bool:
+    word = _RE_FIRST_WORD.match(text, pos)
+    return bool(word and word.group(1).lower() in BASE_VERBS)
 
-    def around(match: re.Match[str]) -> str:
-        source = match.string
-        if _RE_BEFORE_ROUGH.search(source[: match.start()]) or _RE_AFTER_ROUGH.match(
-            source, match.end()
-        ):
-            return "at "
-        return match.group(0)
 
-    def shortly(match: re.Match[str]) -> str:
-        before = match.group(1).lower() == "before"
-        hour = _number(match.group(2))
-        marker = (match.group(3) or "").lower().replace(".", "")
-        if hour > 24:
-            return match.group(0)
-        if before:
-            if hour == 12 and marker:
-                # five minutes before 12 pm is 11:55 am
-                marker = "am" if marker == "pm" else "pm"
-            hour = {0: 23, 1: 12}.get(hour, hour - 1)
-        return f"at {hour}:{55 if before else '05'} {marker}".strip()
+def _is_around_time(match: re.Match[str]) -> bool:
+    text = match.string
+    end = match.end()
+    return (
+        _number(match.group(1)) <= 24
+        and not _RE_RANGE.match(text, end)
+        and bool(
+            _RE_AFTER_ROUGH.match(text, end)
+            or (_RE_BEFORE_ROUGH.search(text[: match.start()]) and _starts_task(text, end))
+        )
+    )
 
-    return _RE_SHORTLY.sub(shortly, _RE_ROUGH_CLOCK.sub(around, text))
+
+def _is_shortly_time(match: re.Match[str]) -> bool:
+    return _number(match.group("hour")) <= 24 and not _RE_COUNTED.match(
+        match.string, match.end()
+    )
 
 
 def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
@@ -666,16 +683,25 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     Numeric dates like 3/4 are not read, as countries read them differently. Without
     a date, a time means the next time it comes up. Without a time, a day means 09:00.
     """
-    spoken = text
-    text = _exact_times(text)
+    if _RE_RECURRING_TIME.search(text) and (
+        any(_is_around_time(match) for match in _RE_ROUGH_CLOCK.finditer(text))
+        or any(_is_shortly_time(match) for match in _RE_SHORTLY.finditer(text))
+    ):
+        return None, text.strip()
     spans: list[tuple[int, int]] = []
 
     def take(pattern: re.Pattern[str]) -> re.Match[str] | None:
         """Search outside of what was already found and remember the match."""
         for match in pattern.finditer(text):
-            if not any(s < match.end() and match.start() < e for s, e in spans):
-                spans.append(match.span())
-                return match
+            start, end = match.span()
+            if any(s < end and start < e for s, e in spans):
+                continue
+            if pattern is _RE_SHORTLY and not _is_shortly_time(match):
+                continue
+            if (around := _RE_ROUGH_CLOCK.match(text, start)) and not _is_around_time(around):
+                continue
+            spans.append((start, end))
+            return match
         return None
 
     due: datetime | None = None
@@ -740,7 +766,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             due = move_to_next_day_of_month(due, month_day)
 
     if due is None:
-        return None, spoken.strip()
+        return None, text.strip()
 
     remaining = text
     for start, end in sorted(spans, reverse=True):

@@ -1039,7 +1039,7 @@ _RE_DAY_OF_MONTH = re.compile(
     r"\b(?:(?:bis\s+)?spätestens\s+|bis\s+)?(?:am|zum)\s+"
     rf"(?:(3[01]|[12]\d|0?[1-9])\.(?!\s?\d)|({_ORDINAL}))"
     r"(?=\s+(?:um|gegen|ab|an|früh|morgens|vormittags|mittags|nachmittags|abends"
-    r"|nachts)\b|\s*[,.!?]|\s*$)",
+    r"|nachts|kurz\s+(?:vor|nach))\b|\s*[,.!?]|\s*$)",
     re.IGNORECASE,
 )
 
@@ -1049,8 +1049,12 @@ def _holiday_key(name: str) -> str:
     return next(key for pattern, key in _HOLIDAYS if re.fullmatch(pattern, name, re.IGNORECASE))
 
 
-_RE_HALF = re.compile(rf"\b(?:um\s+)?halb\s+({_NUMBER})\b", re.IGNORECASE)
-_RE_QUARTER = re.compile(rf"\b(?:um\s+)?viertel\s+(vor|nach)\s+({_NUMBER})\b", re.IGNORECASE)
+_AROUND = r"(?:so\s+)?gegen\s+"
+_CLOCK_PREFIX = rf"(?:um\s+|{_AROUND})"
+_RE_HALF = re.compile(rf"\b{_CLOCK_PREFIX}?halb\s+({_NUMBER})\b", re.IGNORECASE)
+_RE_QUARTER = re.compile(
+    rf"\b{_CLOCK_PREFIX}?viertel\s+(vor|nach)\s+({_NUMBER})\b", re.IGNORECASE
+)
 # 'fünf vor eins', 'zehn nach drei', 'fünf nach halb vier' (v1.30.9)
 _MINUTE = "|".join(word for word, value in _NUMBER_WORDS.items() if 1 <= value <= 29)
 _HOUR = "|".join(word for word, value in _NUMBER_WORDS.items() if 1 <= value <= 12)
@@ -1060,7 +1064,7 @@ _RE_MINUTES = re.compile(
     re.IGNORECASE,
 )
 _RE_CLOCK = re.compile(
-    rf"\bum\s+({_NUMBER})(?:[:.](\d{{2}}))?(?:\s*uhr)?(?:\s+({_NUMBER}))?(?=\s|$|[,.])"
+    rf"\b{_CLOCK_PREFIX}({_NUMBER})(?:[:.](\d{{2}}))?(?:\s*uhr)?(?:\s+({_NUMBER}))?(?=\s|$|[,.])"
     rf"|\b({_NUMBER})(?:[:.](\d{{2}}))?\s*uhr(?:\s+({_NUMBER}))?(?=\s|$|[,.])",
     re.IGNORECASE,
 )
@@ -1093,58 +1097,77 @@ _RE_SPLIT_MINUTES = re.compile(
 )
 
 
-# 'gegen acht', 'kurz vor acht': a rough time is still a time (v1.30.26)
-_RE_ROUGH_CLOCK = re.compile(
-    rf"\b(?:so\s+)?gegen\s+(?=(?:(?:halb|viertel\s+(?:vor|nach))\s+)?(?:{_NUMBER})\b)",
-    re.IGNORECASE,
-)
-# 'Mittel gegen drei Arten Läuse' is no time: 'gegen' needs a word before it that
-# belongs to a time, or after the hour something that cannot be counted
+# 'Morgen gegen drei Mannschaften spielen' still gives only the date.
+_ROUGH_HOUR = rf"(?:(?:halb|viertel\s+(?:vor|nach))\s+)?({_NUMBER})\b"
+_RE_ROUGH_CLOCK = re.compile(rf"\b{_AROUND}{_ROUGH_HOUR}", re.IGNORECASE)
 _RE_BEFORE_ROUGH = re.compile(
     rf"(?:^|[,.]|\b(?:mich|uns|so|heute|morgen|übermorgen|wochenende|{_DAY_PART}|"
     rf"{'|'.join(_WEEKDAYS)}))\s*$",
     re.IGNORECASE,
 )
 _RE_AFTER_ROUGH = re.compile(
-    rf"(?:(?:halb|viertel\s+(?:vor|nach))\s+)?(?:{_NUMBER})"
-    rf"(?::\d{{2}}|\.\d{{2}}|\s*[,.!?]|\s*$|\s+(?:uhr|an|dass|heute|morgen|{_DAY_PART})\b)",
+    rf"(?:[:.]\d{{2}}(?!\d)|\s*[,.!?](?!\d)|\s*$|\s+(?:uhr|an|dass|heute|morgen|{_DAY_PART})\b)",
+    re.IGNORECASE,
+)
+# After a bare hour, these words can start a task without looking like a quantity.
+_RE_ROUGH_TASK = re.compile(
+    r"\s+(?:den|die|das|der|dem|mama|papa|oma|opa|müll|mittagessen|abendessen|frühstück)\b",
+    re.IGNORECASE,
+)
+_RE_NOT_BEFORE_TIME = re.compile(r"\bnicht\s*$", re.IGNORECASE)
+_RE_TIME_CORRECTION = re.compile(
+    rf"\bnicht\s+{_AROUND}{_ROUGH_HOUR}(?:[:.]\d{{2}})?(?:\s*uhr\b)?\s*,?\s+sondern\s+",
     re.IGNORECASE,
 )
 _RE_SHORTLY = re.compile(
-    rf"\b(?:um\s+)?kurz\s+(vor|nach)\s+(halb\s+)?({_NUMBER})\b(\s*uhr\b)?"
-    r"(?!\s*(?:minuten?|stunden?|tag(?:en?)?|wochen?|monat(?:en?)?|jahr(?:en?)?)\b|[:.]\d)",
+    rf"\b(?:um\s+)?kurz\s+(?P<direction>vor|nach)\s+(?P<half>halb\s+)?(?P<hour>{_NUMBER})\b"
+    rf"(?:[:.](?P<minute>\d{{2}})(?:\s*uhr\b)?|(?P<clock>\s*uhr\b)"
+    rf"(?:\s+(?P<spoken_minute>{_NUMBER})\b)?)?"
+    r"(?![:.]\d)",
+    re.IGNORECASE,
+)
+# 'kurz vor 2 Wochen Urlaub' counts something, it names no time
+_RE_COUNTED = re.compile(
+    r"\s*(?:minuten?|stunden?|tag(?:en?)?|wochen?|monat(?:en?)?|jahr(?:en?)?|"
+    r"(?:kilo)?metern?|mal)\b",
+    re.IGNORECASE,
+)
+_RE_RECURRING_TIME = re.compile(
+    rf"\b(?:täglich|wöchentlich|monatlich|jährlich|(?:jede[nmrs]?|alle)\s+"
+    rf"(?:(?:{_NUMBER})\s+)?(?:tage?|wochen?|monate?|jahre?|wochenende|"
+    rf"{'|'.join(_WEEKDAYS)}))\b",
     re.IGNORECASE,
 )
 
 
-def _exact_times(text: str) -> str:
-    """Rewrite rough times into the exact ones the parser reads.
+def _is_around_time(match: re.Match[str]) -> bool:
+    text = match.string
+    before = text[: match.start()]
+    end = match.end()
+    return (
+        _number(match.group(1)) <= 24
+        and not _RE_NOT_BEFORE_TIME.search(before)
+        and bool(
+            _RE_AFTER_ROUGH.match(text, end)
+            or (_RE_BEFORE_ROUGH.search(before) and _RE_ROUGH_TASK.match(text, end))
+        )
+    )
 
-    'gegen acht' means 'um acht', 'kurz vor' and 'kurz nach' five minutes.
-    """
 
-    def around(match: re.Match[str]) -> str:
-        source = match.string
-        if _RE_BEFORE_ROUGH.search(source[: match.start()]) or _RE_AFTER_ROUGH.match(
-            source, match.end()
-        ):
-            return "um "
-        return match.group(0)
+def _is_shortly_time(match: re.Match[str]) -> bool:
+    hour = match.group("hour").lower()
+    return (
+        hour not in {"ein", "eine", "einem", "einer"}
+        and _number(hour) <= 24
+        and not _RE_NOT_BEFORE_TIME.search(match.string[: match.start()])
+        and not _RE_COUNTED.match(match.string, match.end())
+    )
 
-    def shortly(match: re.Match[str]) -> str:
-        before = match.group(1).lower() == "vor"
-        half = match.group(2) or ""
-        hour = _number(match.group(3))
-        if hour > 24:
-            return match.group(0)
-        if hour == 0 or hour > 12:
-            # 'kurz vor 20 Uhr': written out, as the spoken form ends at twelve
-            start = hour * 60 - (30 if half else 0)
-            h, m = divmod((start - 5 if before else start + 5) % (24 * 60), 60)
-            return f"um {h:02d}:{m:02d}"
-        return f"5 {match.group(1)} {half}{hour}"
 
-    return _RE_SHORTLY.sub(shortly, _RE_ROUGH_CLOCK.sub(around, text))
+def _has_rough_time(text: str) -> bool:
+    return any(_is_around_time(match) for match in _RE_ROUGH_CLOCK.finditer(text)) or any(
+        _is_shortly_time(match) for match in _RE_SHORTLY.finditer(text)
+    )
 
 
 def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
@@ -1155,15 +1178,26 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     passed. The result carries the time zone of now.
     """
     spoken = text
-    text = _exact_times(_RE_SPLIT_MINUTES.sub(r"\1\2und\3", text))
+    if _RE_RECURRING_TIME.search(text) and _has_rough_time(text):
+        return None, text.strip()
+    text = _RE_SPLIT_MINUTES.sub(r"\1\2und\3", text)
+    correction = _RE_TIME_CORRECTION.search(text)
     spans: list[tuple[int, int]] = []
 
     def take(pattern: re.Pattern[str]) -> re.Match[str] | None:
         """Search outside of what was already found and remember the match."""
         for match in pattern.finditer(text):
-            if not any(s < match.end() and match.start() < e for s, e in spans):
-                spans.append(match.span())
-                return match
+            start, end = match.span()
+            if any(s < end and start < e for s, e in spans):
+                continue
+            if correction and correction.start() <= start < correction.end():
+                continue
+            if pattern is _RE_SHORTLY and not _is_shortly_time(match):
+                continue
+            if (around := _RE_ROUGH_CLOCK.match(text, start)) and not _is_around_time(around):
+                continue
+            spans.append((start, end))
+            return match
         return None
 
     due: datetime | None = None
@@ -1223,6 +1257,8 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     if due is None:
         return None, spoken.strip()
 
+    if correction and any(start == correction.end() for start, _end in spans):
+        spans.append(correction.span())
     remaining = text
     for start, end in sorted(spans, reverse=True):
         remaining = f"{remaining[:start]} {remaining[end:]}"
@@ -1264,9 +1300,20 @@ def _combine(
     """Add the spoken time of day to a date, which may not be known yet."""
     hour: int | None = None
     minute = 0
+    offset = timedelta()
     # 'um 03:00' or 'um 4:45' is a deliberate time, 'um 3' or 'halb drei' is not
     written_24h = False
-    if match := take(_RE_MINUTES):
+    if match := take(_RE_SHORTLY):
+        hour_text = match.group("hour")
+        hour = _number(hour_text)
+        written_24h = hour_text.startswith("0") or hour == 0 or bool(match.group("minute"))
+        minute_text = match.group("minute") or match.group("spoken_minute")
+        if match.group("half"):
+            hour, minute = (hour - 1) % 24, 30
+        elif minute_text:
+            minute = _number(minute_text)
+        offset = timedelta(minutes=-5 if match.group("direction").lower() == "vor" else 5)
+    elif match := take(_RE_MINUTES):
         minutes, before, half, base = (
             _number(match.group(1)), match.group(2).lower() == "vor",
             bool(match.group(3)), _number(match.group(4)),
@@ -1320,23 +1367,23 @@ def _combine(
         return None
     if hour is None:
         return default_due(day, _DEFAULT_DUE_TIME, now)
-    clock = time(hour % 24, minute)
+    due = datetime.combine(day or now.date(), time(hour % 24, minute), now.tzinfo) + offset
     if (
         day == now.date()
         and part is None
         and not written_24h
         and hour < 12
-        and datetime.combine(day, clock, now.tzinfo) <= now
+        and due <= now
     ):
         # 'heute um elf' said at noon means 23:00, not a time already gone
-        later = time(hour + 12, minute)
-        if datetime.combine(day, later, now.tzinfo) > now:
-            clock = later
+        later = due + timedelta(hours=12)
+        if later > now:
+            return later
     if day is None:
-        day = now.date()
-        if datetime.combine(day, clock, now.tzinfo) <= now:
-            day = day + timedelta(days=1)
-    return datetime.combine(day, clock, now.tzinfo)
+        due = datetime.combine(now.date(), due.time(), now.tzinfo)
+        if due <= now:
+            due += timedelta(days=1)
+    return due
 
 
 # A spoken date only counts when it clearly means a day; 'am morgen' or a lone
@@ -1425,7 +1472,7 @@ def extract_spoken_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         return None, text
     appointment = bool(_RE_APPOINTMENT.search(text))
     if not _RE_SPOKEN_DATE.search(text) and not (
-        appointment and _RE_SPOKEN_TIME.search(_exact_times(text))
+        appointment and (_RE_SPOKEN_TIME.search(text) or _has_rough_time(text))
     ):
         return None, text
     due, remaining = parse_due(_RE_DATE_CONNECTOR.sub("", text), now)

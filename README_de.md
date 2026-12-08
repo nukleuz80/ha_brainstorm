@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.26-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.27-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.27`** | 08.12.2026 | **🔧 Ungefähre Uhrzeiten nachgebessert.** Ein Review von v1.30.26 fand falsche Termine: *„Am 18. um kurz vor acht“* landete auf heute, *„Morgen gegen drei Mannschaften spielen“* bekam 15 Uhr, und manche Zeit sprang um zwölf Stunden. Korrekturen (*„nicht gegen acht, sondern um zehn“*), Wiederholungen und zurückgestellte Notizen stimmen jetzt auch. *„Gegen“* ist vorsichtiger: im Zweifel bleibt es Text. |
 | **`v1.30.26`** | 08.12.2026 | **🕗 Ungefähre Uhrzeiten zählen.** *„Erinnere mich gegen acht an den Müll“* und *„kurz vor acht“* ergaben keinen Termin. Jetzt meint *„gegen“* diese Uhrzeit, *„kurz vor/nach“* fünf Minuten davor oder danach. *„Mittel gegen drei Arten Läuse“* bleibt Text. |
 | **`v1.30.25`** | 08.12.2026 | **📅 „Am Wochenende“ ist Samstag.** *„Alexa, sage Brainstorm: am Wochenende Garage aufräumen“* wurde ohne Termin gespeichert. Jetzt gelten *„am Wochenende“*, *„an diesem/dieses Wochenende“* und *„nächstes Wochenende“* (englisch *„on the weekend“*, *„this/next weekend“*) als kommender Samstag um 9 Uhr, mit Uhrzeit wie *„um zehn Uhr“* zu dieser Zeit; am Wochenende selbst gesagt ist es heute (ist die Uhrzeit schon vorbei, der nächste passende Tag), „nächstes Wochenende“ dann das folgende. *„Übers Wochenende“* oder *„jedes Wochenende“* bleibt Text. |
 | **`v1.30.24`** | 07.12.2026 | **✋ „Nein stopp, bitte“ bricht auch ab.** Seit v1.30.23 notiert ein Satz, der mit „nein stopp“ oder „vergiss es“ endet, nichts – mit einem Höflichkeitswort dahinter (*„… nein stopp, bitte“*, *„… vergiss es, danke“*) wurde er aber doch gespeichert. „Bitte“, „danke“, „vielen Dank“ oder „bitte schön“ (englisch „please“, „thanks“, „thank you“) nach dem Abbruch stören jetzt nicht mehr, und „nein, bitte stopp“ bricht ebenfalls ab. Eine Notiz wie „Milch kaufen bitte“ bleibt eine Notiz. |
 | **`v1.30.23`** | 06.12.2026 | **✋ „Nein, stopp“ am Satzende notiert nichts.** *„Alexa, sage Brainstorm: Milch kaufen … nein, stopp“* – Alexa bricht nur bei einem alleinstehenden „Stopp“ ab, deshalb wurde der ganze Satz samt „nein stopp“ als Notiz gespeichert. Endet ein Satz mit „nein stopp“, „stopp stopp“, „nein abbrechen“ oder „vergiss es“, wird er jetzt verworfen – keine Notiz, keine Erinnerung, nichts abgehakt – und Alexa sagt *„Okay, abgebrochen.“* Hatte Alexa schon „notiert“ geantwortet, zeigt eine Benachrichtigung den verworfenen Satz. Ein „Stopp“ mitten in der Notiz („Stoppschild reparieren“) bleibt. |
-| **`v1.30.22`** | 04.12.2026 | **📖 Listenfrage liest vor statt Notiz.** *„Alexa, sage Brainstorm: Was steht auf meiner Liste Alltag?“* kam als freier Satz an und wurde als neue Notiz in genau dieser Liste gespeichert. Fragen wie *„Was steht auf …“*, *„Was ist auf …“* oder *„Was gibt es in …“* mit dem Namen einer vorhandenen Liste lesen diese Liste jetzt vor (englisch: *„What's on my list …“*). Nennt der Satz keine vorhandene Liste, bleibt er eine Notiz, damit nichts verloren geht. |
 
 ---
 
