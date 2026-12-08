@@ -578,6 +578,11 @@ async def test_echo_selection_applies_to_skill(
     assert await response.json() == {"silent": True}
     assert not entry.runtime_data.ideas
 
+    response = await _post(
+        hass_client_no_auth, entry, _capture_payload("kellerlicht dimmen nein stopp")
+    )
+    assert await response.json() == {"silent": True}
+
 
 async def test_list_question_reads_the_list_instead_of_noting_it(
     hass: HomeAssistant,
@@ -1310,6 +1315,46 @@ async def test_unplaced_sentence_is_answered_at_once_and_stored_later(
     assert idea["text"].lower().startswith("duschgel")
     assert idea["device"] == ECHO_NAME
     assert idea["source"] == "alexa_skill"
+
+
+@pytest.mark.parametrize("action", ["capture", "remind", "done"])
+async def test_unknown_echo_aborts_at_once_and_claims_its_history(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+    action: str,
+) -> None:
+    """An abort answers immediately and leaves the other Echo's fallback waiting."""
+    entry = await _setup_skill(hass, setup_entry)
+    store = entry.runtime_data
+    skill = store.alexa_skill
+    _add_echo(hass)
+    _add_echo(hass, "media_player.echo_bad", "Echo Bad")
+
+    await _post(hass_client_no_auth, entry, _fallback_payload())
+    with patch.object(skill, "_async_resolve_echo", side_effect=AssertionError):
+        response = await _post(
+            hass_client_no_auth,
+            entry,
+            _capture_payload(
+                "milch kaufen nein stopp",
+                device_id="amzn1.ask.device.bathroom",
+                action=action,
+            ),
+        )
+    assert (await response.json())["speech"] == "Okay, abgebrochen."
+    assert skill.last_unknown_device is None
+    assert not store.ideas
+
+    # Older Alexa Media sends the summary without a response to match against.
+    _alexa_event(hass, "sage brainstorm milch kaufen nein stopp", name="Echo Bad")
+    _alexa_event(hass, "sage brainstorm fenster putzen")
+    await hass.async_block_till_done()
+
+    assert skill.known_device_names() == {"Echo Bad"}
+    assert [(idea["text"], idea["device"]) for idea in store.ideas] == [
+        ("Fenster putzen", ECHO_NAME)
+    ]
 
 
 async def test_unplaced_sentence_in_open_session_uses_its_own_answer(
