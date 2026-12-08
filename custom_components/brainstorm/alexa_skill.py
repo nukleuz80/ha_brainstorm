@@ -857,17 +857,17 @@ class AlexaSkill:
             return
         await self._async_capture(sentence, self._echo_from_name(name), None, pack)
 
-    async def _async_resolve_echo(
+    def _track_echo(
         self, device_id: str | None, text: str
     ) -> tuple[EchoDevice | None, _PendingRequest | None]:
-        """Return the Echo of a request, waiting for it only if it is still unknown."""
+        """Use a recent history entry or track the request for a later one."""
         if not device_id:
             return None, None
 
         # A name chosen by the user needs no confirmation from the Alexa history
         known = self._devices.get(device_id)
         if known is not None and known.get("custom"):
-            return EchoDevice(str(known["name"])), None
+            return self._known_echo(device_id), None
 
         now = time.monotonic()
         for entry in self._recent_events:
@@ -880,15 +880,19 @@ class AlexaSkill:
                 self._async_learn_device(device_id, echo)
                 return echo, None
 
+        echo = self._known_echo(device_id)
         pending = _PendingRequest(
-            device_id, text, self.hass.loop.create_future()
+            device_id, text, self.hass.loop.create_future(), used_device=echo
         )
         self._pending.append(pending)
-        if known := self._devices.get(device_id):
-            # The name may have changed since Alexa reported this Echo
-            name = str(known["name"])
-            echo = self._echo_from_name(name)
-            pending.used_device = echo
+        return echo, pending
+
+    async def _async_resolve_echo(
+        self, device_id: str | None, text: str
+    ) -> tuple[EchoDevice | None, _PendingRequest | None]:
+        """Return the Echo of a request, waiting for it only if it is still unknown."""
+        echo, pending = self._track_echo(device_id, text)
+        if echo is not None or pending is None:
             return echo, pending
 
         try:
@@ -897,7 +901,7 @@ class AlexaSkill:
             )
         except TimeoutError:
             self.last_unknown_device = {
-                "device_id": device_id,
+                "device_id": pending.device_id,
                 "time": dt_util.now().strftime("%d.%m.%Y %H:%M:%S"),
                 "idea_id": None,
             }
@@ -1280,20 +1284,32 @@ class AlexaSkill:
         buffered: bool = False,
     ) -> web.Response:
         """Answer one validated request of the linked skill."""
+        aborted = action in (ACTION_REMIND, ACTION_DONE, ACTION_CAPTURE) and breaks_off(
+            text, pack
+        )
         if buffered or action in (ACTION_DISPLAY_DONE, ACTION_FALLBACK):
             # None of these has a sentence to match against the Alexa history,
             # a sentence kept by the skill is long gone from it
             echo, pending = self._known_echo(device_id), None
+        elif aborted:
+            # Claim the history entry before a concurrent fallback can use it.
+            echo, pending = self._track_echo(device_id, text)
         else:
             echo, pending = await self._async_resolve_echo(device_id, text)
 
         # An unknown Echo is let through, so that an idea never gets lost
         allowed = self._ideas.allowed_echos
         if allowed and echo and echo.entity_id and echo.entity_id not in allowed:
-            if pending is not None:
+            if pending is not None and not aborted:
                 pending.future.cancel()
                 self._pending.remove(pending)
             return web.json_response({"silent": True})
+
+        if aborted:
+            # Nothing is noted; the pending request stays, so that it takes
+            # its own history entry
+            _LOGGER.info("Ignoring %r, the sentence was broken off", text)
+            return self._speech(pack.msg("skill_aborted"))
 
         voice_user = self._ideas.voice_user_for(echo.name if echo else None)
 
@@ -1327,13 +1343,6 @@ class AlexaSkill:
             return self._read(
                 self._category_from_speech(text), wants_display, voice_user, pack
             )
-        if action in (ACTION_REMIND, ACTION_DONE, ACTION_CAPTURE) and breaks_off(
-            text, pack
-        ):
-            # "Milch kaufen, nein stopp" was broken off, nothing is noted; the
-            # pending request stays, so that it takes its own history entry
-            _LOGGER.info("Ignoring %r, the sentence was broken off", text)
-            return self._speech(pack.msg("skill_aborted"))
         if action == ACTION_REMIND:
             return await self._async_remind(text, echo, pending, pack)
         if action == ACTION_DONE:
