@@ -1284,9 +1284,11 @@ class BrainstormStore:
             due, trigger, assignee = request.due, request.trigger, request.assignee
             work = request.text or work
         elif spoken and self._smart_formatting and self._voice_due:
-            due, remaining = pack.extract_due(work, now)
-            if due is not None:
-                work = remaining
+            spoken_due, remaining = pack.extract_due(work, now)
+            if spoken_due is not None and (
+                snoozed is None or spoken_due.date() >= date.fromisoformat(snoozed)
+            ):
+                due, work = spoken_due, remaining
         reasons: dict[str, Any] = {}
         title, category, tags, priority = self.parse_text_and_category(
             work, shopping, None, spoken=spoken, language=pack.code, reasons=reasons
@@ -2173,7 +2175,9 @@ class BrainstormStore:
             and trigger is None
         ):
             spoken_due, remaining = pack.extract_due(text.strip(), dt_util.now())
-            if spoken_due is not None:
+            if spoken_due is not None and (
+                snoozed_until is None or spoken_due.date() >= date.fromisoformat(snoozed_until)
+            ):
                 due = spoken_due
                 raw_text, text = text.strip(), remaining
             else:
