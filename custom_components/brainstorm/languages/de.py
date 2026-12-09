@@ -973,8 +973,18 @@ _RE_RELATIVE = re.compile(
 )
 _RE_DAY = re.compile(r"\b(übermorgen|morgen|heute)\b", re.IGNORECASE)
 _RE_NEXT_WEEK = re.compile(r"\b(?:nächste|kommende)\s+woche\b", re.IGNORECASE)
+# 'in einer halben Stunde', 'in anderthalb Stunden', 'in einer Viertelstunde' (v1.30.29)
+_RE_PART_HOUR = re.compile(
+    r"\bin\s+(?:(?:einer|ner)\s+(halben\s+stunde|viertel\s?stunde|dreiviertel\s?stunde)"
+    r"|(anderthalb|eineinhalb)\s+stunden)\b",
+    re.IGNORECASE,
+)
+# 'übernächsten Freitag' is a week later than 'nächsten Freitag' (v1.30.29)
 _RE_WEEKDAY = re.compile(
-    r"\b(?:am\s+|nächsten\s+|kommenden\s+)?(" + "|".join(_WEEKDAYS) + r")\b", re.IGNORECASE
+    r"\b(?:am\s+|nächsten\s+|kommenden\s+|(?:an\s+)?(diese[mn])\s+|(übernächsten)\s+)?("
+    + "|".join(_WEEKDAYS)
+    + r")\b",
+    re.IGNORECASE,
 )
 # 'am Wochenende' is the coming Saturday; 'übers Wochenende' describes the task
 _RE_WEEKEND = re.compile(
@@ -1201,7 +1211,16 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         return None
 
     due: datetime | None = None
-    if match := take(_RE_RELATIVE):
+    if match := take(_RE_PART_HOUR):
+        part_hour = (match.group(1) or match.group(2)).lower()
+        minutes = (
+            30 if part_hour.startswith("halb")
+            else 45 if part_hour.startswith("dreiviertel")
+            else 15 if part_hour.startswith("viertel")
+            else 90
+        )
+        due = now + timedelta(minutes=minutes)
+    elif match := take(_RE_RELATIVE):
         amount = _number(match.group(1))
         unit = match.group(2).lower()
         if unit.startswith("minute"):
@@ -1216,6 +1235,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         day = None
         month_day = 0
         weekend = False
+        tonight = this_day = False
         if match := take(_RE_DATE):
             day = _date_in_future(
                 now, int(match.group(1)), int(match.group(2)), match.group(3) or match.group(4)
@@ -1232,11 +1252,16 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         elif match := take(_RE_DAY):
             offset = {"heute": 0, "morgen": 1, "übermorgen": 2}[match.group(1).lower()]
             day = now.date() + timedelta(days=offset)
+            tonight = offset == 0
         elif take(_RE_NEXT_WEEK):
             day = now.date() + timedelta(days=7 - now.weekday())
         elif match := take(_RE_WEEKDAY):
-            ahead = (_WEEKDAYS.index(match.group(1).lower()) - now.weekday()) % 7
-            day = now.date() + timedelta(days=ahead or 7)
+            ahead = (_WEEKDAYS.index(match.group(3).lower()) - now.weekday()) % 7
+            # 'diesen Freitag' said on a Friday is today, 'Freitag' alone next week
+            this_day = bool(match.group(1)) and ahead == 0
+            day = now.date() + timedelta(
+                days=ahead if this_day else (ahead or 7) + (7 if match.group(2) else 0)
+            )
         elif match := take(_RE_WEEKEND):
             word = (match.group(1) or match.group(2) or "").lower()
             following = word in ("nächsten", "kommenden", "nächstes", "kommendes")
@@ -1246,7 +1271,10 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             # last: 'morgen' or 'am Montag' said in the same sentence wins
             month_day = _day_number(match.group(1) or match.group(2))
             day = next_day_of_month(now.date(), month_day)
-        due = _combine(now, day, take)
+        due = _combine(now, day, take, tonight=tonight)
+        if this_day and due is not None and due <= now:
+            # 'diesen Freitag um 8' at 10:00 on that Friday: the next one
+            due += timedelta(days=7)
         if weekend and due is not None and due <= now:
             # 'am Wochenende um 15 Uhr' on Sunday evening: that weekend is over
             due += timedelta(days=1 if now.weekday() == 5 else 6)
@@ -1296,6 +1324,8 @@ def _combine(
     now: datetime,
     day: date | None,
     take: Callable[[re.Pattern[str]], re.Match[str] | None],
+    *,
+    tonight: bool = False,
 ) -> datetime | None:
     """Add the spoken time of day to a date, which may not be known yet."""
     hour: int | None = None
@@ -1369,6 +1399,15 @@ def _combine(
         return default_due(day, _DEFAULT_DUE_TIME, now)
     due = datetime.combine(day or now.date(), time(hour % 24, minute), now.tzinfo) + offset
     if (
+        tonight
+        and part is not None
+        and part.group(1).lower().startswith("nacht")
+        and hour % 24 < 6
+        and due <= now
+    ):
+        # 'heute nacht um drei' said in the morning means the coming night (v1.30.29)
+        return due + timedelta(days=1)
+    if (
         day == now.date()
         and part is None
         and not written_24h
@@ -1392,6 +1431,7 @@ _RE_SPOKEN_DATE = re.compile(
     r"\b(?:übermorgen|heute)\b"
     r"|(?<!am )(?<!jeden )(?<!guten )(?<!den )\bmorgen\b"
     rf"|{_RE_RELATIVE.pattern}"
+    rf"|{_RE_PART_HOUR.pattern}"
     rf"|{_RE_NEXT_WEEK.pattern}"
     rf"|{_RE_WEEKEND.pattern}"
     rf"|\b(?:{'|'.join(_WEEKDAYS)})\b"
@@ -1411,7 +1451,8 @@ _RE_DATE_CONNECTOR = re.compile(
     r"\b(?:bis\s+(?:spätestens\s+)?|spätestens\s+|für\s+|ab\s+)"
     rf"(?=(?:übermorgen|heute|morgen|nächste|kommende|am\s|um\s|halb\s|viertel\s"
     rf"|(?:nächstes|kommendes|dieses)\s+wochenende"
-    rf"|dreiviertel\s|\d|{'|'.join(_WEEKDAYS)})\b"
+    rf"|dreiviertel\s|\d|übernächsten\s|(?:an\s+)?diese[mn]\s+(?:{'|'.join(_WEEKDAYS)})"
+    rf"|{'|'.join(_WEEKDAYS)})\b"
     rf"|(?:{_NUMBER})\s+uhr\b)",
     re.IGNORECASE,
 )

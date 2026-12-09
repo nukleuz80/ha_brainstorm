@@ -265,6 +265,9 @@ Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach *
 | „… nächste Woche“ | Montag nächster Woche 09:00 |
 | „… am Wochenende“, „… dieses/nächstes Wochenende“ | kommender Samstag 09:00, am Wochenende selbst heute (seit v1.30.25) |
 | „… gegen acht“, „… kurz vor/nach acht“ | 08:00, 07:55 / 08:05 (seit v1.30.26) |
+| „… übernächsten Freitag“, „… diesen / an diesem Freitag“ | Freitag in 8–14 Tagen 09:00, kommender Freitag 09:00 (am Freitag selbst heute) (seit v1.30.29) |
+| „… heute Nacht um drei“ | kommende Nacht 03:00, auch wenn es schon nach drei ist (seit v1.30.29) |
+| „… in einer halben Stunde“, „in einer Viertelstunde“, „in anderthalb Stunden“ | jetzt + 30 / 15 / 90 Minuten (seit v1.30.29) |
 | „… in 20 Minuten“, „in 2 Stunden“, „in 3 Tagen“ | jetzt + Zeitraum |
 | „… am 25.11. um 14 Uhr“ | 25.11. 14:00 |
 | „… am zweiten Dezember viertel nach drei“ | 02.12. 15:15 |

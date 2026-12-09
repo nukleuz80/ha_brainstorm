@@ -607,3 +607,106 @@ def test_weekend_connector_and_past_time(
 ) -> None:
     """Test 'bis/für' before a weekend and a weekend time already gone."""
     assert extract_spoken_due(spoken, now) == (due, text)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "due", "text"),
+    [
+        (
+            "übernächsten freitag zum zahnarzt",
+            _APPOINTMENT_NOW.replace(day=13, hour=9),
+            "zum zahnarzt",
+        ),
+        (
+            "diesen freitag party",
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "party",
+        ),
+        (
+            "heute nacht um drei aufstehen",
+            _APPOINTMENT_NOW.replace(day=4, hour=3),
+            "aufstehen",
+        ),
+        (
+            "heute nacht um elf licht aus",
+            _APPOINTMENT_NOW.replace(hour=23),
+            "licht aus",
+        ),
+        (
+            "in einer halben stunde wäsche aufhängen",
+            _APPOINTMENT_NOW.replace(minute=30),
+            "wäsche aufhängen",
+        ),
+        (
+            "in ner halben stunde wäsche aufhängen",
+            _APPOINTMENT_NOW.replace(minute=30),
+            "wäsche aufhängen",
+        ),
+        (
+            "in anderthalb stunden pizza holen",
+            _APPOINTMENT_NOW.replace(hour=8, minute=30),
+            "pizza holen",
+        ),
+        (
+            "in eineinhalb stunden pizza holen",
+            _APPOINTMENT_NOW.replace(hour=8, minute=30),
+            "pizza holen",
+        ),
+    ],
+)
+def test_week_after_next_tonight_and_half_hour(
+    spoken: str, due: datetime, text: str
+) -> None:
+    """Test 'übernächsten Freitag', 'heute nacht um drei', 'halbe Stunde' (v1.30.29)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "now", "due", "text"),
+    [
+        (
+            # Friday 10:00: 'diesen Freitag' is today
+            "diesen freitag um 18 uhr party",
+            _APPOINTMENT_NOW.replace(day=6, hour=10),
+            _APPOINTMENT_NOW.replace(day=6, hour=18),
+            "party",
+        ),
+        (
+            # Friday 10:00: like 'heute um acht', a gone morning hour is 20:00
+            "diesen freitag um 8 uhr party",
+            _APPOINTMENT_NOW.replace(day=6, hour=10),
+            _APPOINTMENT_NOW.replace(day=6, hour=20),
+            "party",
+        ),
+        (
+            # Friday 10:00: 8:00 in the morning of this Friday is gone
+            "diesen freitag um 8 uhr morgens party",
+            _APPOINTMENT_NOW.replace(day=6, hour=10),
+            _APPOINTMENT_NOW.replace(day=13, hour=8),
+            "party",
+        ),
+        (
+            "an diesem freitag party",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "party",
+        ),
+        (
+            "bis übernächsten montag steuer",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=16, hour=9),
+            "steuer",
+        ),
+    ],
+)
+def test_this_weekday_and_connector(
+    spoken: str, now: datetime, due: datetime, text: str
+) -> None:
+    """Test 'diesen Freitag' on that Friday and 'an diesem Freitag' (v1.30.29)."""
+    assert extract_spoken_due(spoken, now) == (due, text)
+
+
+def test_written_date_at_night_is_not_moved() -> None:
+    """Test that only 'heute nacht' moves a past night time to the coming night."""
+    spoken = "am 3.11. nachts um drei aufstehen"
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (None, spoken)
