@@ -260,6 +260,9 @@ A spoken sentence with a point in time gets a due date, for example after **"rem
 | "… next week" | Monday next week 09:00 |
 | "… on the weekend", "… this/next weekend" | coming Saturday 09:00, today when said on a weekend (since v1.30.25) |
 | "… around eight", "… shortly before/after eight" | 08:00, 07:55 / 08:05 (since v1.30.26) |
+| German *„übernächsten Freitag“*, *„diesen / an diesem Freitag“* | the Friday after next 09:00, the coming Friday 09:00 (today when said on a Friday) (since v1.30.29) |
+| German *„heute Nacht um drei“* | the coming night 03:00, even when it is past three already (since v1.30.29) |
+| German *„in einer halben Stunde“*, *„in einer Viertelstunde“*, *„in anderthalb Stunden“* | now + 30 / 15 / 90 minutes (since v1.30.29) |
 | "… in 20 minutes", "in 2 hours", "in 3 days" | now + that time |
 | "… on November 25 at 2 pm" | 25 Nov 14:00 |
 | "… tomorrow afternoon" | tomorrow 15:00 |
