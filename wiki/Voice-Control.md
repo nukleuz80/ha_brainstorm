@@ -159,8 +159,8 @@ With the skill Alexa answers only once. The setup is [above](#️-optional-your-
 | Reminder | "… **remind me** tomorrow at 8 to take out the bins" |
 | Complete | "… **done** take out the bins"; just "… **done**" completes the last reminder |
 | Postpone | "… **later**" moves the last reminder by one hour |
-| Cancel | End the sentence with "… **no stop**", "… **stop stop**", "… **no cancel**", "… **never mind**" or "… **no, forget it**": nothing is noted (since v1.30.23), also with "please" or "thanks" after it (since v1.30.24) |
-| Read out | "… **read**" (overview), "… **read** daily life", "… **read everything**", "… what's on my list daily life" (since v1.30.22) |
+| Cancel | End the sentence with "… **no stop**", "… **stop stop**", "… **no cancel**" or "… **no, forget it**" to cancel (since v1.30.23), also with "please" or "thanks" after it (since v1.30.24). Since v1.30.30, "**never mind**" cancels on its own or after punctuation in Alexa's transcript. "… **no never mind**" also works without punctuation. |
+| Read out | "… **read**" (overview), "… **read** daily life" or "… **read everything**". Since v1.30.30 the Alexa interaction model also includes "… **what's on my list** daily life", "… **what's on** daily life" and "… **what is on** daily life". |
 | Show (Echo Show) | "… **show my lists**", "… **show** daily life" |
 | Show the mind map (Echo Show) | "… **show the mind map** house and garden", "… **show the mind map**" (since v1.17.0) |
 | Free sentence | "… we are out of shower gel" → Alexa says "Okay, noted", the note follows a few seconds later from the Alexa history |

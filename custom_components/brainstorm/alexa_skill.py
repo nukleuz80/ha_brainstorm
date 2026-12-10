@@ -390,10 +390,17 @@ def is_show_command(sentence: str, pack: LanguagePack) -> bool:
     return not rest or wants_mindmap(rest, pack) or any(w in lists for w in words[1:])
 
 
+_QUESTION_SEPARATORS = r"[\s.!?,;:\u2013\u2014]"
+_NEVER_MIND = re.compile(
+    rf"\bnever{_QUESTION_SEPARATORS}+(?:-{_QUESTION_SEPARATORS}+)?mind\b",
+    re.IGNORECASE,
+)
+
+
 def _question_words(text: str, fillers: set[str]) -> str:
     """Lower a sentence or list name to its words, without fillers and apostrophes."""
     text = text.casefold().replace("’", "").replace("'", "").replace("&", " & ")
-    words = re.split(r"[\s.!?,;:\u2013\u2014]+", text)
+    words = re.split(rf"{_QUESTION_SEPARATORS}+", text)
     return " ".join(w for w in words if w and w != "-" and w not in fillers)
 
 
@@ -413,11 +420,23 @@ def breaks_off(sentence: str, pack: LanguagePack) -> bool:
             if spoken.endswith(" " + word):
                 spoken = spoken[: -len(word) - 1]
                 trimmed = True
-    return any(
-        spoken == phrase or spoken.endswith(" " + phrase)
-        for phrase in pack.msg("skill_abort_endings").split("|")
-        if phrase
-    )
+    for phrase in pack.msg("skill_abort_endings").split("|"):
+        if not phrase:
+            continue
+        if spoken == phrase:
+            return True
+        if spoken.endswith(" " + phrase):
+            if phrase != "never mind":
+                return True
+            # A title can end in "Never Mind, please". For the bare phrase,
+            # look for a break before "never mind", even after trimming "please".
+            transcript = sentence.replace("’", "").replace("'", "")
+            matches = list(_NEVER_MIND.finditer(transcript))
+            if matches and transcript[: matches[-1].start()].rstrip().endswith(
+                (",", ".", "!", "?", ";", ":", "–", "—")
+            ):
+                return True
+    return False
 
 
 def read_question(
@@ -538,7 +557,8 @@ def sentence_after_invocation(summary: str) -> str:
 def _is_same_sentence(text: str, summary: str) -> bool:
     """Return whether the Alexa history entry belongs to the skill's text."""
     normalized = _normalize(summary)
-    return "brainstorm" in normalized and _normalize(text) in normalized
+    words = _normalize(text)
+    return bool(words) and "brainstorm" in normalized and words in normalized
 
 
 @dataclass
@@ -549,7 +569,7 @@ class EchoDevice:
     entity_id: str | None = None
 
 
-@dataclass
+@dataclass(eq=False)
 class _PendingRequest:
     """A skill request that is waiting for its Alexa history entry."""
 
@@ -559,6 +579,9 @@ class _PendingRequest:
     created: float = field(default_factory=time.monotonic)
     idea_id: str | None = None
     used_device: EchoDevice | None = None
+    aborted: bool = False
+    unknown: dict[str, str | None] | None = None
+    expiry: asyncio.TimerHandle | None = field(default=None, init=False)
 
 
 @dataclass
@@ -659,9 +682,8 @@ class AlexaSkill:
             webhook.async_unregister(self.hass, self._webhook_id)
             self._unsub_events()
             self._active = False
-        for pending in self._pending:
-            pending.future.cancel()
-        self._pending.clear()
+        for pending in tuple(self._pending):
+            self._cancel_pending(pending)
         for fallback in self._fallbacks:
             fallback.future.cancel()
         self._fallbacks.clear()
@@ -750,36 +772,75 @@ class AlexaSkill:
         response = str(event.data.get("response") or "")
         if not name:
             return
-        mentions_skill = "brainstorm" in _normalize(summary)
+        normalized = _normalize(summary)
+        mentions_skill = "brainstorm" in normalized
+
+        # A fallback reply identifies its own entry even if another request's
+        # shorter slot text also appears in the transcript.
+        if response and self._async_answer_fallback(
+            name, summary, response, mentions_skill
+        ):
+            return
 
         now = time.monotonic()
-        self._pending = [
-            pending
-            for pending in self._pending
-            if now - pending.created < ALEXA_EVENT_MAX_AGE_SECONDS
-        ]
-        pending = (
-            next((p for p in self._pending if _is_same_sentence(p.text, summary)), None)
-            if mentions_skill
-            else None
+        pending = max(
+            (
+                p
+                for p in self._pending
+                if now - p.created < ALEXA_EVENT_MAX_AGE_SECONDS
+                and (
+                    _is_same_sentence(p.text, summary)
+                    or (
+                        p.aborted
+                        and not mentions_skill
+                        and _normalize(p.text) == normalized
+                        and (p.used_device is None or p.used_device.name == name)
+                    )
+                )
+            ),
+            key=lambda p: (
+                p.used_device is not None and p.used_device.name == name,
+                len(p.text),
+            ),
+            default=None,
         )
         if pending is None:
-            answered = self._async_answer_fallback(
-                str(name), summary, response, mentions_skill
+            answered = not response and self._async_answer_fallback(
+                name, summary, response, mentions_skill
             )
             if mentions_skill and not answered:
                 self._recent_events.append((now, name, summary))
             return
 
-        self._pending.remove(pending)
+        self._remove_pending(pending)
         echo = self._echo_from_name(name)
+        known = self._devices.get(pending.device_id)
+        if known is not None and known.get("custom"):
+            echo = EchoDevice(str(known["name"]))
         self._async_learn_device(pending.device_id, echo)
         unknown = self.last_unknown_device
         if unknown is not None and unknown.get("device_id") == pending.device_id:
             self.last_unknown_device = None
-        if not pending.future.done():
-            pending.future.set_result(echo)
-        # The idea was stored before Alexa reported the Echo, or with an outdated one
+        pending.future.set_result(echo)
+        self._update_pending_idea_echo(pending, echo)
+
+    def _remove_pending(self, pending: _PendingRequest) -> None:
+        """Stop matching this request and release its expiry timer."""
+        self._pending.remove(pending)
+        if pending.expiry is not None:
+            pending.expiry.cancel()
+            pending.expiry = None
+
+    @callback
+    def _cancel_pending(self, pending: _PendingRequest) -> None:
+        """Discard an expired or rejected request."""
+        self._remove_pending(pending)
+        pending.future.cancel()
+
+    def _update_pending_idea_echo(
+        self, pending: _PendingRequest, echo: EchoDevice
+    ) -> None:
+        """Backfill the device once both the stored idea and the Echo are known."""
         if pending.idea_id and (
             pending.used_device is None or pending.used_device.name != echo.name
         ):
@@ -900,33 +961,47 @@ class AlexaSkill:
         await self._async_capture(sentence, self._echo_from_name(name), None, pack)
 
     def _track_echo(
-        self, device_id: str | None, text: str
+        self, device_id: str | None, text: str, *, aborted: bool = False
     ) -> tuple[EchoDevice | None, _PendingRequest | None]:
         """Use a recent history entry or track the request for a later one."""
         if not device_id:
             return None, None
 
-        # A name chosen by the user needs no confirmation from the Alexa history
+        echo = self._known_echo(device_id)
+        # A manual name needs no confirmation and an empty slot cannot identify
+        # a particular sentence in the Alexa history.
         known = self._devices.get(device_id)
-        if known is not None and known.get("custom"):
-            return self._known_echo(device_id), None
+        if not _normalize(text) or (known is not None and known.get("custom")):
+            return echo, None
 
         now = time.monotonic()
-        for entry in self._recent_events:
-            if (
-                now - entry[0] < ALEXA_EVENT_MAX_AGE_SECONDS
+        entry = max(
+            (
+                entry
+                for entry in self._recent_events
+                if now - entry[0] < ALEXA_EVENT_MAX_AGE_SECONDS
                 and _is_same_sentence(text, entry[2])
-            ):
-                self._recent_events.remove(entry)
-                echo = self._echo_from_name(entry[1])
-                self._async_learn_device(device_id, echo)
-                return echo, None
+            ),
+            key=lambda entry: echo is not None and entry[1] == echo.name,
+            default=None,
+        )
+        if entry is not None:
+            self._recent_events.remove(entry)
+            echo = self._echo_from_name(entry[1])
+            self._async_learn_device(device_id, echo)
+            return echo, None
 
-        echo = self._known_echo(device_id)
         pending = _PendingRequest(
-            device_id, text, self.hass.loop.create_future(), used_device=echo
+            device_id,
+            text,
+            self.hass.loop.create_future(),
+            used_device=echo,
+            aborted=aborted,
         )
         self._pending.append(pending)
+        pending.expiry = self.hass.loop.call_later(
+            ALEXA_EVENT_MAX_AGE_SECONDS, self._cancel_pending, pending
+        )
         return echo, pending
 
     async def _async_resolve_echo(
@@ -942,12 +1017,20 @@ class AlexaSkill:
                 asyncio.shield(pending.future), DEVICE_WAIT_SECONDS
             )
         except TimeoutError:
-            self.last_unknown_device = {
+            if pending.future.done():
+                return pending.future.result(), None
+            # A second request may have learned this Echo while we were waiting.
+            if known := self._known_echo(pending.device_id):
+                pending.used_device = known
+                return known, pending
+            pending.unknown = self.last_unknown_device = {
                 "device_id": pending.device_id,
                 "time": dt_util.now().strftime("%d.%m.%Y %H:%M:%S"),
                 "idea_id": None,
             }
             await self._async_save()
+            if pending.future.done() and not pending.future.cancelled():
+                return pending.future.result(), None
             return None, pending
         return echo, None
 
@@ -1053,10 +1136,13 @@ class AlexaSkill:
 
         if pending is not None:
             pending.idea_id = idea.get("id")
+            if pending.future.done() and not pending.future.cancelled():
+                echo = pending.future.result()
+                self._update_pending_idea_echo(pending, echo)
             if (
                 echo is None
                 and self.last_unknown_device is not None
-                and self.last_unknown_device["device_id"] == pending.device_id
+                and self.last_unknown_device is pending.unknown
             ):
                 self.last_unknown_device["idea_id"] = idea.get("id")
                 await self._async_save()
@@ -1358,7 +1444,7 @@ class AlexaSkill:
             echo, pending = self._known_echo(device_id), None
         elif aborted:
             # Claim the history entry before a concurrent fallback can use it.
-            echo, pending = self._track_echo(device_id, text)
+            echo, pending = self._track_echo(device_id, text, aborted=True)
         else:
             echo, pending = await self._async_resolve_echo(device_id, text)
 
@@ -1366,13 +1452,10 @@ class AlexaSkill:
         allowed = self._ideas.allowed_echos
         if allowed and echo and echo.entity_id and echo.entity_id not in allowed:
             if pending is not None and not aborted:
-                pending.future.cancel()
-                self._pending.remove(pending)
+                self._cancel_pending(pending)
             return web.json_response({"silent": True})
 
         if aborted:
-            # Nothing is noted; the pending request stays, so that it takes
-            # its own history entry
             _LOGGER.info("Ignoring %r, the sentence was broken off", text)
             return self._speech(pack.msg("skill_aborted"))
 

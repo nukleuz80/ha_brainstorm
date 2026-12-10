@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.30-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.31-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.31`** | 10.12.2026 | **✋ Abbruch und Listenfragen per Alexa.** „Never mind“ bricht allein oder nach Satzzeichen ab, Titel wie „Buy the CD Never Mind“ werden weiter gespeichert. Die deutschen und englischen Alexa-Modelle verstehen mehr Arten zu fragen, was auf einer Liste steht („was steht auf …“). Späte und überlappende Alexa-Verlaufseinträge werden zuverlässiger zugeordnet. |
 | **`v1.30.30`** | 10.12.2026 | **🗓️ Wochentag mit Tageszeit in einem Wort.** *„Am Montagabend Sport“*, *„Freitagnachmittag Kuchen backen“* oder *„Sonntagmorgen joggen“* bekamen keinen Termin, *„übernächste Woche“* wurde nicht erkannt, *„nächste Woche Freitag“* landete auf Montag, *„heute in einer Woche“* ließ „heute“ im Text und *„in 2 Wochen am Freitag“* wurde zum Dienstag/Donnerstag mit „Freitag“ im Text. Jetzt gilt jeweils der gemeinte Tag mit der passenden Uhrzeit. |
 | **`v1.30.29`** | 09.12.2026 | **🗓️ Mehr Zeitangaben verstanden.** *„Übernächsten Freitag zum Zahnarzt“* wurde zum kommenden Freitag, *„diesen Freitag Party“* ließ „diesen“ im Text stehen, *„heute Nacht um drei aufstehen“* bekam morgens gar keinen Termin und *„in einer halben Stunde Wäsche aufhängen“* blieb ganz ohne Erinnerung. Jetzt zählt *übernächsten* eine Woche dazu, *heute Nacht um drei* meint die kommende Nacht, und *eine halbe Stunde*, *eine Viertel-* bzw. *Dreiviertelstunde* sowie *anderthalb/eineinhalb Stunden* werden erkannt. |
 | **`v1.30.28`** | 09.12.2026 | **✋ Abbruch wird sofort beantwortet.** *„… nein stopp“* an einem Echo, das Brainstorm noch nicht kennt, ließ Alexa erst auf den Alexa-Verlauf warten, bevor *„Okay, abgebrochen.“* kam. Jetzt kommt die Antwort sofort; der Verlaufseintrag des verworfenen Satzes wird trotzdem abgefangen, damit ihn keine andere Anfrage bekommt. |

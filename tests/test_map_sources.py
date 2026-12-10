@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -240,8 +241,10 @@ async def test_websocket_map_from_a_page_and_an_attachment(
     hass_ws_client: WebSocketGenerator,
     aioclient_mock: AiohttpClientMocker,
     public_dns: Any,
+    tmp_path: Path,
 ) -> None:
     """The page text goes into the prompt, a PDF attachment as well."""
+    hass.config.config_dir = str(tmp_path)
     assert await async_setup_component(hass, "websocket_api", {})
     calls = _register_ai(hass, "Sommerfest\n  - Grill")
     entry = await setup_entry(options=AI_OPTIONS)

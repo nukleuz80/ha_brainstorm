@@ -187,7 +187,7 @@ Mit dem Skill antwortet Alexa nur einmal. Die Einrichtung steht [oben](#variante
 | Liste zeigen (Echo Show) | „… **zeige meine Listen**“, „… **zeige** Einkaufen“ |
 | Mindmap zeigen (Echo Show) | „… **zeig mir die Mindmap** Haus und Garten“, „… **zeige die Mindmap**“ (seit v1.17.0) |
 | Abbrechen | Satz mit „… **nein stopp**“, „… **stopp stopp**“, „… **nein abbrechen**“ oder „… **vergiss es**“ beenden: nichts wird notiert oder abgehakt (seit v1.30.23), auch mit „bitte“ oder „danke“ dahinter (seit v1.30.24) |
-| Vorlesen | „… **Ansage**“, „… **lies** Haus und Garten“, „… **Kategorie** Projekte“, „… **alles vorlesen**“, „… was steht auf meiner Liste Alltag“ (seit v1.30.22) |
+| Vorlesen | „… **Ansage**“, „… **lies** Haus und Garten“, „… **Kategorie** Projekte“ oder „… **alles vorlesen**“. Das Alexa-Sprachmodell enthält seit v1.30.30 auch „… **was steht auf meiner Liste** Alltag“, „… **was steht auf** Alltag“ und „… **was ist auf** Alltag“. |
 | Freier Satz | „… Duschgel ist alle“ → Alexa sagt „Okay, notiert“, der Eintrag kommt wenige Sekunden später aus dem Alexa-Verlauf |
 
 > [!TIP]
