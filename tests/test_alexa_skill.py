@@ -540,6 +540,37 @@ async def test_late_echo_is_added_and_idea_never_lost(
     assert entry.runtime_data.alexa_skill._devices[DEVICE_ID]["entity_id"] == ECHO_ENTITY  # noqa: SLF001
 
 
+async def test_echo_arriving_during_capture_is_added_to_the_idea(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """A history event can arrive while saving the idea after the Echo wait."""
+    entry = await _setup_skill(hass, setup_entry)
+    _add_echo(hass)
+    store = entry.runtime_data
+    add_idea = store.async_add_idea
+
+    async def add_with_history(**kwargs: Any) -> dict[str, Any]:
+        assert kwargs["device"] is None
+        _alexa_event(hass, "sage brainstorm notiere kellerlicht dimmen")
+        await asyncio.sleep(0)
+        assert not store.alexa_skill._pending
+        return await add_idea(**kwargs)
+
+    with (
+        patch.object(alexa_skill, "DEVICE_WAIT_SECONDS", 0),
+        patch.object(store, "async_add_idea", side_effect=add_with_history),
+    ):
+        response = await _post(hass_client_no_auth, entry, _capture_payload())
+    assert response.status == 200
+    await hass.async_block_till_done()
+
+    assert store.ideas[0]["device"] == ECHO_NAME
+    assert store.alexa_skill.last_request["device"] == ECHO_NAME
+    assert store.alexa_skill.last_unknown_device is None
+
+
 async def test_unrelated_sentence_is_not_learned(
     hass: HomeAssistant,
     setup_entry: SetupEntry,
@@ -1356,6 +1387,120 @@ async def test_unknown_echo_aborts_at_once_and_claims_its_history(
     ]
 
 
+@pytest.mark.parametrize("unload", [False, True])
+async def test_abort_releases_pending_request_without_history(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    unload: bool,
+) -> None:
+    """An abort reservation is released at expiry or when the skill stops."""
+    entry = await _setup_skill(hass, setup_entry)
+    skill = entry.runtime_data.alexa_skill
+    with patch.object(
+        alexa_skill, "ALEXA_EVENT_MAX_AGE_SECONDS", 30 if unload else 0.02
+    ):
+        response = await skill._async_handle_action(
+            "capture", "milch kaufen nein stopp", DEVICE_ID, False, GERMAN
+        )
+    assert json.loads(response.body)["speech"] == "Okay, abgebrochen."
+    (pending,) = skill._pending
+    expiry = pending.expiry
+
+    if unload:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+    else:
+        await asyncio.sleep(0.05)
+
+    assert not skill._pending
+    assert pending.future.cancelled()
+    assert expiry is not None and expiry.cancelled()
+
+
+async def test_empty_slot_keeps_the_older_history_fallback_available(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """An empty Done slot cannot identify somebody else's history entry."""
+    entry = await _setup_skill(hass, setup_entry)
+    _add_echo(hass)
+    await _post(hass_client_no_auth, entry, _fallback_payload())
+    with patch.object(alexa_skill, "DEVICE_WAIT_SECONDS", 0):
+        response = await _post(
+            hass_client_no_auth, entry, _capture_payload("", action="done")
+        )
+    assert response.status == 200
+    _alexa_event(hass, "sage brainstorm fenster putzen")
+    await hass.async_block_till_done()
+
+    assert [idea["text"] for idea in entry.runtime_data.ideas] == ["Fenster putzen"]
+    assert not entry.runtime_data.alexa_skill.known_device_names()
+
+
+async def test_same_abort_from_two_known_echos_matches_the_reporting_echo(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """Identical slots from two Echos can reach the history in reverse order."""
+    entry = await _setup_skill(hass, setup_entry)
+    skill = entry.runtime_data.alexa_skill
+    _add_echo(hass)
+    _add_echo(hass, "media_player.echo_bad", "Echo Bad")
+    bathroom = "amzn1.ask.device.bathroom"
+
+    _alexa_event(hass, "sage brainstorm notiere kellerlicht dimmen")
+    await _post(hass_client_no_auth, entry, _capture_payload())
+    _alexa_event(hass, "sage brainstorm notiere seife kaufen", name="Echo Bad")
+    await _post(
+        hass_client_no_auth, entry, _capture_payload("seife kaufen", device_id=bathroom)
+    )
+
+    abort_text = "milch kaufen nein stopp"
+    await _post(hass_client_no_auth, entry, _capture_payload(abort_text))
+    await _post(
+        hass_client_no_auth, entry, _capture_payload(abort_text, device_id=bathroom)
+    )
+    _alexa_event(hass, f"sage brainstorm {abort_text}", name="Echo Bad")
+    _alexa_event(hass, f"sage brainstorm {abort_text}")
+    await hass.async_block_till_done()
+
+    assert not skill._pending
+    assert skill._known_echo(DEVICE_ID).name == ECHO_NAME
+    assert skill._known_echo(bathroom).name == "Echo Bad"
+
+
+async def test_abort_and_fallback_in_an_open_session_keep_their_own_history(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """An explicit fallback reply and a bare abort transcript identify two entries."""
+    entry = await _setup_skill(hass, setup_entry)
+    skill = entry.runtime_data.alexa_skill
+    _add_echo(hass)
+    await _post(hass_client_no_auth, entry, _fallback_payload())
+    abort_text = "milch kaufen nein stopp"
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        _capture_payload(abort_text, device_id="amzn1.ask.device.bathroom"),
+    )
+    assert (await response.json())["speech"] == "Okay, abgebrochen."
+
+    _alexa_event(
+        hass, f"sage brainstorm {abort_text} war der Beispielsatz", response=LATER
+    )
+    _alexa_event(hass, abort_text, name="Echo Bad")
+    await hass.async_block_till_done()
+
+    assert not skill._pending
+    assert skill.known_device_names() == {"Echo Bad"}
+    assert [idea["text"] for idea in entry.runtime_data.ideas] == [
+        "Milch kaufen nein stopp war der Beispielsatz"
+    ]
+
+
 async def test_unplaced_sentence_broken_off_is_not_stored(
     hass: HomeAssistant,
     setup_entry: SetupEntry,
@@ -1691,7 +1836,10 @@ def test_english_spoken_abort() -> None:
     pack = get_pack("en")
     for sentence in (
         "buy milk no stop",
+        "never mind",
         "call the plumber, never mind",
+        "call the plumber, never, mind",
+        "call the plumber no never mind please",
         "wash the car, no, forget it",
         "clean the shed stop stop",
     ):
@@ -1703,6 +1851,9 @@ def test_english_spoken_abort() -> None:
         "call the dentist, don't forget it",
         "remember the keys, do not forget that",
         "buy Nirvana Nevermind",
+        "buy the CD Never Mind",
+        "buy the cd never mind please",
+        "replace the old track, never mind, with never, mind",
         "call the gym and cancel that",
     ):
         assert not alexa_skill.breaks_off(sentence, pack), sentence
@@ -1739,6 +1890,27 @@ def test_spoken_abort_with_a_polite_word_after_it() -> None:
             assert alexa_skill.breaks_off(sentence, pack), sentence
         for sentence in notes:
             assert not alexa_skill.breaks_off(sentence, pack), sentence
+
+
+async def test_english_title_is_captured(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """A note with the title Never Mind survives an English skill request."""
+    entry = await _setup_skill(hass, setup_entry)
+    response = await _post(
+        hass_client_no_auth,
+        entry,
+        {
+            "application_id": SKILL_ID,
+            "text": "Buy the CD Never Mind, please",
+            "locale": "en-US",
+        },
+    )
+    assert (await response.json())["speech"].startswith("Saved")
+    [idea] = entry.runtime_data.ideas
+    assert "never mind" in idea["text"].lower()
 
 
 async def test_spoken_abort_with_a_polite_word_answers_cancelled(

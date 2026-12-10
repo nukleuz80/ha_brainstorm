@@ -1116,6 +1116,9 @@ INTERACTION_MODEL: dict = {
                         "read {category}",
                         "read out {category}",
                         "category {category}",
+                        "what's on {category}",
+                        "what's on my list {category}",
+                        "what is on {category}",
                     ],
                 },
                 {"name": "AMAZON.CancelIntent", "samples": []},
@@ -1289,7 +1292,7 @@ MESSAGES: dict[str, str] = {
     # Endings that break a sentence off; "stop" alone stays a word of the note,
     # "forget it" alone too ("don't forget it")
     "skill_abort_endings": (
-        "no stop|stop stop|no cancel|never mind|no forget it|stop forget it|"
+        "no stop|stop stop|no cancel|never mind|no never mind|no forget it|stop forget it|"
         "no please stop"
     ),
     "skill_abort_polite": (

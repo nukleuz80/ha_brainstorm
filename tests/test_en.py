@@ -391,7 +391,26 @@ def test_every_voice_model_fits_the_skill_code(pack: Any) -> None:
     assert [intent["name"] for intent in model["intents"]] == [
         intent["name"] for intent in german["intents"]
     ]
-    samples = [sample for intent in model["intents"] for sample in intent["samples"]]
+    read_questions = {
+        "de": {
+            "was steht auf {category}",
+            "was steht auf meiner liste {category}",
+            "was ist auf {category}",
+        },
+        "en": {
+            "what's on {category}",
+            "what's on my list {category}",
+            "what is on {category}",
+        },
+    }
+    read = next(intent for intent in model["intents"] if intent["name"] == "ReadIdeasIntent")
+    assert read_questions[pack.code] <= set(read["samples"])
+    assert read["slots"] == [{"name": "category", "type": "AMAZON.SearchQuery"}]
+    samples = [
+        sample.replace("{category}", "{text}")
+        for intent in model["intents"]
+        for sample in intent["samples"]
+    ]
     assert len(samples) == len(set(samples))
     for intent in model["intents"]:
         if not intent["name"].startswith("AMAZON."):
