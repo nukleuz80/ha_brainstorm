@@ -283,6 +283,9 @@ Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach *
 | „… übermorgen früh“ | übermorgen 08:00 |
 | „… am Freitag um halb neun“ | Freitag 08:30 |
 | „… nächste Woche“ | Montag nächster Woche 09:00 |
+| „… übernächste Woche“, „… nächste Woche Freitag“ | Montag in zwei Wochen 09:00, Freitag nächster Woche 09:00 (seit v1.30.30) |
+| „… am Montagabend“, „… Freitagnachmittag“, „… Sonntagmorgen“ | Montag 19:00, Freitag 15:00, Sonntag 08:00 (seit v1.30.30) |
+| „… heute/morgen in einer Woche“, „… in 2 Wochen am Freitag“ | in 7 bzw. 8 Tagen, der Freitag in jener Woche (seit v1.30.30) |
 | „… am Wochenende“, „… dieses/nächstes Wochenende“ | kommender Samstag 09:00, am Wochenende selbst heute (seit v1.30.25) |
 | „… gegen acht“, „… kurz vor/nach acht“ | 08:00, 07:55 / 08:05 (seit v1.30.26) |
 | „… übernächsten Freitag“, „… diesen / an diesem Freitag“ | Freitag in 8–14 Tagen 09:00, kommender Freitag 09:00 (am Freitag selbst heute) (seit v1.30.29) |
