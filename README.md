@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.29-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.30-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.30`** | 2026-12-10 | **🗓️ Weekday and part of the day in one word (German).** *„Am Montagabend Sport“* (Monday evening), *„Freitagnachmittag“* or *„Sonntagmorgen“* got no due date, *„übernächste Woche“* (the week after next) was not understood, *„nächste Woche Freitag“* landed on Monday, *„heute in einer Woche“* left "heute" in the text and *„in 2 Wochen am Freitag“* missed the Friday. Each now gets the day meant with the matching time. |
 | **`v1.30.29`** | 2026-12-09 | **🗓️ More times understood (German).** *„Übernächsten Freitag zum Zahnarzt“* (the Friday after next) became the coming Friday, *„diesen Freitag Party“* left "diesen" in the text, *„heute Nacht um drei aufstehen“* (tonight at three) got no due date in the morning, and *„in einer halben Stunde Wäsche aufhängen“* (in half an hour) got no reminder at all. Now *übernächsten* adds a week, *heute Nacht um drei* means the coming night, and half an hour, a quarter / three quarters of an hour and *anderthalb/eineinhalb Stunden* (an hour and a half) are recognised. |
 | **`v1.30.28`** | 2026-12-09 | **✋ Cancel is answered at once.** *"… no stop"* said to an Echo that Brainstorm does not know yet had Alexa wait for the Alexa history before saying *"Okay, cancelled."* It now answers right away; the history entry of the dropped sentence is still caught, so that no other request takes it. |
 | **`v1.30.27`** | 2026-12-08 | **🔧 Rough times, fixed.** A review of v1.30.26 found wrong due dates: *"on the 18th shortly before eight"* landed on today, *"walk around 3 to 5 blocks"* got a time, and a rough time could shift by twelve hours. Corrections ("not around eight, but at ten"), repeats and snoozed notes are handled too. "around"/„gegen“ is now more careful: when in doubt it stays text. |
 | **`v1.30.26`** | 2026-12-08 | **🕗 Rough times count.** *"Remind me around eight to feed the cat"* and the German *„erinnere mich gegen acht“* got no due time. Now "around"/„gegen“ means that time, "shortly before/after"/„kurz vor/nach“ five minutes earlier or later. "Walk around 3 blocks" or *„Mittel gegen drei Arten Läuse“* stay text. |
-| **`v1.30.25`** | 2026-12-08 | **📅 "On the weekend" is Saturday.** *„Alexa, tell Brainstorm: clean the garage on the weekend“* was stored without a due date. Now "on the weekend", "this weekend" and "next weekend" (German *„am Wochenende“*, *„dieses/nächstes Wochenende“*) mean the coming Saturday at 9:00, with a time like *"at 10 am"* at that time; said on a weekend it is today (or the next fitting day once that time has passed), and "next weekend" the one after. "Over the weekend" or "every weekend" stays text. |
 
 ---
 

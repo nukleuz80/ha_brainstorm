@@ -710,3 +710,91 @@ def test_written_date_at_night_is_not_moved() -> None:
     """Test that only 'heute nacht' moves a past night time to the coming night."""
     spoken = "am 3.11. nachts um drei aufstehen"
     assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (None, spoken)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "due", "text"),
+    [
+        ("am montagabend sport", _APPOINTMENT_NOW.replace(day=9, hour=19), "sport"),
+        (
+            "freitagnachmittag kuchen backen",
+            _APPOINTMENT_NOW.replace(day=6, hour=15),
+            "kuchen backen",
+        ),
+        ("am sonntagmorgen joggen", _APPOINTMENT_NOW.replace(day=8, hour=8), "joggen"),
+        ("am montagmorgen um 7 arzt", _APPOINTMENT_NOW.replace(day=9, hour=7), "arzt"),
+        ("bis donnerstagmittag steuer", _APPOINTMENT_NOW.replace(day=5, hour=12), "steuer"),
+        ("übernächste woche steuer", _APPOINTMENT_NOW.replace(day=16, hour=9), "steuer"),
+        (
+            "heute in einer woche paket abholen",
+            _APPOINTMENT_NOW.replace(day=10, hour=9),
+            "paket abholen",
+        ),
+        (
+            "morgen in einer woche paket abholen",
+            _APPOINTMENT_NOW.replace(day=11, hour=9),
+            "paket abholen",
+        ),
+        (
+            "in 2 wochen am freitag reifen wechseln",
+            _APPOINTMENT_NOW.replace(day=20, hour=9),
+            "reifen wechseln",
+        ),
+    ],
+)
+def test_weekday_parts_and_week_after_next(
+    spoken: str, due: datetime, text: str
+) -> None:
+    """Test 'Montagabend', 'übernächste Woche', 'heute in einer Woche' (v1.30.30)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)
+
+
+@pytest.mark.parametrize("spoken", ["jeden montagabend sport", "montagabende sind toll"])
+def test_weekday_part_without_date_stays_text(spoken: str) -> None:
+    """Test that a recurring or plural 'Montagabend' is no due date."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (None, spoken)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "now", "due", "text"),
+    [
+        (
+            # the weekday is no date here, so its evening is no time either
+            "heute die montagabend-runde planen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(hour=9),
+            "die montagabend-runde planen",
+        ),
+        (
+            "morgen sonntagabend tatort aufnehmen",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=4, hour=9),
+            "sonntagabend tatort aufnehmen",
+        ),
+        (
+            # Sunday: a week from now is next Sunday, so the Monday after it
+            "in einer woche am montag zahnarzt",
+            _APPOINTMENT_NOW.replace(day=8),
+            _APPOINTMENT_NOW.replace(day=16, hour=9),
+            "zahnarzt",
+        ),
+        (
+            "übernächste woche freitag steuer",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=20, hour=9),
+            "steuer",
+        ),
+        (
+            "nächste woche freitagabend kino",
+            _APPOINTMENT_NOW,
+            _APPOINTMENT_NOW.replace(day=13, hour=19),
+            "kino",
+        ),
+    ],
+)
+def test_weekday_parts_review_cases(
+    spoken: str, now: datetime, due: datetime, text: str
+) -> None:
+    """Test the review cases of v1.30.30 (compound only as the date, week + weekday)."""
+    assert extract_spoken_due(spoken, now) == (due, text)
+
