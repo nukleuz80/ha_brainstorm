@@ -2741,6 +2741,12 @@ PACK = LanguagePack(
     voice_prefixes=VOICE_PREFIXES,
     voice_suffixes=VOICE_SUFFIXES,
     shopping_list="einkaufsliste",
+    grocery_words=(
+        "einkauf", "einkäufe", "einkaufen", "einkaufsliste", "supermarkt",
+        "brot", "brötchen", "milch", "eier", "butter", "käse", "joghurt", "obst",
+        "gemüse", "salz", "pfeffer", "zucker", "mehl", "öl", "olivenöl", "essig",
+        "gewürz", "gewürze",
+    ),
     common_words=frozenset({
         "aber", "alle", "alles", "also", "auch", "bitte", "dann", "dass", "denn",
         "diese", "dieser", "dieses", "doch", "eine", "einem", "einen", "einer",
