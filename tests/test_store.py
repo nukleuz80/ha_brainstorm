@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -108,6 +109,46 @@ async def test_own_category_wins_over_standard_alias(store: BrainstormStore) -> 
     assert store.parse_text_and_category("Milch von der Einkaufsliste")[1] == "Einkauf"
     assert store.parse_text_and_category("Toast einkaufen")[1] == "Einkauf"
     assert store.category_for_alias("einkaufsliste") == "Einkauf"
+
+
+async def test_groceries_go_to_own_shopping_category(store: BrainstormStore) -> None:
+    """Test that food words follow the own shopping category, not 'Alltag'."""
+    assert store.parse_text_and_category("Zucker Mehl Milch")[1] == "Alltag"
+    await store.async_set_categories([*store.categories, "Einkauf"])
+
+    assert store.parse_text_and_category("Zucker Mehl Milch Salz und Pfeffer")[1] == (
+        "Einkauf"
+    )
+    assert store.parse_text_and_category(
+        "vom einkaufen Zucker Mehl Milch Zahnpasta und auch Schokolade"
+    )[1] == "Einkauf"
+    assert store.parse_text_and_category("Brot und Butter besorgen")[1] == "Einkauf"
+    # Everyday chores stay where they were
+    assert store.parse_text_and_category("Wäsche waschen")[1] == "Alltag"
+    assert store.parse_text_and_category("Zahnarzt Termin machen")[1] == "Alltag"
+    assert store.parse_text_and_category("Abendessen kochen")[1] == "Alltag"
+    # Food words count as whole words only, and buying anything is no shopping
+    assert store.parse_text_and_category("Feier planen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Auto verkaufen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Fahrrad kaufen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Einkäufe Milch Eier Butter")[1] == "Einkauf"
+
+
+async def test_groceries_go_to_bring_category(store: BrainstormStore) -> None:
+    """Test that food words follow the Bring! category whatever its name."""
+    await store.async_set_categories([*store.categories, "Lebensmittel"])
+    store.todo_sync = SimpleNamespace(bring=SimpleNamespace(category="Lebensmittel"))
+
+    assert store.parse_text_and_category("Milch und Eier")[1] == "Lebensmittel"
+    assert store.parse_text_and_category("Wäsche waschen")[1] == "Alltag"
+    assert store.parse_text_and_category("Zahnpasta einkaufen")[1] == "Lebensmittel"
+    assert store.category_for_alias("einkaufsliste") == "Lebensmittel"
+    # A standard category as Bring! category keeps everything as it was
+    store.todo_sync = SimpleNamespace(bring=SimpleNamespace(category="Alltag"))
+    assert store.parse_text_and_category("Milch und Eier")[1] == "Alltag"
+    # ... unless a category of its own carries the name of the shopping list
+    await store.async_set_categories([*store.categories, "Einkauf"])
+    assert store.parse_text_and_category("Milch und Eier")[1] == "Einkauf"
 
 
 async def test_failing_auto_export_does_not_abort_add(

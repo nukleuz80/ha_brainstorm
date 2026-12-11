@@ -955,7 +955,7 @@ CATEGORY_KEYWORDS: dict[str, list[str]] = {
         "shelf", "workbench", "diy", "crafts",
     ],
     CATEGORY_DAILY: [
-        "buy", "shopping", "groceries", "milk", "bread", "eggs", "supermarket",
+        "shopping", "shopping list", "groceries", "milk", "bread", "eggs", "supermarket",
         "pharmacy", "doctor", "dentist", "appointment", "call", "laundry", "ironing",
         "vacuum", "dishes", "dishwasher", "trash", "garbage", "recycling", "bin",
         "bins", "bill", "bills", "invoice", "bank", "tax", "taxes", "insurance",
@@ -1549,6 +1549,9 @@ PACK = LanguagePack(
     voice_prefixes=VOICE_PREFIXES,
     voice_suffixes=VOICE_SUFFIXES,
     shopping_list="shopping list",
+    grocery_words=(
+        "buy", "shopping", "groceries", "milk", "bread", "eggs", "supermarket",
+    ),
     common_words=frozenset({
         "about", "again", "also", "always", "could", "does", "from", "have",
         "into", "just", "maybe", "more", "must", "need", "needs", "please",

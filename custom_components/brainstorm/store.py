@@ -1781,7 +1781,57 @@ class BrainstormStore:
                     for word in group:
                         if word != cat_clean and word.startswith(cat_clean) and word not in words:
                             words.append(word)
+        # Food words follow the own category of the shopping list (v1.30.32)
+        if shop := self._own_shopping_category(pack, active_aliases, active_keywords):
+            for lookup in (active_aliases, active_keywords):
+                for cat, words in lookup.items():
+                    if cat == shop or cat not in CATEGORY_KEYS:
+                        continue
+                    moved = [w for w in words if w in pack.grocery_words]
+                    lookup[cat] = [w for w in words if w not in pack.grocery_words]
+                    lookup[shop] += [w for w in moved if w not in lookup[shop]]
+            active_keywords[shop] += [
+                w
+                for w in pack.grocery_words
+                if w not in active_keywords[shop] and w not in active_aliases[shop]
+            ]
         return active_aliases, active_keywords
+
+    def _own_shopping_category(
+        self,
+        pack: LanguagePack,
+        aliases: dict[str, list[str]],
+        keywords: dict[str, list[str]],
+    ) -> str | None:
+        """Return a category of its own that holds the shopping list, if any.
+
+        That is the Bring! category, or else the category the name of the
+        shopping list leads to, like "Einkauf". A standard category is no such
+        category: it keeps its food words anyway.
+        """
+        if not pack.grocery_words:
+            return None
+        bring = self.todo_sync.bring if self.todo_sync is not None else None
+        if (
+            bring is not None
+            and bring.category in aliases
+            and bring.category not in CATEGORY_KEYS
+        ):
+            shop: str | None = bring.category
+        elif pack.shopping_list:
+            wanted = pack.shopping_list.lower()
+            shop = next(
+                (
+                    cat
+                    for lookup in (aliases, keywords)
+                    for cat, names in lookup.items()
+                    if wanted in names
+                ),
+                None,
+            )
+        else:
+            shop = None
+        return shop if shop is not None and shop not in CATEGORY_KEYS else None
 
     @property
     def learned_words(self) -> dict[str, str]:
@@ -1875,6 +1925,8 @@ class BrainstormStore:
         category: str | None = None
 
         active_aliases, active_keywords = self._category_lookup(pack)
+        # Food words count as whole words only in the own shopping category
+        shop = self._own_shopping_category(pack, active_aliases, active_keywords)
 
         # 0. Check explicit category if provided
         if explicit_category and explicit_category.strip() and explicit_category.lower() != "auto":
@@ -2024,7 +2076,11 @@ class BrainstormStore:
                         if kw in words:
                             scores[cat_name] += 3
                             found.append(kw)
-                        elif any(w.startswith(kw) or w.endswith(kw) for w in words if len(w) > 4 and len(kw) > 3):
+                        elif (cat_name != shop or kw not in pack.grocery_words) and any(
+                            w.startswith(kw) or w.endswith(kw)
+                            for w in words
+                            if len(w) > 4 and len(kw) > 3
+                        ):
                             scores[cat_name] += 1
                             found.append(f"{kw}…")
 

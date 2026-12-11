@@ -226,6 +226,10 @@ class LanguagePack:
     # The name of the shopping list in a spoken sentence: when the voice capture
     # cuts "on my shopping list" off, the note still goes to the shopping list
     shopping_list: str | None = field(default=None)
+    # Words for food and the shopping itself: once a category of its own holds
+    # the shopping list, like "Einkauf", they count for it instead of a standard
+    # category, and only as whole words there ("Feier" is no "Eier")
+    grocery_words: tuple[str, ...] = field(default=())
     # Words between several items of a shopping list, "Butter und Eier"
     item_separators: tuple[str, ...] = field(default=())
     # Pairs that are one item although they contain such a word
