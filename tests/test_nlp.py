@@ -798,3 +798,44 @@ def test_weekday_parts_review_cases(
     """Test the review cases of v1.30.30 (compound only as the date, week + weekday)."""
     assert extract_spoken_due(spoken, now) == (due, text)
 
+
+@pytest.mark.parametrize(
+    ("spoken", "due", "text"),
+    [
+        ("heute in 2 stunden einkaufen", _APPOINTMENT_NOW.replace(hour=9), "einkaufen"),
+        ("heute in 10 minuten tee", _APPOINTMENT_NOW.replace(minute=10), "tee"),
+        (
+            "heute in einer halben stunde losfahren",
+            _APPOINTMENT_NOW.replace(minute=30),
+            "losfahren",
+        ),
+        (
+            "in 3 tagen am freitag zahnarzt",
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "zahnarzt",
+        ),
+        ("in 3 tagen freitag kino", _APPOINTMENT_NOW.replace(day=6, hour=9), "kino"),
+        (
+            "in 2 wochen den übernächsten freitag steuer",
+            _APPOINTMENT_NOW.replace(day=20, hour=9),
+            "steuer",
+        ),
+        # Another weekday than that day belongs to the note and keeps the date
+        (
+            "in 2 tagen präsentation montag vorbereiten",
+            _APPOINTMENT_NOW.replace(day=5, hour=9),
+            "präsentation montag vorbereiten",
+        ),
+        # Words that are no date stay in the text
+        (
+            "in 3 tagen die montagsrunde",
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "die montagsrunde",
+        ),
+        ("morgen in 3 stunden x", _APPOINTMENT_NOW.replace(hour=10), "morgen x"),
+    ],
+)
+def test_date_words_leave_the_text(spoken: str, due: datetime, text: str) -> None:
+    """Test that 'heute' and a weekday that only repeat the date leave the text (v1.30.33)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)
+
