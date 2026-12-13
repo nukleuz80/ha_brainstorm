@@ -985,11 +985,19 @@ _RE_DAY_BEFORE_RELATIVE = re.compile(
     rf"\b(heute|morgen|übermorgen)(?=\s+in\s+(?:{_NUMBER}|ner)\s+(?:tag|woche))",
     re.IGNORECASE,
 )
+# 'heute in 2 Stunden': the 'heute' says nothing more and leaves the text (v1.30.33)
+_RE_TODAY_BEFORE_HOURS = re.compile(
+    rf"\bheute(?=\s+in\s+(?:{_NUMBER}|ner|anderthalb|eineinhalb)\s)", re.IGNORECASE
+)
 # 'Montagabend', 'Freitagnachmittag', 'Sonntagmorgen' in one word (v1.30.30)
 _WEEKDAY_PARTS = "morgen|früh|vormittag|mittag|nachmittag|abend|nacht"
 # 'in 2 Wochen am Freitag', 'nächste Woche Montagabend': a weekday in that week
+# 'in 2 Wochen den übernächsten Freitag' takes its words along too (v1.30.33)
 _RE_PLAIN_WEEKDAY = re.compile(
-    r"\b(?:am\s+)?(" + "|".join(_WEEKDAYS) + rf")({_WEEKDAY_PARTS})?\b", re.IGNORECASE
+    r"\b(?:am\s+|(?:den\s+)?(?:über)?nächsten\s+|den\s+)?("
+    + "|".join(_WEEKDAYS)
+    + rf")({_WEEKDAY_PARTS})?\b",
+    re.IGNORECASE,
 )
 # 'übernächsten Freitag' is a week later than 'nächsten Freitag' (v1.30.29)
 _RE_WEEKDAY = re.compile(
@@ -1232,13 +1240,16 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             else 90
         )
         due = now + timedelta(minutes=minutes)
+        take(_RE_TODAY_BEFORE_HOURS)
     elif match := take(_RE_RELATIVE):
         amount = _number(match.group(1))
         unit = match.group(2).lower()
         if unit.startswith("minute"):
             due = now + timedelta(minutes=amount)
+            take(_RE_TODAY_BEFORE_HOURS)
         elif unit.startswith("stunde"):
             due = now + timedelta(hours=amount)
+            take(_RE_TODAY_BEFORE_HOURS)
         else:
             days = amount * 7 if unit.startswith("woche") else amount
             start = now.date()
@@ -1249,7 +1260,18 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
                 )
             day = start + timedelta(days=days)
             part_name = None
-            if unit.startswith("woche") and (weekday := take(_RE_PLAIN_WEEKDAY)):
+            if not unit.startswith("woche"):
+                # 'in 2 Tagen am Freitag' (v1.30.33): only the weekday of that very
+                # day leaves the text, any other weekday is part of the note
+                if weekday := take(
+                    re.compile(
+                        rf"\b(?:am\s+|den\s+)?({_WEEKDAYS[day.weekday()]})"
+                        rf"({_WEEKDAY_PARTS})?\b",
+                        re.IGNORECASE,
+                    )
+                ):
+                    part_name = weekday.group(2)
+            elif weekday := take(_RE_PLAIN_WEEKDAY):
                 # 'in 2 Wochen am Freitag': the Friday nearest to that day
                 ahead = (_WEEKDAYS.index(weekday.group(1).lower()) - day.weekday()) % 7
                 day += timedelta(days=ahead - 7 if ahead > 3 else ahead)
