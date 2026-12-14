@@ -828,6 +828,7 @@ const DICTIONARIES = {
     "in Arbeit": "in progress",
     "Suchen … (#tag möglich)": "Search … (#tag works)",
     "Notizen durchsuchen": "Search notes",
+    "Suche schließen": "Close search",
     "Suche leeren": "Clear search",
     "Nichts gefunden für „{query}“.": "Nothing found for “{query}”.",
     "Suchfeld über der Liste anzeigen": "Show the search field above the list",
