@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.58";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.59";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.58 - merge v1.30.34 (für vor Wochentag)
+ * Version 2.0.0-beta.59 - Listenkarte neu: Kategorienraster mit Tabs
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -136,7 +136,6 @@ class BrainstormCard extends HTMLElement {
       if (saved) {
         this._selectedCategory = saved;
         this._hasSavedCategory = true;
-        this._savedCategoryUnchecked = true;
       }
     } catch (e) {
       // Without browser storage the card simply starts with its default
@@ -185,28 +184,27 @@ class BrainstormCard extends HTMLElement {
     try {
       return localStorage.getItem(this._pillsFoldedKey()) === "1";
     } catch (e) {
-      return false;
+      return this._categoriesFolded ?? false;
     }
   }
 
-  // Folding only takes effect on narrow screens, see .pill-fold in the styles
+  // The saved preference only affects narrow cards.
   _setPillsFolded(folded) {
+    this._categoriesFolded = folded;
     try {
       localStorage.setItem(this._pillsFoldedKey(), folded ? "1" : "0");
     } catch (e) {
       // Without browser storage the folding only lasts until the next reload
     }
-    const container = this.shadowRoot.getElementById("pillsContainer");
-    if (!container) return;
-    container.classList.toggle("folded", folded);
-    const button = container.querySelector(".pill-fold");
-    if (button) button.innerHTML = this._pillFoldLabel(folded, Number(button.dataset.count) || 0);
+    this._lastUpdated = null;
+    this._updateContent();
+    this.shadowRoot.getElementById("foldCategoriesBtn")?.focus({ preventScroll: true });
   }
 
   _pillFoldLabel(folded, count) {
     return folded
-      ? `<span>▾ ${t("Kategorien ({count})", { count })}</span>`
-      : `<span>▴ ${t("Einklappen")}</span>`;
+      ? `▾ ${t("Kategorien ({count})", { count })}`
+      : `▴ ${t("Einklappen")}`;
   }
 
   _saveSelectedCategory() {
@@ -219,15 +217,94 @@ class BrainstormCard extends HTMLElement {
 
   // The selected category may have been renamed or deleted in the meantime,
   // also on another device while this card is open
-  _checkSavedCategory(categories, renames = {}) {
-    if (!categories.length) return;
-    this._savedCategoryUnchecked = false;
+  _checkSavedCategory(categories, showCompleted, renames = {}) {
     const selected = this._selectedCategory;
-    if (selected === "all" || selected === "__completed__" || categories.includes(selected)) return;
+    if (selected === "all" || (selected === "__completed__" && showCompleted) || categories.includes(selected)) return;
     const renamed = renames[selected];
     this._selectedCategory = renamed && categories.includes(renamed) ? renamed : "all";
-    this._lastCategory = this._selectedCategory;
     this._saveSelectedCategory();
+  }
+
+  _selectCategory(category) {
+    if (this._selectedCategory !== category) {
+      this._selectedCategory = category;
+      this._saveSelectedCategory();
+      this._lastUpdated = null;
+      this._updateContent();
+    }
+    this.shadowRoot.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+  }
+
+  _renderCategoryTabs(sensor, categories, counts, activeCount, completedCount) {
+    const nav = this.shadowRoot.getElementById("pillsContainer");
+    const tabList = this.shadowRoot.getElementById("categoryTabs");
+    const panels = this.shadowRoot.getElementById("categoryPanels");
+    const showTabs = this._config.show_categories === true;
+    const restoreFocus = tabList.contains(this.shadowRoot.activeElement);
+    const selected = this._selectedCategory;
+    const folded = this._pillsFolded();
+    const tabs = [
+      { key: "all", label: t("Alle"), count: activeCount },
+      ...categories.map((key) => ({ key, label: key, count: counts.get(key) || 0 })),
+    ];
+    if (completedCount > 0) tabs.push({ key: "__completed__", label: t("Erledigt"), count: completedCount });
+
+    nav.hidden = !showTabs;
+    nav.classList.toggle("folded", folded);
+    tabList.setAttribute("aria-label", t("Kategorien"));
+    tabList.innerHTML = showTabs ? tabs.map(({ key, label, count }, index) => {
+      const active = selected === key;
+      return `<button type="button" class="category-tab" id="category-tab-${index}" role="tab"
+        aria-selected="${active}" aria-controls="category-panel-${index}" tabindex="${active ? 0 : -1}" data-cat="${this._escapeHtml(key)}">
+        <ha-icon icon="${this._escapeHtml(this._getCategoryIcon(key))}" aria-hidden="true"></ha-icon>
+        <span class="category-tab-label">${this._escapeHtml(label)}</span>${linkedListMark(sensor, key)}
+        <span class="category-count">${count}</span>
+      </button>`;
+    }).join("") : "";
+    const foldButton = this.shadowRoot.getElementById("foldCategoriesBtn");
+    foldButton.textContent = this._pillFoldLabel(folded, categories.length);
+    foldButton.setAttribute("aria-expanded", String(!folded));
+
+    panels.innerHTML = showTabs ? tabs.map(({ key }, index) => {
+      const active = selected === key;
+      return `<div id="category-panel-${index}" role="tabpanel" aria-labelledby="category-tab-${index}"
+        ${active ? 'tabindex="0"' : "hidden"}></div>`;
+    }).join("") : "";
+    const panel = showTabs ? panels.children[tabs.findIndex(({ key }) => key === selected)] : panels;
+    panel.innerHTML = '<div class="ideas-list" id="ideasList"></div>';
+
+    const activeTab = tabList.querySelector('[aria-selected="true"]');
+    if (activeTab) {
+      if (restoreFocus) activeTab.focus({ preventScroll: true });
+      const tabBounds = activeTab.getBoundingClientRect();
+      const listBounds = tabList.getBoundingClientRect();
+      if (tabBounds.left < listBounds.left) tabList.scrollLeft += tabBounds.left - listBounds.left;
+      else if (tabBounds.right > listBounds.right) tabList.scrollLeft += tabBounds.right - listBounds.right;
+    }
+    return panel.firstElementChild;
+  }
+
+  _setupCategoryTabs() {
+    const tabList = this.shadowRoot.getElementById("categoryTabs");
+    tabList.addEventListener("click", (event) => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) this._selectCategory(tab.dataset.cat);
+    });
+    tabList.addEventListener("keydown", (event) => {
+      const { key } = event;
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+      const tabs = [...tabList.children].filter((tab) => tab.getClientRects().length);
+      const index = tabs.indexOf(event.target);
+      if (index === -1) return;
+      event.preventDefault();
+      const rtl = getComputedStyle(tabList).direction === "rtl";
+      const step = (key === "ArrowRight") !== rtl ? 1 : -1;
+      const target = key === "Home" ? 0 : key === "End" ? tabs.length - 1 : (index + step + tabs.length) % tabs.length;
+      this._selectCategory(tabs[target].dataset.cat);
+    });
+    this.shadowRoot.getElementById("addCatBtn").addEventListener("click", () => this._addCategory());
+    this.shadowRoot.getElementById("manageCategoriesBtn").addEventListener("click", () => this._manageCategories());
+    this.shadowRoot.getElementById("foldCategoriesBtn").addEventListener("click", () => this._setPillsFolded(!this._pillsFolded()));
   }
 
   _onPrivateData() {
@@ -858,6 +935,8 @@ class BrainstormCard extends HTMLElement {
     const label = state === "recording" ? t("Aufnahme beenden") : t("Idee sprechen");
     button.title = label;
     button.setAttribute("aria-label", label);
+    button.querySelector(".mic-label").textContent = state === "recording" ? t("Aufnahme beenden")
+      : state === "busy" ? t("Wird erkannt …") : t("Sprechen");
   }
 
   async _toggleMic() {
@@ -2131,6 +2210,31 @@ class BrainstormCard extends HTMLElement {
     });
   }
 
+  _manageCategories() {
+    const sensor = this._getSensorEntity();
+    const categories = sensor?.attributes?.categories || ["Inbox"];
+    if (!categories.length) return;
+    this._openDialog(t("Kategorien verwalten"), (body) => {
+      body.innerHTML = `
+        <label class="action-dialog-label" for="manageCategorySelect">${t("Kategorie")}</label>
+        <select class="action-dialog-input" id="manageCategorySelect">
+          ${categories.map((category) => `<option value="${this._escapeHtml(category)}">${this._escapeHtml(category)}${linkedListSign(sensor, category)}</option>`).join("")}
+        </select>
+        <div class="action-dialog-footer">
+          <button type="button" class="action-dialog-btn action-dialog-btn-cancel" id="manageCategoryDelete">${t("Löschen")}</button>
+          <button type="button" class="action-dialog-btn action-dialog-btn-primary" id="manageCategoryEdit">${t("Bearbeiten")}</button>
+        </div>`;
+      const select = body.querySelector("#manageCategorySelect");
+      if (categories.includes(this._selectedCategory)) select.value = this._selectedCategory;
+      const remove = body.querySelector("#manageCategoryDelete");
+      const update = () => { remove.disabled = select.value === "Inbox"; };
+      select.addEventListener("change", update);
+      update();
+      remove.addEventListener("click", () => this._removeCategory(select.value));
+      body.querySelector("#manageCategoryEdit").addEventListener("click", () => this._showStyleCategoryDialog(select.value));
+    });
+  }
+
   _removeCategory(categoryName) {
     if (categoryName === "Inbox") return;
     this._openDialog(t("🗑️ Kategorie löschen?"), (body) => {
@@ -2873,7 +2977,7 @@ class BrainstormCard extends HTMLElement {
     const sensor = this._getSensorEntity();
     if (!sensor || !this._hass) return;
     const activeIdeas = (sensor.attributes && sensor.attributes.ideas) || [];
-    const ids = activeIdeas.map((i) => i.id);
+    const ids = activeIdeas.filter((idea) => idea.access !== "view").map((idea) => idea.id);
     const idxA = ids.indexOf(idA);
     const idxB = ids.indexOf(idB);
     if (idxA === -1 || idxB === -1) return;
@@ -2887,6 +2991,27 @@ class BrainstormCard extends HTMLElement {
       });
     } catch (err) {
       console.error("Failed to swap ideas order", err);
+    }
+  }
+
+  async _dropIdea(draggedId, targetId, mode) {
+    if (!draggedId || !targetId || draggedId === targetId) return;
+    try {
+      if (mode === "subtask") {
+        await this._hass.callService("brainstorm", "update_idea", { id: draggedId, parent_id: targetId });
+        return;
+      }
+
+      // Reorder against the sensor order, which also includes tasks outside the
+      // current column, search results and collapsed parent.
+      const ideas = this._getSensorEntity()?.attributes?.ideas || [];
+      const ids = ideas.filter((idea) => idea.access !== "view").map((idea) => idea.id);
+      if (!ids.includes(draggedId) || !ids.includes(targetId)) return;
+      ids.splice(ids.indexOf(draggedId), 1);
+      ids.splice(ids.indexOf(targetId) + (mode === "below" ? 1 : 0), 0, draggedId);
+      await this._hass.callService("brainstorm", "reorder_ideas", { idea_ids: ids });
+    } catch (err) {
+      console.error("Failed to drop idea", err);
     }
   }
 
@@ -2980,6 +3105,7 @@ class BrainstormCard extends HTMLElement {
           font-family: var(--ha-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
         }
         ha-card {
+          display: block;
           container-type: inline-size;
           container-name: brainstorm-ha-card;
           width: 100%;
@@ -3042,7 +3168,7 @@ class BrainstormCard extends HTMLElement {
           flex-wrap: wrap;
         }
         .card-title {
-          font-size: 1.15rem;
+          font-size: 1.4rem;
           font-weight: 700;
           color: var(--primary-text-color, #212121);
           white-space: nowrap;
@@ -3051,12 +3177,9 @@ class BrainstormCard extends HTMLElement {
           line-height: 1.25;
         }
         .badge {
-          background: var(--primary-color, #03a9f4);
-          color: var(--text-primary-color, #ffffff);
-          font-size: 0.72rem;
+          color: var(--secondary-text-color);
+          font-size: 0.8rem;
           font-weight: 600;
-          padding: 2px 8px;
-          border-radius: 10px;
           white-space: nowrap;
           line-height: 1.35;
           flex-shrink: 0;
@@ -3596,8 +3719,8 @@ class BrainstormCard extends HTMLElement {
           margin-bottom: 12px;
         }
         .quick-capture-card {
-          background: var(--secondary-background-color, rgba(127, 127, 127, 0.05));
-          border: 1px solid var(--ha-card-border-color, var(--divider-color, rgba(127, 127, 127, 0.12)));
+          background: color-mix(in srgb, var(--primary-color) 7%, var(--ha-card-background, var(--card-background-color)));
+          border: 1px solid var(--ha-card-border-color, var(--divider-color));
           border-radius: 14px;
           padding: 6px 8px 6px 10px;
           display: flex;
@@ -3635,14 +3758,24 @@ class BrainstormCard extends HTMLElement {
         }
         button.mic-btn {
           flex: 0 0 auto;
-          width: 44px;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
           height: 36px;
-          border: 1px solid var(--divider-color);
+          padding: 0 10px;
+          border: 1px solid var(--primary-color);
           border-radius: 10px;
-          background: transparent;
-          color: var(--primary-text-color);
-          font-size: 1rem;
+          background: var(--primary-color);
+          color: var(--text-primary-color);
+          font: inherit;
+          font-size: 0.83rem;
+          font-weight: 600;
+          white-space: nowrap;
           cursor: pointer;
+        }
+        .mic-btn ha-icon,
+        .send-btn ha-icon {
+          --mdc-icon-size: 18px;
         }
         button.mic-btn.recording {
           background: var(--error-color);
@@ -3665,9 +3798,9 @@ class BrainstormCard extends HTMLElement {
         }
         button.send-btn {
           flex: 0 0 auto;
-          background: var(--primary-color, #03a9f4);
-          color: white;
-          border: none;
+          background: var(--ha-card-background, var(--card-background-color));
+          color: var(--primary-color);
+          border: 1px solid var(--divider-color);
           border-radius: 10px;
           padding: 0 14px;
           height: 36px;
@@ -3687,10 +3820,6 @@ class BrainstormCard extends HTMLElement {
         }
         button.send-btn:active {
           transform: scale(0.96);
-        }
-        .send-icon {
-          font-size: 0.9rem;
-          line-height: 1;
         }
         .quick-meta-bar {
           display: flex;
@@ -3762,8 +3891,8 @@ class BrainstormCard extends HTMLElement {
           padding: 3px 2px;
           box-sizing: border-box;
         }
-        /* Responsive Rules (Dual Support: Container Queries & Viewport Media Queries) */
-        @container (max-width: 600px), (max-width: 600px) {
+        /* Compact controls in narrow dashboard columns */
+        @container brainstorm-card (max-width: 600px) {
           ha-card {
             padding: 10px 10px 12px 10px;
           }
@@ -3773,10 +3902,6 @@ class BrainstormCard extends HTMLElement {
           }
           .card-title {
             font-size: 1rem;
-          }
-          .badge {
-            font-size: 0.65rem;
-            padding: 2px 5px;
           }
           .last-alexa-badge {
             font-size: 0.65rem;
@@ -3791,10 +3916,6 @@ class BrainstormCard extends HTMLElement {
             padding: 0 8px;
             height: 32px;
             font-size: 0.8rem;
-          }
-          .send-icon {
-            font-size: 1rem;
-            margin: 0;
           }
           select.cat-select {
             max-width: 120px;
@@ -3865,19 +3986,11 @@ class BrainstormCard extends HTMLElement {
             font-size: 0.85rem !important;
             padding: 2px !important;
           }
-          .idea-item.is-subtask {
-            margin-left: clamp(8px, 2.5cqi, 14px) !important;
-          }
-          .idea-item.is-subtask::before {
-            left: -7px !important;
-            width: 5px !important;
-            top: 13px !important;
-          }
           .subtask-badge {
             display: none !important;
           }
         }
-        @container (max-width: 440px), (max-width: 440px) {
+        @container brainstorm-card (max-width: 440px) {
           .view-toggle-btn .btn-text {
             display: none;
           }
@@ -3891,8 +4004,13 @@ class BrainstormCard extends HTMLElement {
             width: 100%;
           }
           .quick-select-wrap {
-            flex: 1 1 calc(50% - 4px);
-            min-width: 80px;
+            min-width: 0;
+          }
+          .quick-select-wrap.cat-wrap {
+            flex: 1 1 0;
+          }
+          .quick-select-icon {
+            display: none;
           }
           select.cat-select {
             max-width: none;
@@ -3900,19 +4018,20 @@ class BrainstormCard extends HTMLElement {
             font-size: 0.75rem;
           }
           select.prio-select {
-            width: 100%;
             font-size: 0.75rem;
-          }
-          .pill {
-            padding: 4px 9px;
-            font-size: 0.76rem;
           }
           .action-dialog-prio-grid {
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 6px;
           }
         }
-        @container (max-width: 360px), (max-width: 360px) {
+        @container brainstorm-card (max-width: 360px) {
+          .mic-btn:not(.recording):not(.busy) .mic-label {
+            display: none;
+          }
+          .quick-meta-bar {
+            flex-wrap: wrap;
+          }
           .idea-item {
             padding: 4px 6px !important;
             gap: 6px !important;
@@ -3981,30 +4100,181 @@ class BrainstormCard extends HTMLElement {
             font-size: 16px !important;
           }
         }
-        /* Filter Pills */
-        .pills {
+        .category-nav {
           display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          padding-bottom: 6px;
+          align-items: flex-start;
+          gap: 8px;
+          border-bottom: 1px solid var(--divider-color);
           margin-bottom: 12px;
         }
-        /* On a phone the categories can be folded down to the chosen one */
-        .pill-fold {
-          display: none !important;
-          border-style: dashed !important;
+        .category-nav[hidden] { display: none; }
+        .category-tabs {
+          display: flex;
+          flex: 1;
+          min-width: 0;
+          gap: 12px;
+          overflow-x: auto;
+          scrollbar-width: thin;
+          overscroll-behavior-x: contain;
         }
-        @media (max-width: 600px) {
-          .pill-fold {
-            display: flex !important;
-          }
-          .pills.folded .pill:not(.active):not(.pill-fold) {
-            display: none !important;
-          }
+        .category-tab,
+        .category-control {
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          min-height: 44px;
+          padding: 0 8px;
+          background: transparent;
+          color: var(--secondary-text-color);
+          font: inherit;
+          font-size: 0.83rem;
+          font-weight: 600;
+          white-space: nowrap;
+          cursor: pointer;
         }
-        .completed-pill {
-          opacity: 0.8;
-          border-style: dashed !important;
+        .category-tab {
+          max-width: min(100%, 22rem);
+          border: 0;
+          border-bottom: 2px solid transparent;
+        }
+        .category-tab-label {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .category-tab[aria-selected="true"] {
+          border-bottom-color: var(--primary-color);
+          color: var(--primary-color);
+        }
+        .category-tab:hover, .category-control:hover { color: var(--primary-color); }
+        .category-tab:focus-visible,
+        .category-control:focus-visible,
+        [role="tabpanel"]:focus-visible {
+          outline: 2px solid var(--primary-color);
+          outline-offset: -2px;
+        }
+        .category-count {
+          font-size: 0.75rem;
+          font-variant-numeric: tabular-nums;
+        }
+        .category-controls {
+          display: flex;
+          flex: none;
+          gap: 4px;
+        }
+        .category-control {
+          border: 1px solid var(--divider-color);
+          border-radius: 9px;
+        }
+        .category-controls .category-control {
+          min-height: 36px;
+          min-width: 36px;
+          margin-top: 3px;
+        }
+        .category-tab ha-icon,
+        .category-control ha-icon,
+        .category-heading ha-icon {
+          --mdc-icon-size: 16px;
+          flex: none;
+        }
+        #foldCategoriesBtn { display: none; }
+        .category-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, max(210px, (100% - 24px) / 3)), 1fr));
+          align-items: start;
+          gap: 12px;
+        }
+        .category-list {
+          min-width: 0;
+          border: 1px solid var(--ha-card-border-color, var(--divider-color));
+          border-radius: 12px;
+          background: var(--ha-card-background, var(--card-background-color));
+        }
+        .category-heading {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 42px;
+          padding: 7px 10px;
+          border-bottom: 1px solid var(--divider-color);
+          border-radius: 11px 11px 0 0;
+          background: color-mix(in srgb, var(--primary-color) 9%, var(--ha-card-background, var(--card-background-color)));
+        }
+        .category-heading ha-icon { color: var(--primary-color); }
+        .category-heading h2 {
+          flex: 1;
+          min-width: 0;
+          margin: 0;
+          font-size: 0.95rem;
+          overflow-wrap: anywhere;
+        }
+        .category-heading .category-count {
+          padding: 2px 6px;
+          border-radius: 8px;
+          background: var(--ha-card-background, var(--card-background-color));
+        }
+        .category-rows {
+          display: flex;
+          flex-direction: column;
+          padding: 0 9px 5px;
+        }
+        .category-rows .idea-text { font-weight: 600; }
+        .category-rows .subtask-badge { display: none; }
+        .category-rows .idea-meta > * {
+          max-width: 100%;
+          overflow-wrap: anywhere;
+        }
+        .ideas-list.has-category-grid {
+          max-height: none;
+          overflow: visible;
+        }
+        .completed-summary { margin-top: 12px; }
+        .completed-summary .category-heading button {
+          min-width: 32px;
+          min-height: 32px;
+        }
+        .completed-preview {
+          display: grid;
+          gap: 6px 16px;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+          margin: 0;
+          padding: 8px 10px;
+          list-style: none;
+          color: var(--secondary-text-color);
+          font-size: 0.83rem;
+        }
+        .completed-preview li {
+          display: flex;
+          gap: 8px;
+          align-items: baseline;
+          min-width: 0;
+        }
+        .completed-preview li > span:last-child {
+          min-width: 0;
+          overflow-wrap: anywhere;
+          text-decoration: line-through;
+        }
+        .completed-preview li > span:first-child { color: var(--success-color, var(--primary-color)); }
+        @container brainstorm-card (max-width: 700px) {
+          ha-card { padding: 12px; }
+          #ideaInput { font-size: 16px; }
+          .category-nav {
+            flex-wrap: wrap;
+            gap: 4px;
+          }
+          .category-tabs {
+            flex-basis: 100%;
+            gap: 6px;
+          }
+          .category-controls {
+            margin-inline-start: auto;
+            padding-bottom: 4px;
+          }
+          #foldCategoriesBtn { display: inline-flex; }
+          .category-nav.folded .category-tab[aria-selected="false"] { display: none; }
+          .category-grid, .completed-preview { grid-template-columns: minmax(0, 1fr); }
+          .category-grid { gap: 9px; }
         }
         .idea-item.completed {
           opacity: 0.55;
@@ -4022,41 +4292,6 @@ class BrainstormCard extends HTMLElement {
           display: flex;
           align-items: center;
           justify-content: center;
-        }
-        .pill {
-          background: var(--secondary-background-color, rgba(0,0,0,0.05));
-          color: var(--secondary-text-color, #616161);
-          border: 1px solid var(--divider-color, rgba(0,0,0,0.06));
-          border-radius: 20px;
-          padding: 5px 12px;
-          font-size: 0.82rem;
-          font-weight: 500;
-          cursor: pointer;
-          white-space: nowrap;
-          transition: all 0.15s ease;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .pill:hover {
-          background: var(--primary-color-alpha, rgba(3, 169, 244, 0.1));
-          color: var(--primary-color, #03a9f4);
-        }
-        .pill.active {
-          background: var(--primary-color, #03a9f4);
-          color: white;
-          border-color: var(--primary-color, #03a9f4);
-          font-weight: 600;
-        }
-        .pill-count {
-          font-size: 0.72rem;
-          opacity: 0.85;
-          padding: 1px 5px;
-          background: rgba(0,0,0,0.12);
-          border-radius: 10px;
-        }
-        .pill.active .pill-count {
-          background: rgba(255,255,255,0.25);
         }
         /* Ideas List */
         .ideas-list {
@@ -4110,6 +4345,31 @@ class BrainstormCard extends HTMLElement {
         .idea-item:hover {
           border-color: var(--divider-color, rgba(0,0,0,0.15));
           background: var(--secondary-background-color, rgba(0,0,0,0.02));
+        }
+        .category-rows .idea-item {
+          gap: 7px;
+          padding: 9px 2px;
+          border: 0;
+          border-bottom: 1px solid var(--divider-color);
+          border-radius: 0;
+        }
+        .category-rows .idea-item:last-child {
+          border-bottom: 0;
+        }
+        .category-rows .idea-item:not(.rule-hit):not(:hover) {
+          background: transparent;
+        }
+        .category-rows .idea-item.nested-subtask {
+          padding-block: 6px;
+        }
+        ha-card.row-actions-inline .category-rows .idea-item {
+          flex-wrap: wrap;
+        }
+        ha-card.row-actions-inline .category-rows .item-actions {
+          flex: 1 0 100%;
+          justify-content: flex-end;
+          flex-wrap: wrap;
+          margin-inline-start: 0;
         }
         .check-btn {
           background: transparent;
@@ -4236,7 +4496,8 @@ class BrainstormCard extends HTMLElement {
           flex-wrap: wrap;
         }
         /* Explicit Compact Mode (Density Setting) */
-        ha-card.compact-mode .ideas-list {
+        ha-card.compact-mode .ideas-list,
+        ha-card.compact-mode .category-rows {
           gap: 3px;
         }
         ha-card.compact-mode .idea-item {
@@ -4581,6 +4842,12 @@ class BrainstormCard extends HTMLElement {
         ha-card.row-actions-menu .more-btn {
           display: inline-flex;
         }
+        ha-card.row-actions-auto .category-rows .item-actions.has-more > :not(.more-btn) {
+          display: none !important;
+        }
+        ha-card.row-actions-auto .category-rows .more-btn {
+          display: inline-flex;
+        }
         @media (hover: none) {
           ha-card.row-actions-auto .item-actions.has-more > :not(.more-btn) {
             display: none !important;
@@ -4603,7 +4870,7 @@ class BrainstormCard extends HTMLElement {
             ha-card.row-actions-auto .idea-item {
               position: relative;
             }
-            ha-card.row-actions-auto .item-actions.has-more {
+            ha-card.row-actions-auto .ideas-list:not(.has-category-grid) .item-actions.has-more {
               position: absolute;
               right: 6px;
               top: 4px;
@@ -4617,8 +4884,8 @@ class BrainstormCard extends HTMLElement {
               transition: opacity 0.15s;
               z-index: 2;
             }
-            ha-card.row-actions-auto .idea-item:hover .item-actions.has-more,
-            ha-card.row-actions-auto .idea-item:focus-within .item-actions.has-more {
+            ha-card.row-actions-auto .ideas-list:not(.has-category-grid) .idea-item:hover .item-actions.has-more,
+            ha-card.row-actions-auto .ideas-list:not(.has-category-grid) .idea-item:focus-within .item-actions.has-more {
               opacity: 1;
               pointer-events: auto;
             }
@@ -4743,20 +5010,19 @@ class BrainstormCard extends HTMLElement {
         }
         /* Subtasks styling */
         .idea-item.is-subtask {
-          margin-left: 24px;
-          border-left: 3.5px solid color-mix(in srgb, var(--item-cat-color, var(--primary-color)) 75%, transparent);
           background: color-mix(in srgb, var(--item-cat-color, var(--primary-color)) 4%, var(--card-background-color, #ffffff));
           position: relative;
         }
-        .idea-item.is-subtask::before {
+        .idea-item.nested-subtask {
+          --subtask-indent: clamp(10px, 3cqi, 20px);
+          margin-inline-start: var(--subtask-indent);
+        }
+        .idea-item.nested-subtask::before {
           content: "";
           position: absolute;
-          left: -15px;
-          top: 18px;
-          width: 11px;
-          height: 2px;
-          background: color-mix(in srgb, var(--item-cat-color, var(--primary-color)) 45%, var(--divider-color, rgba(0,0,0,0.15)));
-          border-radius: 1px;
+          inset-block: -6px 0;
+          inset-inline-start: calc(-1 * var(--subtask-indent) + 2px);
+          border-inline-start: 2px solid var(--divider-color);
         }
         .subtask-indicator {
           display: inline-flex;
@@ -4822,7 +5088,7 @@ class BrainstormCard extends HTMLElement {
           transform: translateX(10px);
         }
         .idea-item.drop-target-subtask::after {
-          content: "↳ Als Unteraufgabe";
+          content: "↳ " attr(data-drop-label);
           position: absolute;
           right: 12px;
           top: 10px;
@@ -4992,36 +5258,9 @@ class BrainstormCard extends HTMLElement {
           background: var(--divider-color, rgba(127, 127, 127, 0.15));
           margin: 4px 8px;
         }
-        .add-cat-pill {
-          padding: 5px 12px;
-          font-weight: 600;
-          border: 1px dashed var(--divider-color, rgba(0,0,0,0.15)) !important;
-          opacity: 0.8;
-        }
-        .add-cat-pill:hover {
-          border-color: var(--primary-color, #03a9f4) !important;
-          color: var(--primary-color, #03a9f4) !important;
-          opacity: 1;
-        }
-        .remove-cat-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          margin-left: 5px;
-          width: 14px;
-          height: 14px;
-          border-radius: 50%;
-          font-size: 0.65rem;
-          opacity: 0.75;
-          transition: background 0.15s, opacity 0.15s;
-        }
-        .remove-cat-btn:hover {
-          background: rgba(0,0,0,0.25);
-          opacity: 1;
-        }
       </style>
 
-      <ha-card class="${this._config.compact_mode === true ? 'compact-mode' : ''} row-actions-${["inline", "menu"].includes(this._config.row_actions) ? this._config.row_actions : "auto"}">
+      <ha-card>
         <div class="header">
           <div class="header-main">
             <div class="logo-wrap" id="logoWrap" title="Brainstorm Hub" style="display: ${this._config.show_logo !== false ? 'flex' : 'none'};">
@@ -5034,7 +5273,9 @@ class BrainstormCard extends HTMLElement {
             </div>
           </div>
           <div class="header-actions">
-            <button class="color-mode-btn" id="headerStatsBtn" data-lvl="normal" title="${t("Erledigt pro Woche, Durchlaufzeit und wer was abgehakt hat")}" aria-label="${t("📊 Statistik")}">📊</button>
+            <button class="header-stats category-control" type="button" id="headerStatsBtn" data-lvl="normal" title="${t("Erledigt pro Woche, Durchlaufzeit und wer was abgehakt hat")}" aria-haspopup="dialog">
+              <ha-icon icon="mdi:chart-bar" aria-hidden="true"></ha-icon>${t("Statistik")}
+            </button>
             <button class="color-mode-btn" id="cardColorModeBtn" style="display: ${this._config.show_color_toggle === true ? "flex" : "none"};" title="${this._colorMode === 'theme' ? t("Farbmodus: Theme-Farben aktiv (Klicken für Bunt)") : t("Farbmodus: Bunt aktiv (Klicken für Theme-Farben)")}">${this._colorMode === 'theme' ? '🎨' : '🌈'}</button>
             <button class="view-toggle-btn" id="viewToggleBtn" style="display: ${this._config.show_mindmap_button === true ? "flex" : "none"};" title="${t("Mindmap als Layer öffnen")}">
               <span class="btn-icon">🧠</span>
@@ -5047,15 +5288,19 @@ class BrainstormCard extends HTMLElement {
           <div class="input-section" style="display: ${this._config.show_quick_input === true ? "block" : "none"};">
             <div class="quick-capture-card">
               <div class="input-container">
-                <input 
-                  type="text" 
-                  id="ideaInput" 
-                  placeholder="${t("Blitz-Idee tippen... (z.B. 'Garten: Baum schneiden')")}" 
+                <button class="mic-btn" id="micBtn" type="button" title="${t("Idee sprechen")}" aria-label="${t("Idee sprechen")}" style="display: none;">
+                  <ha-icon icon="mdi:microphone-outline" aria-hidden="true"></ha-icon><span class="mic-label">${t("Sprechen")}</span>
+                </button>
+                <input
+                  type="text"
+                  id="ideaInput"
+                  placeholder="${t("Neue Idee …")}"
+                  title="${t("Blitz-Idee tippen... (z.B. 'Garten: Baum schneiden')")}"
+                  aria-label="${t("Notiz")}"
                   autocomplete="off"
                 />
-                <button class="mic-btn" id="micBtn" type="button" title="${t("Idee sprechen")}" aria-label="${t("Idee sprechen")}" style="display: none;">🎙️</button>
-                <button class="send-btn" id="sendBtn" title="${t("Idee erfassen")}" aria-label="${t("Idee erfassen")}">
-                  <span class="send-icon">➕</span>
+                <button class="send-btn" id="sendBtn" type="button" title="${t("Idee erfassen")}" aria-label="${t("Idee erfassen")}">
+                  <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>
                 </button>
               </div>
               <div class="mic-status" id="micStatus" role="status" style="display: none;"></div>
@@ -5081,7 +5326,14 @@ class BrainstormCard extends HTMLElement {
             </div>
           </div>
 
-          <div class="pills" id="pillsContainer" style="display: ${this._config.show_categories === true ? "flex" : "none"};"></div>
+          <div class="category-nav" id="pillsContainer" ${this._config.show_categories === true ? "" : "hidden"}>
+            <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="${t("Kategorien")}"></div>
+            <div class="category-controls">
+              <button type="button" class="category-control" id="foldCategoriesBtn" aria-controls="categoryTabs" title="${t("Kategorien ein- oder ausklappen")}"></button>
+              <button type="button" class="category-control" id="manageCategoriesBtn" title="${t("Kategorien verwalten")}" aria-label="${t("Kategorien verwalten")}" aria-haspopup="dialog"><ha-icon icon="mdi:tag-multiple-outline" aria-hidden="true"></ha-icon></button>
+              <button type="button" class="category-control" id="addCatBtn" title="${t("Neue Kategorie erstellen")}" aria-label="${t("+ Kategorie")}" aria-haspopup="dialog"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon></button>
+            </div>
+          </div>
 
           <div class="list-search" id="listSearch" style="display: ${this._config.show_search === false ? "none" : "flex"};">
             <span class="list-search-icon">🔍</span>
@@ -5091,7 +5343,7 @@ class BrainstormCard extends HTMLElement {
           <div class="share-filter" id="shareFilter" style="display: none;"></div>
           <div class="selection-bar" id="selectionBar" style="display: none;"></div>
           <div class="linked-list-hint" id="linkedListHint" style="display: none;"></div>
-          <div class="ideas-list" id="ideasList"></div>
+          <div id="categoryPanels"></div>
         </div>
 
         <!-- Mindmap Modal Layer (3/4 Screen Popup) -->
@@ -5104,7 +5356,7 @@ class BrainstormCard extends HTMLElement {
 
         <!-- Action Dialog Modal (Mushroom Style) -->
         <div class="action-dialog-backdrop" id="cardDialog" style="display: none;">
-          <div class="action-dialog-box" id="cardDialogBox">
+          <div class="action-dialog-box" id="cardDialogBox" role="dialog" aria-labelledby="cardDialogTitle">
             <div class="action-dialog-header">
               <div class="action-dialog-title" id="cardDialogTitle">${t("Titel")}</div>
               <button class="action-dialog-close" id="cardDialogCloseBtn" title="${t("Schließen (ESC)")}">✕</button>
@@ -5129,7 +5381,6 @@ class BrainstormCard extends HTMLElement {
     // Static event listeners attached ONCE
     const inputEl = this.shadowRoot.getElementById("ideaInput");
     const sendBtn = this.shadowRoot.getElementById("sendBtn");
-    const quickAddCatBtn = this.shadowRoot.getElementById("quickAddCatBtn");
     const viewToggleBtn = this.shadowRoot.getElementById("viewToggleBtn");
     const mindmapModal = this.shadowRoot.getElementById("mindmapModal");
     const closeMindmapModalBtn = this.shadowRoot.getElementById("closeMindmapModalBtn");
@@ -5226,9 +5477,7 @@ class BrainstormCard extends HTMLElement {
       }
     });
 
-    if (quickAddCatBtn) {
-      quickAddCatBtn.addEventListener("click", () => this._addCategory());
-    }
+    this._setupCategoryTabs();
 
     if (sendBtn && inputEl) {
       sendBtn.addEventListener("click", () => this._submitIdea());
@@ -5250,14 +5499,72 @@ class BrainstormCard extends HTMLElement {
     return this._level;
   }
 
+  _orderIdeaGroup(ideas, knownIdeas, collapsedIds, listCategory) {
+    const ids = new Set(ideas.map((idea) => idea.id));
+    const childrenByParent = new Map();
+    const roots = [];
+    for (const idea of ideas) {
+      if (ids.has(idea.parent_id)) {
+        if (!childrenByParent.has(idea.parent_id)) childrenByParent.set(idea.parent_id, []);
+        childrenByParent.get(idea.parent_id).push(idea);
+      } else {
+        roots.push(idea);
+      }
+    }
+
+    const rows = [];
+    const append = (idea, nested, candidateParentId = null) => {
+      const parentTask = knownIdeas.get(idea.parent_id);
+      const children = childrenByParent.get(idea.id) || [];
+      const collapsed = children.length > 0 && collapsedIds.has(idea.id);
+      rows.push({
+        ...idea, parentTask, nested, listCategory,
+        isSubtask: Boolean(parentTask),
+        candidateParentId,
+        childCount: children.length,
+        collapsed,
+      });
+      if (!collapsed) children.forEach((child) => append(child, true));
+    };
+    let previousRoot = null;
+    for (const root of roots) {
+      append(root, false, previousRoot);
+      if (!knownIdeas.has(root.parent_id)) previousRoot = root.id;
+    }
+    return rows;
+  }
+
+  _renderCompletedSummary(ideasList, completedIdeas, completedCount) {
+    ideasList.insertAdjacentHTML("afterend", `
+      <section class="category-list completed-summary" aria-labelledby="completedHeading">
+        <header class="category-heading">
+          <h2 id="completedHeading">${t("Erledigt")}</h2>
+          <span class="category-count">${completedCount}</span>
+          <button type="button" class="category-control" id="showCompletedBtn" aria-label="${t("Erledigte Ideen anzeigen")}" title="${t("Erledigte Ideen anzeigen")}"><ha-icon icon="mdi:arrow-right" aria-hidden="true"></ha-icon></button>
+        </header>
+        <ul class="completed-preview">
+          ${completedIdeas.slice(0, 3).map((idea) => `<li><span aria-hidden="true">✓</span><span>${formatText(idea.text)}</span></li>`).join("")}
+        </ul>
+      </section>`);
+    this.shadowRoot.getElementById("showCompletedBtn").addEventListener("click", () => this._selectCategory("__completed__"));
+  }
+
   _updateContent() {
     try {
       if (!this._shadowRootReady()) return;
+
+      const card = this.shadowRoot.querySelector("ha-card");
+      const rowActions = ["inline", "menu"].includes(this._config.row_actions) ? this._config.row_actions : "auto";
+      card.classList.toggle("compact-mode", this._config.compact_mode === true);
+      for (const mode of ["auto", "inline", "menu"]) card.classList.toggle(`row-actions-${mode}`, mode === rowActions);
 
       const sensorEntity = this._getSensorEntity();
       if (!sensorEntity) return;
       this._applyLevel(sensorEntity);
 
+      const attributes = sensorEntity.attributes || {};
+      // The public privacy sensor arrives before the signed-in user's tasks.
+      if (attributes.privacy && !Array.isArray(attributes.ideas)) return;
       const currentSensorUpdated = sensorEntity.last_updated;
       const catSelectEl = this.shadowRoot.getElementById("catSelect");
       const isSelectActive = catSelectEl && (this.shadowRoot.activeElement === catSelectEl || document.activeElement === catSelectEl);
@@ -5280,21 +5587,38 @@ class BrainstormCard extends HTMLElement {
         return;
       }
 
+      const previousCategory = this._lastCategory;
+      const categories = attributes.categories || ["Inbox"];
+      this._privacyAttributes = attributes.privacy ? attributes : null;
+      const allActiveIdeas = attributes.ideas || [];
+      const activeIdeas = this._applyShareFilter(allActiveIdeas);
+      const completedIdeas = this._applyShareFilter(attributes.completed_ideas || []);
+      const completedCount = attributes.completed_count || completedIdeas.length || 0;
+      const countOpenByCategory = (ideas) => {
+        const counts = new Map();
+        for (const idea of ideas) {
+          if (idea.snoozed_until) continue;
+          counts.set(idea.category, (counts.get(idea.category) || 0) + 1);
+        }
+        return counts;
+      };
+      const counts = countOpenByCategory(activeIdeas);
+      const allCounts = activeIdeas === allActiveIdeas ? counts : countOpenByCategory(allActiveIdeas);
+      const hideEmptyCategories = this._rawConfig?.hide_empty_categories !== undefined
+        ? this._config.hide_empty_categories
+        : attributes.hide_empty_categories === undefined || attributes.hide_empty_categories === true;
+      const visibleCategories = hideEmptyCategories
+        ? categories.filter((category) => (attributes.category_counts?.[category] ?? allCounts.get(category) ?? 0) > 0)
+        : categories;
+      this._checkSavedCategory(visibleCategories, completedCount > 0, attributes.category_renames || {});
+      const isCompletedView = this._selectedCategory === "__completed__";
+      const allCategoriesView = this._selectedCategory === "all";
+      const activeCount = activeIdeas.reduce((total, idea) => total + Number(!idea.snoozed_until), 0);
       this._lastUpdated = currentSensorUpdated;
       this._lastCategory = this._selectedCategory;
       this._lastColorMode = this._colorMode;
       this._lastAlexaKey = currentAlexaKey;
-
-      const attributes = sensorEntity.attributes || {};
-      const categories = attributes.categories || ["Inbox"];
-      this._checkSavedCategory(categories, attributes.category_renames || {});
-      const counts = attributes.category_counts || {};
-      this._privacyAttributes = attributes.privacy ? attributes : null;
-      const activeIdeas = this._applyShareFilter(attributes.ideas || []);
-      const completedIdeas = this._applyShareFilter(attributes.completed_ideas || []);
       this._renderShareFilter(attributes);
-      const completedCount = attributes.completed_count || completedIdeas.length || 0;
-      const isCompletedView = this._selectedCategory === "__completed__";
 
     // 1. Update Title, Badge, Last Alexa and Controls
     const titleEl = this.shadowRoot.getElementById("cardTitle");
@@ -5302,13 +5626,15 @@ class BrainstormCard extends HTMLElement {
       titleEl.textContent = this._config.title !== undefined ? this._config.title : "Brainstorm Hub";
     }
 
+    this.shadowRoot.getElementById("logoWrap").style.display = this._config.show_logo !== false ? "flex" : "none";
+
     const badgeEl = this.shadowRoot.getElementById("badgeCount");
     if (badgeEl) {
       badgeEl.style.display = this._config.show_badge === true ? "inline-flex" : "none";
       if (completedCount > 0) {
-        badgeEl.textContent = t("{active} aktiv • {done} erledigt", { active: activeIdeas.filter((i) => !i.snoozed_until).length, done: completedCount });
+        badgeEl.textContent = t("{active} aktiv • {done} erledigt", { active: activeCount, done: completedCount });
       } else {
-        badgeEl.textContent = t("{count} Ideen", { count: activeIdeas.filter((i) => !i.snoozed_until).length });
+        badgeEl.textContent = t("{count} Ideen", { count: activeCount });
       }
     }
 
@@ -5358,11 +5684,6 @@ class BrainstormCard extends HTMLElement {
       inputSection.style.display = this._config.show_quick_input === true ? "block" : "none";
     }
 
-    const pillsContainer = this.shadowRoot.getElementById("pillsContainer");
-    if (pillsContainer) {
-      pillsContainer.style.display = this._config.show_categories === true ? "flex" : "none";
-    }
-
     const listSearch = this.shadowRoot.getElementById("listSearch");
     if (listSearch) {
       listSearch.style.display = this._config.show_search === false ? "none" : "flex";
@@ -5372,145 +5693,43 @@ class BrainstormCard extends HTMLElement {
     this._setupMicButton();
     this._setupSearch();
     const ideaInput = this.shadowRoot.getElementById("ideaInput");
-    if (ideaInput && document.activeElement !== ideaInput) {
+    if (ideaInput && this.shadowRoot.activeElement !== ideaInput) {
       if (this._selectedCategory && this._selectedCategory !== "all" && this._selectedCategory !== "__completed__") {
         ideaInput.placeholder = t('Notiz in "{category}" verfassen...', { category: this._selectedCategory });
       } else {
-        ideaInput.placeholder = t("Blitz-Idee tippen... (z.B. 'Garten: Baum schneiden')");
+        ideaInput.placeholder = t("Neue Idee …");
       }
     }
 
-    if (catSelectEl && !isSelectActive) {
-      const currentVal = catSelectEl.value || "auto";
-      const existingOptions = Array.from(catSelectEl.options).map((o) => o.value);
-      const newValues = ["auto", ...categories];
-
-      // Only update options if categories changed
-      if (existingOptions.join(",") !== newValues.join(",")) {
-        catSelectEl.innerHTML = `
-          <option value="auto">${t("Auto (Erkennen)")}</option>
-          ${categories.map((c) => `<option value="${this._escapeHtml(c)}">${this._escapeHtml(c)}${linkedListSign(sensorEntity, c)}</option>`).join("")}
-        `;
-        catSelectEl.value = currentVal;
-      }
-
-      if (this._selectedCategory && this._selectedCategory !== "all" && this._selectedCategory !== "__completed__") {
-        catSelectEl.value = this._selectedCategory;
-      } else if (catSelectEl.value !== "auto" && (this._selectedCategory === "all" || this._selectedCategory === "__completed__")) {
-        catSelectEl.value = "auto";
-      }
-    }
-
-    // 3. Update Category Pills
-    if (pillsContainer) {
-      const hideEmptyCategories = this._rawConfig && this._rawConfig.hide_empty_categories !== undefined
-        ? (this._rawConfig.hide_empty_categories === true || this._rawConfig.hide_empty_categories === "true")
-        : (attributes.hide_empty_categories !== undefined ? attributes.hide_empty_categories === true : true);
-
-      const visibleCategories = categories.filter((cat) => {
-        if (!hideEmptyCategories) return true;
-        const count = counts[cat] || 0;
-        const isActive = String(this._selectedCategory || "").trim() === String(cat || "").trim();
-        return count > 0 || isActive;
-      });
-
-      pillsContainer.innerHTML = `
-        <div class="pill ${this._selectedCategory === "all" ? "active" : ""}" data-cat="all">
-          <ha-icon icon="mdi:layers-outline" style="--mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; display: inline-flex; align-items: center; vertical-align: middle;"></ha-icon>
-          <span>${t("Alle")}</span>
-          <span class="pill-count">${activeIdeas.length}</span>
-        </div>
-        ${visibleCategories
-          .map((cat) => {
-            const count = counts[cat] || 0;
-            const isActive = String(this._selectedCategory || "").trim() === String(cat || "").trim();
-            const canDelete = cat !== "Inbox" && isActive;
-            const catColor = this._getCategoryColor(cat);
-            const catIcon = this._getCategoryIcon(cat);
-            const pillStyle = isActive
-              ? `background: ${catColor}; border-color: ${catColor}; color: #ffffff;`
-              : "";
-            return `
-              <div class="pill ${isActive ? "active" : ""}" data-cat="${this._escapeHtml(cat)}" style="${pillStyle}">
-                <ha-icon icon="${this._escapeHtml(catIcon)}" style="--mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; display: inline-flex; align-items: center; vertical-align: middle; color: ${isActive ? '#ffffff' : catColor};"></ha-icon>
-                <span>${this._escapeHtml(cat)}</span>${linkedListMark(sensorEntity, cat)}
-                <span class="pill-count">${count}</span>
-                ${isActive ? `<span class="style-cat-btn" title="${t("Design für '{name}' anpassen", { name: this._escapeHtml(cat) })}" data-stylecat="${this._escapeHtml(cat)}" style="margin-left: 4px; font-size: 0.72rem; cursor: pointer; opacity: 0.85;">🎨</span>` : ""}
-                ${canDelete ? `<span class="remove-cat-btn" title="${t("Kategorie '{name}' löschen", { name: this._escapeHtml(cat) })}" data-delcat="${this._escapeHtml(cat)}">✕</span>` : ""}
-              </div>
-            `;
-          })
-          .join("")}
-        ${
-          completedCount > 0
-            ? `
-          <div class="pill completed-pill ${isCompletedView ? "active" : ""}" data-cat="__completed__" title="${t("Erledigte Ideen anzeigen")}">
-            <ha-icon icon="mdi:check-circle-outline" style="--mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; display: inline-flex; align-items: center; vertical-align: middle;"></ha-icon>
-            <span>${t("Erledigt")}</span>
-            <span class="pill-count">${completedCount}</span>
-          </div>
-        `
-            : ""
+    if (catSelectEl) {
+      if (!isSelectActive) {
+        const currentVal = catSelectEl.value;
+        const options = [t("Auto (Erkennen)"), ...categories.map((category) => category + linkedListSign(sensorEntity, category))];
+        if (catSelectEl.options.length !== options.length ||
+            options.some((label, index) => catSelectEl.options[index].textContent !== label)) {
+          catSelectEl.innerHTML = options.map((label, index) => {
+            const value = index === 0 ? "auto" : categories[index - 1];
+            return `<option value="${this._escapeHtml(value)}">${this._escapeHtml(label)}</option>`;
+          }).join("");
+          catSelectEl.value = categories.includes(currentVal) ? currentVal : "auto";
         }
-        <div class="pill add-cat-pill" id="addCatBtn" title="${t("Neue Kategorie erstellen")}">
-          <span>${t("+ Kategorie")}</span>
-        </div>
-        <div class="pill pill-fold" data-count="${visibleCategories.length}" role="button" title="${t("Kategorien ein- oder ausklappen")}">
-          ${this._pillFoldLabel(this._pillsFolded(), visibleCategories.length)}
-        </div>
-      `;
-      pillsContainer.classList.toggle("folded", this._pillsFolded());
-      const foldButton = pillsContainer.querySelector(".pill-fold");
-      if (foldButton) {
-        foldButton.addEventListener("click", () => this._setPillsFolded(!this._pillsFolded()));
       }
-
-      // Re-attach pill click listeners
-      pillsContainer.querySelectorAll(".pill[data-cat]").forEach((pill) => {
-        pill.addEventListener("click", (e) => {
-          if (e.target.closest(".remove-cat-btn") || e.target.closest(".style-cat-btn")) return;
-          this._selectedCategory = String(pill.getAttribute("data-cat") || "").trim();
-          this._saveSelectedCategory();
-          const catSelect = this.shadowRoot.getElementById("catSelect");
-          if (catSelect) {
-            if (this._selectedCategory !== "all" && this._selectedCategory !== "__completed__") {
-              catSelect.value = this._selectedCategory;
-            } else {
-              catSelect.value = "auto";
-            }
-          }
-          this._updateContent();
-        });
-      });
-
-      pillsContainer.querySelectorAll(".style-cat-btn").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const cat = btn.getAttribute("data-stylecat");
-          this._showStyleCategoryDialog(cat);
-        });
-      });
-
-      pillsContainer.querySelectorAll(".remove-cat-btn").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const cat = btn.getAttribute("data-delcat");
-          this._removeCategory(cat);
-        });
-      });
-
-      const addCatBtn = pillsContainer.querySelector("#addCatBtn");
-      if (addCatBtn) {
-        addCatBtn.addEventListener("click", () => this._addCategory());
+      if (previousCategory !== this._selectedCategory) {
+        catSelectEl.value = allCategoriesView || isCompletedView ? "auto" : this._selectedCategory;
       }
     }
+
+    const scrollTop = previousCategory === this._selectedCategory
+      ? this.shadowRoot.getElementById("ideasList")?.scrollTop || 0 : 0;
+    this.shadowRoot.querySelector(".touch-drag-ghost")?.remove();
+    const ideasList = this._renderCategoryTabs(sensorEntity, visibleCategories, counts, activeCount, completedCount);
 
     // 4. Update Filtered Ideas List with Subtask Hierarchy
     let filteredIdeas = isCompletedView
       ? completedIdeas
-      : this._selectedCategory === "all"
+      : allCategoriesView
       ? activeIdeas
-      : activeIdeas.filter((i) => String(i.category || "").trim() === String(this._selectedCategory || "").trim());
+      : activeIdeas.filter((idea) => idea.category === this._selectedCategory);
 
     const searching = this._searchActive();
     // Notes put off until a later day wait folded at the end, a search still finds them
@@ -5534,54 +5753,29 @@ class BrainstormCard extends HTMLElement {
       filteredIdeas = filteredIdeas.slice(0, this._config.max_items);
     }
 
-    // Build hierarchical tree: parent followed immediately by its subtasks
-    const activeItemMap = new Map();
-    (isCompletedView ? completedIdeas : activeIdeas).forEach((i) => {
-      activeItemMap.set(i.id, i);
-    });
-
-    const parentMap = new Map();
-    const topLevelIdeas = [];
-
-    filteredIdeas.forEach((item) => {
-      if (item.parent_id && activeItemMap.has(item.parent_id)) {
-        if (!parentMap.has(item.parent_id)) {
-          parentMap.set(item.parent_id, []);
-        }
-        parentMap.get(item.parent_id).push(item);
-      } else {
-        topLevelIdeas.push(item);
+    const knownIdeas = new Map((isCompletedView ? completedIdeas : activeIdeas).map((idea) => [idea.id, idea]));
+    // Mein Tag keeps its morning-to-evening order across categories.
+    const showGrid = allCategoriesView && !this._myDayOnly;
+    const groups = showGrid ? new Map(categories.map((category) => [category, []])) : new Map([[null, filteredIdeas]]);
+    if (showGrid) {
+      for (const idea of filteredIdeas) {
+        const category = idea.category || "Inbox";
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(idea);
       }
-    });
-
-    const orderedIdeas = [];
-    const collapsedIds = this._collapsedIds();
-    let lastTopLevelId = null;
-
-    topLevelIdeas.forEach((topItem) => {
-      orderedIdeas.push({
-        ...topItem,
-        isSubtask: false,
-        candidateParentId: lastTopLevelId,
-      });
-      lastTopLevelId = topItem.id;
-
-      const children = parentMap.get(topItem.id) || [];
-      const folded = !searching && children.length > 0 && collapsedIds.has(topItem.id);
-      orderedIdeas[orderedIdeas.length - 1].childCount = children.length;
-      orderedIdeas[orderedIdeas.length - 1].collapsed = folded;
-      if (folded) return;
-      children.forEach((child) => {
-        orderedIdeas.push({
-          ...child,
-          isSubtask: true,
-          parentTask: topItem,
-        });
-      });
-    });
-
+    }
+    const lists = [...groups].filter(([, ideas]) => ideas.length).map(([category, ideas]) => ({
+      category,
+      count: ideas.length,
+      rows: this._orderIdeaGroup(ideas, knownIdeas, searching ? new Set() : this._collapsedIds(), category),
+    }));
+    const orderedIdeas = lists.flatMap(({ rows }) => rows);
+    this._ideasById = Object.fromEntries(orderedIdeas.map((item) => [item.id, item]));
+    ideasList.classList.toggle("has-category-grid", showGrid);
     this._renderLinkedListHint();
-    const ideasList = this.shadowRoot.getElementById("ideasList");
+    if (showGrid && !searching && this._config.show_categories === true && completedIdeas.length) {
+      this._renderCompletedSummary(ideasList, completedIdeas, completedCount);
+    }
     if (ideasList) {
       const welcome = orderedIdeas.length === 0 && !searching && !isCompletedView
         && this._selectedCategory === "all" && activeIdeas.length === 0 && completedIdeas.length === 0;
@@ -5613,13 +5807,14 @@ class BrainstormCard extends HTMLElement {
         this._choreops = (aiSensor && aiSensor.attributes && aiSensor.attributes.choreops) || null;
         this._bring = (aiSensor && aiSensor.attributes && aiSensor.attributes.bring) || null;
 
-        this._ideasById = Object.fromEntries(orderedIdeas.map((item) => [item.id, item]));
         const voting = (aiSensor && aiSensor.attributes && aiSensor.attributes.voting) || {};
         const me = this._currentUserId();
         const numbers = isCompletedView ? new Map() : numberLabels(activeIdeas);
         const ruleNow = new Date();
-        ideasList.innerHTML = orderedIdeas
-          .map((item, idx) => {
+        let rowIndex = 0;
+        const renderRow = (item) => {
+            const idx = rowIndex++;
+
             const isSub = item.isSubtask === true;
             // Without privacy, every idea has full access as before
             const itemEdit = canEdit && item.access !== "view";
@@ -5627,7 +5822,7 @@ class BrainstormCard extends HTMLElement {
             const rule = !isCompletedView && this._rules.length ? ruleFor(item, this._rules, ruleNow) : null;
             const itemColor = rule && rule.color ? rule.color : this._getCategoryColor(item.category);
             return `
-            <div class="idea-item ${isSub ? "is-subtask" : ""} ${isCompletedView ? "completed" : ""} ${item.snoozed_until ? "is-snoozed" : ""} ${(searching || (this._myDayOnly && !isCompletedView)) && !this._searchHits.has(item.id) ? "search-context" : ""}${rule && rule.color ? " rule-hit" : ""}" data-id="${this._escapeHtml(item.id)}" data-idx="${idx}" style="--item-cat-color: ${itemColor};">
+            <div class="idea-item ${isSub ? "is-subtask" : ""} ${item.nested ? "nested-subtask" : ""} ${isCompletedView ? "completed" : ""} ${item.snoozed_until ? "is-snoozed" : ""} ${(searching || (this._myDayOnly && !isCompletedView)) && !this._searchHits.has(item.id) ? "search-context" : ""}${rule && rule.color ? " rule-hit" : ""}" data-id="${this._escapeHtml(item.id)}" data-idx="${idx}" data-drop-label="${t("Unteraufgabe")}" style="--item-cat-color: ${itemColor};">
               ${!isCompletedView && itemEdit ? `<span class="drag-handle" title="${t("Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen")}" data-id="${this._escapeHtml(item.id)}">⠿</span>` : ""}
               <button 
                 class="check-btn ${isCompletedView || (item.habit && item.habit.today) ? "checked" : ""}" 
@@ -5686,8 +5881,16 @@ class BrainstormCard extends HTMLElement {
               </div>
             </div>
           `;
-          })
-          .join("");
+        };
+        ideasList.innerHTML = showGrid ? `<div class="category-grid">${lists.map(({ category, count, rows }, index) => `
+          <section class="category-list" aria-labelledby="category-heading-${index}">
+            <header class="category-heading">
+              <ha-icon icon="${this._escapeHtml(this._getCategoryIcon(category))}" aria-hidden="true"></ha-icon>
+              <h2 id="category-heading-${index}">${this._escapeHtml(category)}${linkedListMark(sensorEntity, category)}</h2>
+              <span class="category-count">${count}</span>
+            </header>
+            <div class="category-rows">${rows.map(renderRow).join("")}</div>
+          </section>`).join("")}</div>` : orderedIdeas.map(renderRow).join("");
         if (!isCompletedView && activeIdeas.some(hasSampleTag)) this._showOnboarding(ideasList, "samples", attributes);
         this._renderSnoozedToggle(ideasList, snoozedCount, searching);
 
@@ -5880,8 +6083,10 @@ class BrainstormCard extends HTMLElement {
             } else if (item.isSubtask && item.parentTask) {
               prevTop = item.parentTask;
             }
-            const prevItem = idx > 0 ? orderedIdeas[idx - 1] : null;
-            const nextItem = idx < orderedIdeas.length - 1 ? orderedIdeas[idx + 1] : null;
+            const prev = orderedIdeas[idx - 1];
+            const next = orderedIdeas[idx + 1];
+            const prevItem = prev?.listCategory === item.listCategory ? prev : null;
+            const nextItem = next?.listCategory === item.listCategory ? next : null;
 
             // The ⋯ button holds the row's actions on phones and narrow cards
             const moreBtn = el.querySelector(".more-btn");
@@ -5985,58 +6190,25 @@ class BrainstormCard extends HTMLElement {
               // Subtask drag: dragged towards the right on a top-level item
               if (offsetX > rect.width * 0.35 && !itemEl.classList.contains("is-subtask")) {
                 itemEl.classList.add("drop-target-subtask");
-                e.dataTransfer.dropEffect = "copy";
               } else if (offsetY < rect.height / 2) {
                 itemEl.classList.add("drop-target-above");
-                e.dataTransfer.dropEffect = "move";
               } else {
                 itemEl.classList.add("drop-target-below");
-                e.dataTransfer.dropEffect = "move";
               }
+              e.dataTransfer.dropEffect = "move";
             });
 
             itemEl.addEventListener("dragleave", () => {
               itemEl.classList.remove("drop-target-above", "drop-target-below", "drop-target-subtask");
             });
 
-            itemEl.addEventListener("drop", async (e) => {
+            itemEl.addEventListener("drop", (e) => {
               e.preventDefault();
-              const draggedId = e.dataTransfer.getData("text/plain");
-              const targetId = itemEl.getAttribute("data-id");
-              if (!draggedId || draggedId === targetId) return;
-
-              const isSubtask = itemEl.classList.contains("drop-target-subtask");
-              const isAbove = itemEl.classList.contains("drop-target-above");
-
+              const mode = itemEl.classList.contains("drop-target-subtask") ? "subtask"
+                : itemEl.classList.contains("drop-target-above") ? "above"
+                : itemEl.classList.contains("drop-target-below") ? "below" : null;
               itemEl.classList.remove("drop-target-above", "drop-target-below", "drop-target-subtask");
-
-              if (isSubtask) {
-                try {
-                  await this._hass.callService("brainstorm", "update_idea", {
-                    id: draggedId,
-                    parent_id: targetId,
-                  });
-                } catch (err) {
-                  console.error("Failed to assign subtask via drop", err);
-                }
-              } else {
-                const currentIds = orderedIdeas.map((i) => i.id);
-                const fromIndex = currentIds.indexOf(draggedId);
-                let toIndex = currentIds.indexOf(targetId);
-                if (fromIndex !== -1 && toIndex !== -1) {
-                  if (!isAbove) toIndex += 1;
-                  if (fromIndex < toIndex) toIndex -= 1;
-                  currentIds.splice(fromIndex, 1);
-                  currentIds.splice(toIndex, 0, draggedId);
-                  try {
-                    await this._hass.callService("brainstorm", "reorder_ideas", {
-                      idea_ids: currentIds,
-                    });
-                  } catch (err) {
-                    console.error("Failed to reorder ideas via drop", err);
-                  }
-                }
-              }
+              if (mode) this._dropIdea(e.dataTransfer.getData("text/plain"), itemEl.dataset.id, mode);
             });
           });
 
@@ -6118,49 +6290,16 @@ class BrainstormCard extends HTMLElement {
             { passive: false }
           );
 
-          const endTouchDrag = async () => {
+          const endTouchDrag = (event) => {
             if (!activeTouch) return;
 
-            if (ghostEl) {
-              ghostEl.remove();
-              ghostEl = null;
-            }
-
+            ghostEl?.remove();
+            ghostEl = null;
             activeTouch.itemEl.classList.remove("is-dragging");
 
-            if (currentTargetEl && currentMode) {
-              const targetId = currentTargetEl.getAttribute("data-id");
-              const draggedId = activeTouch.id;
-
-              if (currentMode === "subtask" && targetId) {
-                if (navigator.vibrate) navigator.vibrate(35);
-                try {
-                  await this._hass.callService("brainstorm", "update_idea", {
-                    id: draggedId,
-                    parent_id: targetId,
-                  });
-                } catch (err) {
-                  console.error("Touch drop subtask error:", err);
-                }
-              } else if ((currentMode === "above" || currentMode === "below") && targetId) {
-                if (navigator.vibrate) navigator.vibrate(25);
-                const currentIds = orderedIdeas.map((i) => i.id);
-                const fromIndex = currentIds.indexOf(draggedId);
-                let toIndex = currentIds.indexOf(targetId);
-                if (fromIndex !== -1 && toIndex !== -1) {
-                  if (currentMode === "below") toIndex += 1;
-                  if (fromIndex < toIndex) toIndex -= 1;
-                  currentIds.splice(fromIndex, 1);
-                  currentIds.splice(toIndex, 0, draggedId);
-                  try {
-                    await this._hass.callService("brainstorm", "reorder_ideas", {
-                      idea_ids: currentIds,
-                    });
-                  } catch (err) {
-                    console.error("Touch drop reorder error:", err);
-                  }
-                }
-              }
+            if (event.type === "touchend" && currentTargetEl && currentMode) {
+              if (navigator.vibrate) navigator.vibrate(currentMode === "subtask" ? 35 : 25);
+              this._dropIdea(activeTouch.id, currentTargetEl.dataset.id, currentMode);
             }
 
             ideasList.querySelectorAll(".idea-item").forEach((el) => {
@@ -6177,6 +6316,7 @@ class BrainstormCard extends HTMLElement {
         }
       }
     }
+    ideasList.scrollTop = scrollTop;
     this._applySelectionMode();
   } catch (err) {
     console.error("Brainstorm card _updateContent error:", err);
@@ -6389,7 +6529,7 @@ class BrainstormCardEditor extends HTMLElement {
       },
       {
         name: "show_categories",
-        label: t("Kategorie-Leiste (Filter-Pills) anzeigen"),
+        label: t("Kategorie-Tabs anzeigen"),
         default: true,
         selector: { boolean: {} },
       },
@@ -6680,7 +6820,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.58 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.59 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

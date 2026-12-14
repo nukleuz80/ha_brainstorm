@@ -31,6 +31,10 @@ Jede Kategorie hat einen Sensor mit ihren offenen Einträgen (`sensor.brainstorm
 
 Alle Standard-Abfallarten von Waste Collection Schedule 3.0 bekommen ihr Symbol (auch Elektroschrott 🔌, Altkleider 👕, Metall 🔩, Problemstoff ☣️, Getränkekartons 🟡).
 
+## 🗂️ Listenkarte neu
+
+- „Alle“ zeigt ein Raster mit einer Liste je Kategorie, Tabs je Kategorie öffnen die volle Breite; am Handy stehen die Listen untereinander. Spracheingabe und Statistik sitzen im Kopf.
+
 ## 🎙️ Sprechen in Dialogen
 
 Neue Unteridee und Beschreibung einer Notiz lassen sich jetzt einsprechen: 🎙️ im Dialog *🌿 Neue Unteridee* und an der Beschreibung im Dialog *✏️ Notiz bearbeiten*, in Liste und Mindmap. Der Bearbeiten-Dialog hat oben einen zweiten *Speichern*-Knopf. Die 📊 Statistik sitzt jetzt als Knopf oben im Kartenkopf.
@@ -42,6 +46,10 @@ Neue Unteridee und Beschreibung einer Notiz lassen sich jetzt einsprechen: 🎙�
 ---
 
 # Brainstorm 2.0.0 – release notes draft (English)
+
+## 🗂️ Redesigned list card
+
+- “All” shows a grid with one list per category, category tabs open the full width; on phones the lists are stacked. Voice input and statistics sit in the header.
 
 ## ✅ Tick off by voice
 
