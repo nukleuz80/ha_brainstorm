@@ -839,3 +839,53 @@ def test_date_words_leave_the_text(spoken: str, due: datetime, text: str) -> Non
     """Test that 'heute' and a weekday that only repeat the date leave the text (v1.30.33)."""
     assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)
 
+
+@pytest.mark.parametrize(
+    ("spoken", "due", "text"),
+    [
+        (
+            "in 2 tagen präsentation für montag vorbereiten",
+            _APPOINTMENT_NOW.replace(day=5, hour=9),
+            "präsentation für montag vorbereiten",
+        ),
+        (
+            "kuchen für samstag backen morgen",
+            _APPOINTMENT_NOW.replace(day=4, hour=9),
+            "kuchen für samstag backen",
+        ),
+        (
+            "übermorgen kuchen ab samstag bestellen",
+            _APPOINTMENT_NOW.replace(day=5, hour=9),
+            "kuchen ab samstag bestellen",
+        ),
+        # A connector before the date itself still leaves the text with it
+        (
+            "bis freitag steuer machen",
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "steuer machen",
+        ),
+        # Review cases: a two digit date and an article after the connector
+        (
+            "rechnung bis 15.11. zahlen",
+            _APPOINTMENT_NOW.replace(day=15, hour=9),
+            "rechnung zahlen",
+        ),
+        (
+            "geschenk für mama ab dem montag",
+            _APPOINTMENT_NOW.replace(day=9, hour=9),
+            "geschenk für mama",
+        ),
+        (
+            "bis zum freitag steuer",
+            _APPOINTMENT_NOW.replace(day=6, hour=9),
+            "steuer",
+        ),
+        ("steuer bis freitag", _APPOINTMENT_NOW.replace(day=6, hour=9), "steuer"),
+        ("ab montag diät", _APPOINTMENT_NOW.replace(day=9, hour=9), "diät"),
+    ],
+)
+def test_connector_stays_before_a_weekday_that_is_no_date(
+    spoken: str, due: datetime, text: str
+) -> None:
+    """Test that 'für Montag' keeps 'für' when Montag is not the date (v1.30.34)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)

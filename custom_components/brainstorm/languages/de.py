@@ -1506,9 +1506,12 @@ _RE_NO_DUE_DATE = re.compile(
 )
 _RE_DATE_CONNECTOR = re.compile(
     r"\b(?:bis\s+(?:spätestens\s+)?|spätestens\s+|für\s+|ab\s+)"
+    # 'ab dem Montag', 'bis zum Freitag' take the article along (v1.30.34)
+    rf"(?:(?:dem|den|zum)\s+(?=(?:{'|'.join(_WEEKDAYS)})))?"
     rf"(?=(?:übermorgen|heute|morgen|nächste|kommende|am\s|um\s|halb\s|viertel\s"
     rf"|(?:nächstes|kommendes|dieses)\s+wochenende"
-    rf"|dreiviertel\s|\d|übernächsten\s|(?:an\s+)?diese[mn]\s+(?:{'|'.join(_WEEKDAYS)})"
+    rf"|dreiviertel\s|\d+|übernächsten\s"
+    rf"|(?:an\s+)?diese[mn]\s+(?:{'|'.join(_WEEKDAYS)})"
     rf"|übernächste\s+woche|(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?)\b"
     rf"|(?:{_NUMBER})\s+uhr\b)",
     re.IGNORECASE,
@@ -1560,6 +1563,48 @@ def starts_with_verb(text: str) -> bool:
     return bool(_RE_VERB_AFTER_SUBJECT.match(text))
 
 
+def _strip_connectors(text: str) -> tuple[str, dict[int, str]]:
+    """Remove 'bis', 'für', 'ab' before a date, remembering the word after each."""
+    parts: list[str] = []
+    connectors: dict[int, str] = {}
+    pos = 0
+    for match in _RE_DATE_CONNECTOR.finditer(text):
+        parts.append(text[pos : match.start()])
+        connectors[len("".join(parts).split())] = match.group(0).strip()
+        pos = match.end()
+    parts.append(text[pos:])
+    return "".join(parts), connectors
+
+
+def _restore_connectors(
+    stripped: str, remaining: str, connectors: dict[int, str]
+) -> str:
+    """Put a connector back before its word when that word was no date (v1.30.34).
+
+    'Präsentation für Montag vorbereiten in 2 Tagen' keeps 'für', because 'Montag'
+    stays in the note; 'bis Freitag' leaves the text together with 'Freitag'.
+    """
+    if not connectors:
+        return remaining
+    words = stripped.split()
+    kept = remaining.split()
+    result: list[str] = []
+    position = 0
+    for index, word in enumerate(words):
+        if position < len(kept) and kept[position].lower() == word.lower():
+            if index in connectors:
+                result.append(connectors[index])
+            result.append(kept[position])
+            position += 1
+    if position < len(kept):
+        # The words changed on the way, leave the text as the parser made it
+        return remaining
+    if result and remaining[:1].isupper() and result[0] != kept[0]:
+        result[0] = result[0][:1].upper() + result[0][1:]
+        result[1] = kept[0]
+    return " ".join(result)
+
+
 def extract_spoken_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a date in a spoken note, returning it and the text without it.
 
@@ -1573,9 +1618,11 @@ def extract_spoken_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         appointment and (_RE_SPOKEN_TIME.search(text) or _has_rough_time(text))
     ):
         return None, text
-    due, remaining = parse_due(_RE_DATE_CONNECTOR.sub("", text), now)
+    stripped, connectors = _strip_connectors(text)
+    due, remaining = parse_due(stripped, now)
     if due is None or due <= now or not remaining:
         return None, text
+    remaining = _restore_connectors(stripped, remaining, connectors)
     if appointment:
         # 'ein Termin Lenia Essen bringen' is about Lenia, the due date says the rest
         rest = _RE_APPOINTMENT_WORDS.sub("", remaining, count=1)
