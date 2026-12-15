@@ -2702,6 +2702,11 @@ PACK = LanguagePack(
         "gemüse", "salz", "pfeffer", "zucker", "mehl", "öl", "olivenöl", "essig",
         "gewürz", "gewürze",
     ),
+    # Whole words, so "Wachteleier" still ends in "eier" and not in "leier"
+    grocery_false_endings=(
+        "feier", "schleier", "drehleier", "geier", "meier", "speier", "schreier",
+        "befreier", "blutzucker", "abendbrot", "muttermilch",
+    ),
     common_words=frozenset({
         "aber", "alle", "alles", "also", "auch", "bitte", "dann", "dass", "denn",
         "diese", "dieser", "dieses", "doch", "eine", "einem", "einen", "einer",
