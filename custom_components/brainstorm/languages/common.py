@@ -228,8 +228,11 @@ class LanguagePack:
     shopping_list: str | None = field(default=None)
     # Words for food and the shopping itself: once a category of its own holds
     # the shopping list, like "Einkauf", they count for it instead of a standard
-    # category, and only as whole words there ("Feier" is no "Eier")
+    # category, as whole words or at the end of a longer word ("Vollmilch")
     grocery_words: tuple[str, ...] = field(default=())
+    # Whole words that end like such a food word but are none, "Feier" or
+    # "Schleier"; a pack without them matches food words as whole words only
+    grocery_false_endings: tuple[str, ...] = field(default=())
     # Words between several items of a shopping list, "Butter und Eier"
     item_separators: tuple[str, ...] = field(default=())
     # Pairs that are one item although they contain such a word

@@ -1931,7 +1931,8 @@ class BrainstormStore:
         category: str | None = None
 
         active_aliases, active_keywords = self._category_lookup(pack)
-        # Food words count as whole words only in the own shopping category
+        # Food words count in the own shopping category as whole words, or at
+        # the end of a compound word where the language knows its false endings
         shop = self._own_shopping_category(pack, active_aliases, active_keywords)
 
         # 0. Check explicit category if provided
@@ -2082,7 +2083,18 @@ class BrainstormStore:
                         if kw in words:
                             scores[cat_name] += 3
                             found.append(kw)
-                        elif (cat_name != shop or kw not in pack.grocery_words) and any(
+                        elif cat_name == shop and kw in pack.grocery_words:
+                            # Food at the end of a compound word, "Vollmilch"
+                            if pack.grocery_false_endings and len(kw) > 3 and any(
+                                len(w) >= len(kw) + 3
+                                and w.endswith(kw)
+                                and not w.endswith(pack.grocery_false_endings)
+                                for w in words
+                            ):
+                                # As sure as the word on its own
+                                scores[cat_name] += 3
+                                found.append(f"…{kw}")
+                        elif any(
                             w.startswith(kw) or w.endswith(kw)
                             for w in words
                             if len(w) > 4 and len(kw) > 3

@@ -134,6 +134,33 @@ async def test_groceries_go_to_own_shopping_category(store: BrainstormStore) -> 
     assert store.parse_text_and_category("Einkäufe Milch Eier Butter")[1] == "Einkauf"
 
 
+async def test_compound_groceries_go_to_own_shopping_category(
+    store: BrainstormStore,
+) -> None:
+    """Test that food in a compound word counts for the own shopping category."""
+    await store.async_set_categories([*store.categories, "Einkauf"])
+
+    assert store.parse_text_and_category("Vollmilch Bergkäse Vollkornbrot")[1] == (
+        "Einkauf"
+    )
+    # Just like "Milch kaufen"
+    assert store.parse_text_and_category("Vollmilch kaufen")[1] == (
+        store.parse_text_and_category("Milch kaufen")[1]
+    )
+    assert store.parse_text_and_category("Ostereier und Puderzucker")[1] == "Einkauf"
+    assert store.parse_text_and_category("Wocheneinkauf erledigen")[1] == "Einkauf"
+    # Words that only end like a food stay out of the shopping category
+    assert store.parse_text_and_category("Weihnachtsfeier planen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Schleier für Hochzeit")[1] != "Einkauf"
+    assert store.parse_text_and_category("Herrn Meier anrufen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Feier planen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Blutzucker messen")[1] != "Einkauf"
+    assert store.parse_text_and_category("Wasserspeier reparieren")[1] != "Einkauf"
+    assert store.parse_text_and_category("Muttermilch abpumpen")[1] != "Einkauf"
+    # An excluded ending is a whole word: quail eggs are still eggs
+    assert store.parse_text_and_category("Wachteleier Spiegeleier")[1] == "Einkauf"
+
+
 async def test_groceries_go_to_bring_category(store: BrainstormStore) -> None:
     """Test that food words follow the Bring! category whatever its name."""
     await store.async_set_categories([*store.categories, "Lebensmittel"])
