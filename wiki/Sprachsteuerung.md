@@ -274,6 +274,7 @@ Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach *
 | „… in 20 Minuten“, „in 2 Stunden“, „in 3 Tagen“ | jetzt + Zeitraum |
 | „… heute in 2 Stunden“, „… in 3 Tagen am Freitag“ | jetzt + 2 Stunden, der Freitag in 3 Tagen; *heute* und ein Wochentag, der nur das Datum wiederholt, verschwinden aus dem Text (seit v1.30.33) |
 | „… bis/ab (dem) Freitag“, „… Kuchen für Samstag backen, morgen“ | Freitag 09:00 und *bis/ab (dem)* verschwindet; ist der Wochentag nicht das Datum, bleibt *für Samstag* in der Notiz (seit v1.30.34) |
+| „Kuchen für Freitag backen bis Freitag“ | Freitag 09:00, Text *„Kuchen für Freitag backen“*: Kommt derselbe Wochentag zweimal, gehört *für Freitag* zur Notiz und der andere ist das Datum (seit v1.30.36) |
 | „… am 25.11. um 14 Uhr“ | 25.11. 14:00 |
 | „… am zweiten Dezember viertel nach drei“ | 02.12. 15:15 |
 | „… am Freitag um 3 Uhr nachts“ | Freitag 03:00 |

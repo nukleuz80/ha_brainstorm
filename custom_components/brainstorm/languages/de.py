@@ -1605,6 +1605,62 @@ def _restore_connectors(
     return " ".join(result)
 
 
+# Stands in for 'für Freitag' while the date is parsed from the other 'Freitag'
+_PURPOSE_MARK = "zzzfuerwochentagzzz"
+_RE_PURPOSE_WEEKDAY = re.compile(
+    rf"\bfür\s+(?:(?:den|dem|zum|diese[mn])\s+)?"
+    rf"({'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?\b",
+    re.IGNORECASE,
+)
+
+
+def _protect_purpose_weekday(text: str) -> tuple[str, str | None]:
+    """Hide 'für Freitag' when 'Freitag' comes once more (v1.30.36).
+
+    In 'Kuchen für Freitag backen bis Freitag' the second 'Freitag' is the date
+    and 'für Freitag' belongs to the note; the date parser takes the first one.
+    """
+    for match in _RE_PURPOSE_WEEKDAY.finditer(text):
+        # 'Freitagabend' is the same day as 'Freitag'
+        same_day = re.compile(
+            rf"\b{re.escape(match.group(1))}(?:{_WEEKDAY_PARTS})?\b", re.IGNORECASE
+        )
+        if same_day.search(text[: match.start()] + " " + text[match.end() :]):
+            return (
+                text[: match.start()] + _PURPOSE_MARK + text[match.end() :],
+                match.group(0),
+            )
+    return text, None
+
+
+def _parse_spoken_due(
+    text: str, now: datetime, appointment: bool
+) -> tuple[datetime | None, str]:
+    """Parse the date without its connectors, keeping a 'für Freitag' of the note.
+
+    An appointment keeps parsing as before: its 'Termin für Freitag' says the date.
+    """
+    protected, purpose = (
+        (text, None) if appointment else _protect_purpose_weekday(text)
+    )
+    if purpose is not None:
+        stripped, connectors = _strip_connectors(protected)
+        due, remaining = parse_due(stripped, now)
+        if (
+            due is not None
+            and due > now
+            and remaining.count(_PURPOSE_MARK) == 1
+        ):
+            remaining = _restore_connectors(stripped, remaining, connectors)
+            return due, remaining.replace(_PURPOSE_MARK, purpose)
+        # The other weekday was no date, parse the sentence as it is
+    stripped, connectors = _strip_connectors(text)
+    due, remaining = parse_due(stripped, now)
+    if due is None or not remaining:
+        return due, remaining
+    return due, _restore_connectors(stripped, remaining, connectors)
+
+
 def extract_spoken_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a date in a spoken note, returning it and the text without it.
 
@@ -1618,11 +1674,9 @@ def extract_spoken_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         appointment and (_RE_SPOKEN_TIME.search(text) or _has_rough_time(text))
     ):
         return None, text
-    stripped, connectors = _strip_connectors(text)
-    due, remaining = parse_due(stripped, now)
+    due, remaining = _parse_spoken_due(text, now, appointment)
     if due is None or due <= now or not remaining:
         return None, text
-    remaining = _restore_connectors(stripped, remaining, connectors)
     if appointment:
         # 'ein Termin Lenia Essen bringen' is about Lenia, the due date says the rest
         rest = _RE_APPOINTMENT_WORDS.sub("", remaining, count=1)

@@ -249,6 +249,7 @@ A spoken sentence with a point in time gets a due date, for example after **"rem
 | "… in 20 minutes", "in 2 hours", "in 3 days" | now + that time |
 | German *„heute in 2 Stunden“*, *„in 3 Tagen am Freitag“* | now + 2 hours, the Friday in 3 days; *heute* and a weekday that only repeats the date leave the text (since v1.30.33) |
 | German *„bis/ab (dem) Freitag“*, *„Kuchen für Samstag backen, morgen“* | Friday 09:00 and *bis/ab (dem)* leaves the text; a weekday that is not the date keeps its *für* in the note (since v1.30.34) |
+| German *„Kuchen für Freitag backen bis Freitag“* | Friday 09:00, text *„Kuchen für Freitag backen“*: when the same weekday comes twice, *für Freitag* belongs to the note and the other one is the date (since v1.30.36) |
 | "… on November 25 at 2 pm" | 25 Nov 14:00 |
 | "… tomorrow afternoon" | tomorrow 15:00 |
 | "call grandma on Christmas Eve" | 24 Dec 09:00 |

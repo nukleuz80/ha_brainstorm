@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.35-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.30.36-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.30.36`** | 2026-12-16 | **🗓️ The same weekday twice in a sentence (German).** *„Kuchen für Freitag backen bis Freitag“* became *„Kuchen backen bis Freitag“*: the date came from the first *Freitag*, *für* was lost and *bis Freitag* stayed. When the same weekday comes twice, *für Freitag* now belongs to the note and the other *Freitag* is the date: *„Kuchen für Freitag backen“*. |
 | **`v1.30.35`** | 2026-12-15 | **🛒 Compound food words count for the shopping category (German).** *„Vollmilch“*, *„Bergkäse“*, *„Vollkornbrot“* or *„Ostereier“* did not count for a shopping category of your own, because food words only counted as whole words there. A food word at the end of a longer word now counts too. Words that merely end like one, such as *„Weihnachtsfeier“*, *„Schleier“*, *„Meier“* or *„Blutzucker“*, stay out. |
 | **`v1.30.34`** | 2026-12-14 | **🗓️ “für” stays with a weekday that is no date (German).** *„In 2 Tagen Präsentation für Montag vorbereiten“* became *„Präsentation Montag vorbereiten“*: a *für*, *bis* or *ab* before a weekday was removed even when the weekday stayed in the note. It now stays there. Also *„ab dem Montag“* no longer leaves *„ab dem“* behind, and *„bis 15.11.“* no longer leaves *„bis“*. |
 | **`v1.30.33`** | 2026-12-13 | **🗓️ No date leftovers in the note (German).** *„Heute in 2 Stunden einkaufen“* kept *„heute“* in the text, *„in 3 Tagen am Freitag Zahnarzt“* kept *„am Freitag“*, and *„in 2 Wochen den übernächsten Freitag“* kept *„den übernächsten“*. Words that only repeat the date now leave the note; another weekday than that day stays in the text and does not move the date. |
 | **`v1.30.32`** | 2026-12-11 | **🛒 Groceries go to your own shopping category.** With a Bring! category or a category of your own like *Einkauf*, German *„Zucker Mehl Milch Salz und Pfeffer“* went to *Daily life*, because food words only counted there. Now they (and the words for shopping itself) count for the shopping category, as whole words only, so *„Feier planen“* (plan a party) or *„Auto verkaufen“* (sell the car) do not land there. Without a shopping category of your own nothing changes. |
-| **`v1.30.31`** | 2026-12-10 | **✋ Alexa cancellation and list questions.** “Never mind” cancels on its own or after punctuation in the transcript, and titles such as “Buy the CD Never Mind” are still saved. The German and English Alexa models accept more ways to ask what is on a list (*„was steht auf …“*). Late and overlapping Alexa history entries are handled more reliably. |
 
 ---
 
