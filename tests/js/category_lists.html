@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- Serve the repository over HTTP and open this page. The result appears below. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<pre id="out">RUNNING</pre>
+<main id="fixture"></main>
+<script type="module">
+import "../../custom_components/brainstorm/cards/brainstorm-card.js";
+
+const title = `Category grids ${crypto.randomUUID()}`;
+const sensor = "sensor.brainstorm_ideen_ubersicht";
+const garden = "Haus & <Garten>";
+const shopping = "Einkauf";
+const categories = [garden, shopping, "Leer"];
+const ideas = [
+  { id: "tree", category: garden, text: "Baum schneiden" },
+  { id: "saw", category: garden, text: "Säge holen", parent_id: "tree" },
+  { id: "coffee", category: shopping, text: "Kaffee kaufen" },
+  { id: "milk", category: shopping, text: "Milch kaufen" },
+];
+let card;
+let revision = 0;
+const calls = [];
+const hass = {
+  language: "de",
+  states: {},
+  async callService(domain, service, service_data) {
+    calls.push({ domain, service, service_data });
+  },
+  async callWS(request) {
+    if (request.service !== "add_idea") return {};
+    calls.push(request);
+    ideas.push({ id: "new", ...request.service_data });
+    refresh();
+    return { response: { idea: ideas.at(-1) } };
+  },
+};
+
+function refresh() {
+  hass.states[sensor] = {
+    entity_id: sensor,
+    last_updated: String(++revision),
+    attributes: { categories, ideas: [...ideas], ui_level: "normal" },
+  };
+  card.hass = hass;
+}
+
+function mount(config = {}) {
+  card?.remove();
+  card = document.createElement("brainstorm-card");
+  card.setConfig({ title, ...config });
+  document.querySelector("#fixture").append(card);
+  refresh();
+}
+
+const $ = (selector) => card.shadowRoot.querySelector(selector);
+const headings = () => [...card.shadowRoot.querySelectorAll(".category-list-toggle")];
+const heading = (category) => headings().find((element) => element.dataset.category === category);
+const folded = (category) => heading(category).getAttribute("aria-expanded") === "false";
+const rows = () => [...card.shadowRoot.querySelectorAll(".idea-item")].map((element) => element.dataset.id);
+const tab = (name) => [...card.shadowRoot.querySelectorAll('[role="tab"]')].find((element) => element.dataset.cat === name);
+const bulk = () => $("#foldCategoryListsBtn");
+const equal = (actual, expected, label) => {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+  }
+};
+
+function drop(from, target, clientX, clientY) {
+  const dataTransfer = new DataTransfer();
+  from.dispatchEvent(new DragEvent("dragstart", { dataTransfer, bubbles: true }));
+  const options = { dataTransfer, clientX, clientY, bubbles: true, cancelable: true };
+  target.dispatchEvent(new DragEvent("dragover", options));
+  target.dispatchEvent(new DragEvent("drop", options));
+  from.dispatchEvent(new DragEvent("dragend", { dataTransfer, bubbles: true }));
+}
+
+async function search(query) {
+  const input = $("#listSearchInput");
+  input.value = query;
+  input.dispatchEvent(new Event("input"));
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (card._searchQuery === query) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error("Search input did not update");
+}
+
+try {
+  mount();
+  equal(headings().length, 2, "only nonempty categories have headings");
+  equal(heading(garden) instanceof HTMLButtonElement, true, "native disclosure button");
+  equal(heading(garden).querySelector(".category-name").textContent, garden, "escaped category name");
+  const bodyId = heading(garden).getAttribute("aria-controls");
+  equal(card.shadowRoot.getElementById(bodyId).hidden, false, "category starts open");
+  heading(garden).focus();
+  heading(garden).click();
+  equal(folded(garden), true, "garden collapses");
+  equal(card.shadowRoot.activeElement === heading(garden), true, "disclosure keeps focus after redraw");
+  equal(card.shadowRoot.getElementById(bodyId).hidden, true, "collapsed body is hidden");
+  equal(heading(garden).querySelector(".category-count").textContent, "2", "count remains visible");
+  equal(rows(), ["coffee", "milk"], "sibling category stays open");
+
+  // The target index still matches its row when a preceding group is folded.
+  const coffee = $('.idea-item[data-id="coffee"]');
+  const milk = $('.idea-item[data-id="milk"]');
+  const bounds = milk.getBoundingClientRect();
+  drop(coffee, heading(garden), bounds.left, bounds.top);
+  equal(calls.length, 0, "heading does not accept a drop");
+  equal(folded(garden), true, "drop does not open a heading");
+  drop(coffee, milk, bounds.left + 3, bounds.bottom - 3);
+  equal(calls.at(-1).service, "reorder_ideas", "open rows remain drop targets");
+  equal(calls.at(-1).service_data.idea_ids, ["tree", "saw", "milk", "coffee"], "hidden rows keep their order");
+
+  $("#selectionToggleBtn").click();
+  $('[data-bulk="all"]').click();
+  equal($(".selection-count").textContent, "2 ausgewählt", "bulk selection uses the visible rows");
+  $("#selectionToggleBtn").click();
+
+  mount();
+  equal(folded(garden), true, "fold survives remount");
+  tab(garden).click();
+  equal(rows(), ["tree", "saw"], "category tab always displays its list");
+  equal(bulk(), null, "tab has no bulk disclosure");
+  tab("all").click();
+  equal(folded(garden), true, "returning to grid restores fold");
+
+  await search("Säge");
+  equal(folded(garden), false, "search reveals matching category");
+  equal(rows(), ["tree", "saw"], "search includes the parent");
+  heading(garden).click();
+  equal(folded(garden), true, "search results can also be folded");
+  await search("Baum");
+  equal(folded(garden), false, "new query reveals matching category again");
+  await search("");
+  equal(folded(garden), true, "clear search restores saved fold");
+
+  $("#catSelect").value = garden;
+  $("#ideaInput").value = "Ast abholen";
+  await card._submitIdea();
+  equal(calls.at(-1).service_data.category, garden, "quick capture targets the folded category");
+  equal(heading(garden).querySelector(".category-count").textContent, "3", "count updates after capture");
+  equal(folded(garden), true, "capture leaves the saved fold in place");
+
+  equal(bulk().textContent.trim(), "Alle einklappen", "mixed grid offers to collapse all");
+  bulk().click();
+  equal(headings().every((button) => button.getAttribute("aria-expanded") === "false"), true, "collapse all retains headings");
+  equal(rows(), [], "all rows folded");
+  equal($(".empty-state"), null, "all folded is not an empty list");
+  hass.language = "en";
+  mount({ show_categories: false });
+  equal(bulk().textContent.trim(), "Expand all", "saved bulk fold and English label without tabs");
+  bulk().click();
+  equal(rows(), ["tree", "saw", "new", "coffee", "milk"], "expand all reveals the new task");
+  equal(bulk().textContent.trim(), "Collapse all", "English collapse label");
+
+  document.querySelector("#out").textContent = "PASS";
+} catch (error) {
+  document.querySelector("#out").textContent = `FAIL\n${error.stack}`;
+} finally {
+  card?.remove();
+  localStorage.removeItem(`brainstorm_category_lists_folded_${title}`);
+  localStorage.removeItem(`brainstorm_selected_category_list_${title}`);
+}
+</script>

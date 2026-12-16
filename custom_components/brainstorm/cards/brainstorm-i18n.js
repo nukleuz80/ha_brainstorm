@@ -234,6 +234,8 @@ const DICTIONARIES = {
     "🗳️ Abstimmung starten": "🗳️ Start voting",
     "+ Kategorie": "+ Category",
     "Einklappen": "Fold",
+    "Alle einklappen": "Collapse all",
+    "Alle ausklappen": "Expand all",
     "Kategorien ({count})": "Categories ({count})",
     "Kategorien ein- oder ausklappen": "Fold or unfold the categories",
     "0 Ideen": "0 ideas",
