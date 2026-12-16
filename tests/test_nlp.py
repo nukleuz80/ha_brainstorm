@@ -889,3 +889,47 @@ def test_connector_stays_before_a_weekday_that_is_no_date(
 ) -> None:
     """Test that 'für Montag' keeps 'für' when Montag is not the date (v1.30.34)."""
     assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (due, text)
+
+
+def test_same_weekday_with_time_of_day_keeps_the_one_after_fuer() -> None:
+    """Test that 'Freitagabend' is the same day as a 'für Freitag' of the note."""
+    assert extract_spoken_due(
+        "kuchen für freitag backen am freitagabend", _APPOINTMENT_NOW
+    ) == (_APPOINTMENT_NOW.replace(day=6, hour=19), "kuchen für freitag backen")
+
+
+def test_appointment_with_same_weekday_twice_stays_as_before() -> None:
+    """Test that 'Termin für Freitag' still gives the date (review of v1.30.36)."""
+    assert extract_spoken_due(
+        "Termin für Freitag Kuchen backen am Freitag um 10", _APPOINTMENT_NOW
+    ) == (_APPOINTMENT_NOW.replace(day=6, hour=10), "Kuchen backen am Freitag")
+
+
+@pytest.mark.parametrize(
+    ("spoken", "text"),
+    [
+        ("kuchen für freitag backen bis freitag", "kuchen für freitag backen"),
+        ("kuchen für freitag backen am freitag", "kuchen für freitag backen"),
+        ("bis freitag kuchen für freitag backen", "kuchen für freitag backen"),
+        ("am freitag kuchen für freitag backen", "kuchen für freitag backen"),
+        ("Kuchen für Freitag backen bis Freitag", "Kuchen für Freitag backen"),
+        ("für freitag kuchen backen am freitag", "für freitag kuchen backen"),
+        # A weekday that comes once stays the date, also after 'für'
+        ("kuchen für freitag backen", "kuchen backen"),
+        # Review cases: an article after 'für'
+        (
+            "kuchen für den freitag backen bis freitag",
+            "kuchen für den freitag backen",
+        ),
+        (
+            "kuchen für diesen freitag backen am freitag",
+            "kuchen für diesen freitag backen",
+        ),
+    ],
+)
+def test_same_weekday_twice_keeps_the_one_after_fuer(spoken: str, text: str) -> None:
+    """Test that the date is the weekday without 'für' when it comes twice."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (
+        _APPOINTMENT_NOW.replace(day=6, hour=9),
+        text,
+    )
