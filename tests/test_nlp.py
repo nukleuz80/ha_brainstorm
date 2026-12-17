@@ -933,3 +933,44 @@ def test_same_weekday_twice_keeps_the_one_after_fuer(spoken: str, text: str) -> 
         _APPOINTMENT_NOW.replace(day=6, hour=9),
         text,
     )
+
+
+@pytest.mark.parametrize(
+    ("spoken", "text"),
+    [
+        (
+            "kuchen für freitag und brot für montag backen bis freitag",
+            "kuchen für freitag und brot für montag backen",
+        ),
+        (
+            "brot für montag und kuchen für freitag backen am freitag",
+            "brot für montag und kuchen für freitag backen",
+        ),
+    ],
+)
+def test_other_fuer_weekdays_stay_in_the_note(spoken: str, text: str) -> None:
+    """Test that a second 'für <Wochentag>' is no date either (v1.30.37)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (
+        _APPOINTMENT_NOW.replace(day=6, hour=9),
+        text,
+    )
+
+
+@pytest.mark.parametrize(
+    ("spoken", "text"),
+    [
+        ("kuchen für freitag backen für freitag", "kuchen für freitag backen"),
+        (
+            "kuchen für freitag und torte für freitag backen",
+            "kuchen für freitag und torte backen",
+        ),
+    ],
+)
+def test_weekday_only_after_fuer_keeps_the_later_one_as_date(
+    spoken: str, text: str
+) -> None:
+    """Test that 'für Freitag' twice still dates the later one (review v1.30.37)."""
+    assert extract_spoken_due(spoken, _APPOINTMENT_NOW) == (
+        _APPOINTMENT_NOW.replace(day=6, hour=9),
+        text,
+    )
