@@ -1614,23 +1614,50 @@ _RE_PURPOSE_WEEKDAY = re.compile(
 )
 
 
-def _protect_purpose_weekday(text: str) -> tuple[str, str | None]:
+def _purpose_mark(index: int) -> str:
+    """The stand-in for the index-th 'für Freitag' of a sentence.
+
+    Digits become letters so the date parser sees no number, and the closing
+    'z' keeps one mark from being the start of another.
+    """
+    letters = "".join(chr(ord("a") + int(digit)) for digit in str(index))
+    return f"{_PURPOSE_MARK}{letters}z"
+
+
+def _protect_purpose_weekday(text: str) -> tuple[str, list[str]]:
     """Hide 'für Freitag' when 'Freitag' comes once more (v1.30.36).
 
     In 'Kuchen für Freitag backen bis Freitag' the second 'Freitag' is the date
     and 'für Freitag' belongs to the note; the date parser takes the first one.
+    When that other 'Freitag' stands without 'für', every 'für <Wochentag>' of
+    the sentence belongs to the note, so 'Kuchen für Freitag und Brot für Montag
+    bis Freitag' does not turn into a Monday (v1.30.37).
     """
-    for match in _RE_PURPOSE_WEEKDAY.finditer(text):
+    matches = list(_RE_PURPOSE_WEEKDAY.finditer(text))
+    masked = text
+    for index, match in reversed(list(enumerate(matches))):
+        masked = masked[: match.start()] + _purpose_mark(index) + masked[match.end() :]
+    first_repeated = None
+    for match in matches:
         # 'Freitagabend' is the same day as 'Freitag'
         same_day = re.compile(
             rf"\b{re.escape(match.group(1))}(?:{_WEEKDAY_PARTS})?\b", re.IGNORECASE
         )
-        if same_day.search(text[: match.start()] + " " + text[match.end() :]):
-            return (
-                text[: match.start()] + _PURPOSE_MARK + text[match.end() :],
-                match.group(0),
-            )
-    return text, None
+        if same_day.search(masked):
+            return masked, [match.group(0) for match in matches]
+        if first_repeated is None and same_day.search(
+            text[: match.start()] + " " + text[match.end() :]
+        ):
+            first_repeated = match
+    if first_repeated is None:
+        return text, []
+    # The day only comes after 'für' each time: keep the later one as the date
+    return (
+        text[: first_repeated.start()]
+        + _purpose_mark(0)
+        + text[first_repeated.end() :],
+        [first_repeated.group(0)],
+    )
 
 
 def _parse_spoken_due(
@@ -1640,19 +1667,22 @@ def _parse_spoken_due(
 
     An appointment keeps parsing as before: its 'Termin für Freitag' says the date.
     """
-    protected, purpose = (
-        (text, None) if appointment else _protect_purpose_weekday(text)
+    protected, purposes = (
+        (text, []) if appointment else _protect_purpose_weekday(text)
     )
-    if purpose is not None:
+    if purposes:
         stripped, connectors = _strip_connectors(protected)
         due, remaining = parse_due(stripped, now)
+        marks = [_purpose_mark(index) for index in range(len(purposes))]
         if (
             due is not None
             and due > now
-            and remaining.count(_PURPOSE_MARK) == 1
+            and all(remaining.count(mark) == 1 for mark in marks)
         ):
             remaining = _restore_connectors(stripped, remaining, connectors)
-            return due, remaining.replace(_PURPOSE_MARK, purpose)
+            for mark, purpose in zip(marks, purposes, strict=True):
+                remaining = remaining.replace(mark, purpose)
+            return due, remaining
         # The other weekday was no date, parse the sentence as it is
     stripped, connectors = _strip_connectors(text)
     due, remaining = parse_due(stripped, now)
