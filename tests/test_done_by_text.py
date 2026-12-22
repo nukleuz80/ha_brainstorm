@@ -146,3 +146,26 @@ async def test_private_entries_of_others_stay_open(
     assert response["result"] == "none"
     assert "Milch" not in str(response.get("candidates", ""))
     assert store.get_idea(milk["id"])["status"] == "active"
+
+
+async def test_without_a_user_privacy_still_applies(
+    hass: HomeAssistant, setup_entry: SetupEntry, hass_admin_user: Any
+) -> None:
+    """An automation or NFC tag acts as the voice owner, not as everybody."""
+    owner = await hass.auth.async_create_user("Besitzer")
+    entry = await setup_entry(
+        options={"privacy_enabled": True, "privacy_owner": owner.id}
+    )
+    store = entry.runtime_data
+    secret = await store.async_add_idea("Arzt anrufen", category="Alltag")
+    store.get_idea(secret["id"])["owner"] = hass_admin_user.id
+    own = await store.async_add_idea("Milch", category="Einkauf")
+    store.get_idea(own["id"])["owner"] = owner.id
+
+    hidden = await _done(hass, "Arzt erledigt")
+    mine = await _done(hass, "Milch gekauft")
+
+    assert hidden["result"] == "none"
+    assert "Arzt" not in str(hidden.get("candidates", ""))
+    assert store.get_idea(secret["id"])["status"] == "active"
+    assert mine["result"] == "done"

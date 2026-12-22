@@ -12,12 +12,15 @@ import itertools
 import re
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from functools import lru_cache
 from typing import Any
 
 from .const import ATTR_CATEGORY, ATTR_ID, ATTR_STATUS, ATTR_TEXT
 
 # A match this good, and this far ahead of the next one, needs no question
 SURE_SCORE = 0.8
+# A word said as the start or end of a longer word of the entry
+PARTIAL_SCORE = 0.9
 CLEAR_LEAD = 0.15
 # Below this an entry is not offered at all
 MIN_SCORE = 0.45
@@ -28,6 +31,7 @@ MIN_PREFIX = 4
 SHORT_WORD = 4
 SHORT_SIMILAR = 0.6
 SHORT_WORD_SCORE = 0.6
+_MIN_SIMILAR = min(WORD_SIMILAR, SHORT_SIMILAR)
 # A spoken word counts as the word of a list name from this similarity on
 LIST_SIMILAR = 0.85
 # Questions offer at most this many choices, more cannot be remembered by ear
@@ -176,29 +180,45 @@ class Decision:
     spoken: str = ""
 
 
+@lru_cache(maxsize=65536)
+def _pair_score(word: str, other: str) -> float:
+    """Return how well one spoken word fits one word of an entry."""
+    if word == other:
+        return 1.0
+    shorter, longer = sorted((word, other), key=len)
+    if len(shorter) >= MIN_PREFIX and (
+        longer.startswith(shorter) or longer.endswith(shorter)
+    ):
+        if shorter == word:
+            # Said less: Zahnarzt for Zahnarzttermin. Not as sure as a whole
+            # word: 'Milch' is not 'Milchreis'
+            return PARTIAL_SCORE
+        # Said more: Spielhaus is not Haus
+        return 0.9 * len(shorter) / len(longer)
+    matcher = SequenceMatcher(None, word, other)
+    # Cheap upper bounds first: most words are nowhere near similar
+    if (
+        matcher.real_quick_ratio() < _MIN_SIMILAR
+        or matcher.quick_ratio() < _MIN_SIMILAR
+    ):
+        return 0.0
+    ratio = matcher.ratio()
+    if ratio >= WORD_SIMILAR:
+        return ratio
+    if max(len(word), len(other)) <= SHORT_WORD and ratio >= SHORT_SIMILAR:
+        # A misheard abbreviation, like TAV for TRV: worth a question
+        return SHORT_WORD_SCORE
+    return 0.0
+
+
 def _word_score(word: str, candidates: list[str]) -> float:
     """Return how well one spoken word appears among the words of an entry."""
     best = 0.0
     for other in candidates:
-        if word == other:
+        value = _pair_score(word, other)
+        if value == 1.0:
             return 1.0
-        shorter, longer = sorted((word, other), key=len)
-        if len(shorter) >= MIN_PREFIX and (
-            longer.startswith(shorter) or longer.endswith(shorter)
-        ):
-            if shorter == word:
-                # Said less: Zahnarzt for Zahnarzttermin
-                best = max(best, 0.9)
-            else:
-                # Said more: Spielhaus is not Haus
-                best = max(best, 0.9 * len(shorter) / len(longer))
-            continue
-        ratio = SequenceMatcher(None, word, other).ratio()
-        if ratio >= WORD_SIMILAR:
-            best = max(best, ratio)
-        elif max(len(word), len(other)) <= SHORT_WORD and ratio >= SHORT_SIMILAR:
-            # A misheard abbreviation, like TAV for TRV: worth a question
-            best = max(best, SHORT_WORD_SCORE)
+        best = max(best, value)
     return best
 
 
@@ -207,6 +227,7 @@ def score(
     text: str,
     words: DoneWords,
     keep: frozenset[str] = frozenset(),
+    floor: float = 0.0,
 ) -> float:
     """Return how well an entry fits the spoken words, from 0 to 1.
 
@@ -242,6 +263,9 @@ def score(
     if not kept or not any(value for _word, value in kept):
         kept = list(zip(spoken, scores, strict=True))
     coverage = sum(value for _word, value in kept) / len(kept)
+    if 0.8 * coverage + 0.2 < floor:
+        # Even a perfect wording could not reach the floor: skip the slow part
+        return round(0.8 * coverage, 3)
     said = " ".join(word for word, _value in kept)
     whole = SequenceMatcher(None, said, " ".join(entry_words)).ratio()
     return round(0.8 * coverage + 0.2 * whole, 3)
@@ -370,7 +394,7 @@ def find_matches(
         for idea in candidates:
             text = str(idea.get(ATTR_TEXT, ""))
             if _word_score(word, words_of(text)) >= WORD_SIMILAR and (
-                not rest or score(rest, text, words) >= MIN_SCORE
+                not rest or score(rest, text, words, floor=MIN_SCORE) >= MIN_SCORE
             ):
                 return True
         return False
@@ -379,7 +403,16 @@ def find_matches(
         word for word in spoken if words.is_participle(word) and tells_apart(word)
     )
     matches = [
-        Match(idea, score(spoken_words, str(idea.get(ATTR_TEXT, "")), words, keep))
+        Match(
+            idea,
+            score(
+                spoken_words,
+                str(idea.get(ATTR_TEXT, "")),
+                words,
+                keep,
+                floor=MIN_SCORE,
+            ),
+        )
         for idea in candidates
     ]
     matches = [match for match in matches if match.score >= MIN_SCORE]

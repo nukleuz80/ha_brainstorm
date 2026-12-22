@@ -257,6 +257,7 @@ class DoneDialog:
                 )
             return Reply(pack.msg("done_not_found", text=spoken))
         question = question_for(decision, pack)
+        self._forget_old()
         self._questions[key] = _Question(
             decision.kind,
             voice_done.idea_ids(decision.matches),
@@ -279,6 +280,7 @@ class DoneDialog:
         await self._ideas.async_update_idea(
             idea[ATTR_ID], status="completed", context=Context(user_id=user_id)
         )
+        self._forget_old()
         self._last_done[key] = _LastDone(idea[ATTR_ID])
         spoken = voice_done.spoken_text(str(idea.get(ATTR_TEXT, "")))
         speech = pack.msg("skill_done", text=spoken)
@@ -294,6 +296,20 @@ class DoneDialog:
         if due is None:
             return None
         return format_due(due, dt_util.now(), pack.code)
+
+    def _forget_old(self) -> None:
+        """Drop questions and undo entries that ran out, so nothing piles up."""
+        now = time.monotonic()
+        self._questions = {
+            key: question
+            for key, question in self._questions.items()
+            if now - question.asked <= DONE_QUESTION_SECONDS
+        }
+        self._last_done = {
+            key: last
+            for key, last in self._last_done.items()
+            if now - last.done <= UNDO_SECONDS
+        }
 
     def _open_question(self, key: str) -> _Question | None:
         """Return the question still waiting for an answer at a key."""

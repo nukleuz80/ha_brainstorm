@@ -1384,7 +1384,9 @@ def _register_services(hass: HomeAssistant) -> None:
         """
         store = _require_store(hass)
         pack = get_pack(call.data.get(ATTR_LANGUAGE) or hass.config.language)
-        user_id = call.context.user_id
+        # Without a user (automation, NFC tag) act as the voice owner, so
+        # that private entries of others are neither ticked off nor listed
+        user_id = call.context.user_id or store.voice_user_for(None)
         decision = voice_dialog.preview(store, call.data[ATTR_TEXT], pack, user_id)
 
         def _entry(match: voice_done.Match) -> dict[str, Any]:
