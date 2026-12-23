@@ -209,6 +209,8 @@ From 2.0. Ticks off the entry a sentence names, with the same fuzzy matching as 
 | `text` | Yes | The sentence, such as "I bought milk" or "list shopping milk done", at most 500 characters. A lone "done" changes nothing and gets a hint on how it works as `speech`. |
 | `language` | No | Language, otherwise the one of Home Assistant. |
 
+**Privacy:** When a user calls the action, that user's rights apply. Without a user (automation, NFC tag) it acts as the voice owner of the privacy setting: private entries of others are neither ticked off nor listed in `candidates`.
+
 ## `brainstorm.test_sentence`
 
 ▶️ [Try it in Home Assistant](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.test_sentence)

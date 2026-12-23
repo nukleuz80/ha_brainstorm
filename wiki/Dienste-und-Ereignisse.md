@@ -209,6 +209,8 @@ Ab 2.0. Hakt den Eintrag ab, den ein Satz nennt, mit demselben unscharfen Abglei
 | `text` | Ja | Der Satz, etwa „Milch gekauft“ oder „Liste Alltag Zahnarzt erledigt“, höchstens 500 Zeichen. Ein einzelnes „erledigt“ ändert nichts und bekommt als `speech` einen Hinweis, wie es geht. |
 | `language` | Nein | Sprache, sonst die von Home Assistant. |
 
+**Privatsphäre:** Ruft ein Benutzer die Aktion auf, gelten seine Rechte. Ohne Benutzer (Automation, NFC-Tag) handelt sie als Sprach-Besitzer der Privatsphäre: private Einträge anderer werden weder abgehakt noch in `candidates` genannt.
+
 ## `brainstorm.test_sentence`
 
 ▶️ [In Home Assistant ausprobieren](https://my.home-assistant.io/redirect/tools_perform_action/?service=brainstorm.test_sentence)
