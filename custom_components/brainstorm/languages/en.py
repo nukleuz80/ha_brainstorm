@@ -683,10 +683,8 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     Numeric dates like 3/4 are not read, as countries read them differently. Without
     a date, a time means the next time it comes up. Without a time, a day means 09:00.
     """
-    if _RE_RECURRING_TIME.search(text) and (
-        any(_is_around_time(match) for match in _RE_ROUGH_CLOCK.finditer(text))
-        or any(_is_shortly_time(match) for match in _RE_SHORTLY.finditer(text))
-    ):
+    if _RE_RECURRING_TIME.search(text):
+        # 'every Monday gym' is no date: a one-time reminder would be wrong
         return None, text.strip()
     spans: list[tuple[int, int]] = []
 

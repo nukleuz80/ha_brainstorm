@@ -1,6 +1,7 @@
 """German rules and words of Brainstorm Hub."""
 from __future__ import annotations
 
+import calendar
 import re
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
@@ -1007,6 +1008,16 @@ _RE_WEEKDAY = re.compile(
     re.IGNORECASE,
 )
 # 'am Wochenende' is the coming Saturday; 'übers Wochenende' describes the task
+# 'Ende des Monats', 'Mitte nächster Woche', 'nächsten Monat', 'nächstes Jahr'
+_RE_FUZZY_DATE = re.compile(
+    r"\b(?:(?P<part>anfang|mitte|ende)\s+(?:"
+    r"(?P<month_det>des|dieses|nächsten|kommenden)\s+monats"
+    r"|(?P<week_det>der|dieser|nächster|kommender)\s+woche"
+    r"|(?P<year_det>des|dieses|nächsten|kommenden)\s+jahres)"
+    r"|(?P<next_month>(?:nächsten|kommenden)\s+monat)"
+    r"|(?P<next_year>(?:nächstes|kommendes)\s+jahr))\b",
+    re.IGNORECASE,
+)
 _RE_WEEKEND = re.compile(
     r"\b(?:am\s+(?:(nächsten|kommenden)\s+)?|an\s+diesem\s+|(nächstes|kommendes|dieses)\s+)"
     r"wochenende\b",
@@ -1163,8 +1174,10 @@ _RE_COUNTED = re.compile(
     re.IGNORECASE,
 )
 _RE_RECURRING_TIME = re.compile(
-    rf"\b(?:täglich|wöchentlich|monatlich|jährlich|(?:jede[nmrs]?|alle)\s+"
+    rf"\b(?:täglich|wöchentlich|monatlich|jährlich|werktags|wochentags|"
+    rf"(?:{'|'.join(_WEEKDAYS)})s|(?:jede[nmrs]?|alle)\s+"
     rf"(?:(?:{_NUMBER})\s+)?(?:tage?|wochen?|monate?|jahre?|wochenende|"
+    rf"morgen|vormittag|mittag|nachmittag|abend|nacht|"
     rf"(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?))\b",
     re.IGNORECASE,
 )
@@ -1208,7 +1221,9 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     passed. The result carries the time zone of now.
     """
     spoken = text
-    if _RE_RECURRING_TIME.search(text) and _has_rough_time(text):
+    if _RE_RECURRING_TIME.search(text):
+        # 'jeden Montag Sport' is no date: a one-time reminder would be wrong
+        # and would eat words of the sentence
         return None, text.strip()
     text = _RE_SPLIT_MINUTES.sub(r"\1\2und\3", text)
     correction = _RE_TIME_CORRECTION.search(text)
@@ -1281,7 +1296,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         day = None
         month_day = 0
         weekend = False
-        tonight = this_day = False
+        tonight = this_day = tomorrow_night = False
         part_name: str | None = None
         if match := take(_RE_DATE):
             day = _date_in_future(
@@ -1300,6 +1315,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             offset = {"heute": 0, "morgen": 1, "übermorgen": 2}[match.group(1).lower()]
             day = now.date() + timedelta(days=offset)
             tonight = offset == 0
+            tomorrow_night = offset == 1
         elif match := take(_RE_NEXT_WEEK):
             day = now.date() + timedelta(days=(14 if match.group(1) else 7) - now.weekday())
             if weekday := take(_RE_PLAIN_WEEKDAY):
@@ -1319,11 +1335,20 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             following = word in ("nächsten", "kommenden", "nächstes", "kommendes")
             day = weekend_day(now.date(), following)
             weekend = True
+        elif match := take(_RE_FUZZY_DATE):
+            day = _fuzzy_date(match, now.date())
         elif match := take(_RE_DAY_OF_MONTH):
             # last: 'morgen' or 'am Montag' said in the same sentence wins
             month_day = _day_number(match.group(1) or match.group(2))
             day = next_day_of_month(now.date(), month_day)
-        due = _combine(now, day, take, tonight=tonight, part_name=part_name)
+        due = _combine(
+            now,
+            day,
+            take,
+            tonight=tonight,
+            tomorrow_night=tomorrow_night,
+            part_name=part_name,
+        )
         if this_day and due is not None and due <= now:
             # 'diesen Freitag um 8' at 10:00 on that Friday: the next one
             due += timedelta(days=7)
@@ -1372,12 +1397,57 @@ def _date_in_future(
     return result
 
 
+def _fuzzy_date(match: re.Match[str], today: date) -> date:
+    """Return the day a rough date like 'Ende des Monats' means."""
+    part = (match.group("part") or "").lower()
+    if match.group("week_det"):
+        later = match.group("week_det").lower() in ("nächster", "kommender")
+        monday = today - timedelta(days=today.weekday()) + timedelta(days=7 * later)
+        day = monday + timedelta(days={"anfang": 0, "mitte": 2, "ende": 4}[part])
+        return day + timedelta(days=7) if day < today else day
+    if match.group("year_det") or match.group("next_year"):
+        later = bool(match.group("next_year")) or match.group("year_det").lower() in (
+            "nächsten",
+            "kommenden",
+        )
+        year = today.year + later
+        if not part:
+            return _clamp_day(year, today.month, today.day)
+        return {
+            "anfang": date(year, 1, 1),
+            "mitte": date(year, 7, 1),
+            "ende": date(year, 12, 31),
+        }[part]
+    later = bool(match.group("next_month")) or (
+        (match.group("month_det") or "").lower() in ("nächsten", "kommenden")
+    )
+    year, month = today.year, today.month + later
+    if month > 12:
+        year, month = year + 1, 1
+    if not part:
+        return _clamp_day(year, month, today.day)
+    last = calendar.monthrange(year, month)[1]
+    day = date(year, month, {"anfang": 1, "mitte": 15, "ende": last}[part])
+    if day < today and not later:
+        # 'Anfang des Monats' said late in the month means the next one
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        last = calendar.monthrange(year, month)[1]
+        day = date(year, month, {"anfang": 1, "mitte": 15, "ende": last}[part])
+    return day
+
+
+def _clamp_day(year: int, month: int, day: int) -> date:
+    """Return the day, or the last of the month when the month is shorter."""
+    return date(year, month, min(day, calendar.monthrange(year, month)[1]))
+
+
 def _combine(
     now: datetime,
     day: date | None,
     take: Callable[[re.Pattern[str]], re.Match[str] | None],
     *,
     tonight: bool = False,
+    tomorrow_night: bool = False,
     part_name: str | None = None,
 ) -> datetime | None:
     """Add the spoken time of day to a date, which may not be known yet."""
@@ -1455,6 +1525,10 @@ def _combine(
     if hour is None:
         return default_due(day, _DEFAULT_DUE_TIME, now)
     due = datetime.combine(day or now.date(), time(hour % 24, minute), now.tzinfo) + offset
+    if tomorrow_night and name is not None and name.startswith("nacht") and hour % 24 < 6:
+        # 'morgen nacht um drei' is the night after tomorrow, like 'heute nacht'
+        # is the coming one
+        return due + timedelta(days=1)
     if (
         tonight
         and name is not None
@@ -1491,6 +1565,7 @@ _RE_SPOKEN_DATE = re.compile(
     rf"|{_RE_PART_HOUR.pattern}"
     rf"|{_RE_NEXT_WEEK.pattern}"
     rf"|{_RE_WEEKEND.pattern}"
+    rf"|{_RE_FUZZY_DATE.pattern}"
     rf"|\b(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?\b"
     r"|\b\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?(?![\d.])"
     rf"|{_RE_MONTH_DATE.pattern}"
@@ -1512,7 +1587,9 @@ _RE_DATE_CONNECTOR = re.compile(
     rf"|(?:nächstes|kommendes|dieses)\s+wochenende"
     rf"|dreiviertel\s|\d+|übernächsten\s"
     rf"|(?:an\s+)?diese[mn]\s+(?:{'|'.join(_WEEKDAYS)})"
-    rf"|übernächste\s+woche|(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?)\b"
+    rf"|übernächste\s+woche|(?:anfang|mitte|ende)\s+(?:des|dieses|der|dieser|nächst\w+|kommend\w+)\s"
+    rf"|(?:nächsten|kommenden)\s+monat\b|(?:nächstes|kommendes)\s+jahr\b"
+    rf"|(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?)\b"
     rf"|(?:{_NUMBER})\s+uhr\b)",
     re.IGNORECASE,
 )

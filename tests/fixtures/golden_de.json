@@ -22476,8 +22476,8 @@ null,
 "jeden montag müll raus": {
 "clean": "Jeden Montag Müll raus",
 "parse_due": [
-"2026-03-16T09:00:00+00:00",
-"jeden müll raus"
+null,
+"jeden montag müll raus"
 ],
 "priority": [
 "jeden montag müll raus",
