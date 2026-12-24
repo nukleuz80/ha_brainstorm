@@ -22,8 +22,10 @@ from .common import (
     SEASON_MONTHS,
     LanguagePack,
     ReminderWords,
+    RepeatPattern,
     apply_glossary,
     capitalize_first,
+    extract_repeat_by,
     default_due,
     holiday_date,
     merge_glossary,
@@ -2847,6 +2849,74 @@ def template_names(text: str) -> list[str]:
     return [match["name"] for pattern in _RE_TEMPLATE if (match := pattern.match(spoken))]
 
 
+_WEEKDAY_RULE = "|".join(_WEEKDAYS)
+_REPEAT_PATTERNS = (
+    RepeatPattern(
+        re.compile(
+            r"\b(?:alle\s+(?:2|zwei)\s+wochen|jede\s+zweite\s+woche|"
+            r"zweiwöchentlich|vierzehntägig|14[- ]?tägig)\b",
+            re.IGNORECASE,
+        ),
+        "biweekly",
+    ),
+    RepeatPattern(
+        re.compile(
+            r"\b(?:werktags|wochentags|jeden\s+werktag|(?:an\s+)?werktagen|"
+            r"montags?\s+bis\s+freitags?)\b",
+            re.IGNORECASE,
+        ),
+        "weekdays",
+    ),
+    RepeatPattern(
+        re.compile(
+            rf"\b(?:jede[nmrs]?|alle)\s+(?P<day>(?:{_WEEKDAY_RULE})"
+            rf"(?:{_WEEKDAY_PARTS})?)\b",
+            re.IGNORECASE,
+        ),
+        "weekly",
+        "day",
+    ),
+    RepeatPattern(
+        re.compile(rf"\b(?P<day>{_WEEKDAY_RULE})s\b", re.IGNORECASE), "weekly", "day"
+    ),
+    RepeatPattern(
+        re.compile(
+            r"\b(?:täglich|(?:jeden|an\s+jedem)\s+tag|jeden\s+"
+            r"(?P<part>morgen|vormittag|mittag|nachmittag|abend|nacht))\b",
+            re.IGNORECASE,
+        ),
+        "daily",
+    ),
+    RepeatPattern(
+        re.compile(r"\b(?:wöchentlich|jede\s+woche)\b", re.IGNORECASE), "weekly"
+    ),
+    RepeatPattern(
+        re.compile(r"\b(?:monatlich|jeden\s+monat)\b", re.IGNORECASE), "monthly"
+    ),
+    RepeatPattern(
+        re.compile(r"\b(?:jährlich|jedes\s+jahr)\b", re.IGNORECASE), "yearly"
+    ),
+)
+_PART_HOURS = {
+    "morgen": 8,
+    "vormittag": 10,
+    "mittag": 12,
+    "nachmittag": 15,
+    "abend": 19,
+    "nacht": 22,
+}
+
+
+def extract_repeat(
+    text: str, now: datetime
+) -> tuple[str | None, datetime | None, str]:
+    """Find "jeden Montag Müll raus": the rule, the first date and the rest."""
+    return extract_repeat_by(
+        text, now, _REPEAT_PATTERNS, parse_due, _PART_HOURS, _RE_SPOKEN_TIME,
+        "um {hour} Uhr",
+    )
+
+
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:
     """Find "ab März" in a note: the day it comes back, and the rest of the note.
 
@@ -2895,6 +2965,7 @@ PACK = LanguagePack(
     category_aliases=CATEGORY_ALIASES,
     category_keywords=CATEGORY_KEYWORDS,
     extract_snooze=extract_snooze,
+    extract_repeat=extract_repeat,
     template_names=template_names,
     and_word="und",
     category_stop_words=frozenset({"und", "der", "die", "das"}),

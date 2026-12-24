@@ -175,6 +175,8 @@ class ReminderRequest:
     due: datetime | None = None
     trigger: dict[str, str | None] | None = None
     assignee: str | None = None
+    # "jeden Montag": how the reminder comes back, one of REPEAT_RULES
+    repeat: str | None = None
 
 
 def _names_of(hass: HomeAssistant, domain: str) -> dict[str, str]:
@@ -233,7 +235,11 @@ def build_reminder_request(
             assignee = people[match.group(1).lower()]
             remaining = remaining[match.end() :]
 
-    due, remaining = pack.parse_due(remaining, now)
+    repeat, due, spoken_rest = pack.extract_repeat(remaining, now)
+    if repeat:
+        remaining = spoken_rest
+    else:
+        due, remaining = pack.parse_due(remaining, now)
     trigger: dict[str, str | None] | None = None
     default_person = options.get(CONF_DEFAULT_PERSON) or None
     words = pack.reminder_words
@@ -286,7 +292,9 @@ def build_reminder_request(
             if match:
                 remaining = f"{remaining[: match.start()]} {remaining[match.end() :]}"
 
-    return ReminderRequest(pack.strip_reminder_words(remaining), due, trigger, assignee)
+    return ReminderRequest(
+        pack.strip_reminder_words(remaining), due, trigger, assignee, repeat
+    )
 
 
 class ReminderManager:

@@ -178,6 +178,64 @@ def no_snooze(text: str, _now: datetime) -> tuple[date | None, str]:
 
 
 @dataclass(frozen=True)
+class RepeatPattern:
+    """A spoken way to say that something comes back, "jeden Montag"."""
+
+    regex: re.Pattern[str]
+    rule: str
+    # The group that stays in the sentence as a one-time date, "Montag"
+    keep: str | None = None
+
+
+def no_repeat(
+    text: str, _now: datetime
+) -> tuple[str | None, datetime | None, str]:
+    """Return no repetition, for a language without the words for it."""
+    return None, None, text
+
+
+def extract_repeat_by(
+    text: str,
+    now: datetime,
+    patterns: tuple[RepeatPattern, ...],
+    parse_due: Callable[[str, datetime], tuple[datetime | None, str]],
+    part_hours: dict[str, int],
+    time_regex: re.Pattern[str],
+    at: str,
+) -> tuple[str | None, datetime | None, str]:
+    """Find "jeden Montag" in a sentence: the rule, the first date and the rest.
+
+    The phrase is swapped for the plain date it implies ("Montag") and the
+    language reads that like any other date. A day part, "jeden Abend",
+    gives a time when the sentence names none. Without any date the first
+    round is the next 09:00. Nothing is found if no text would be left.
+    """
+    for pattern in patterns:
+        match = pattern.regex.search(text)
+        if match is None:
+            continue
+        groups = match.groupdict()
+        keep = (groups.get(pattern.keep) if pattern.keep else "") or ""
+        rest = " ".join(f"{text[: match.start()]} {keep} {text[match.end() :]}".split())
+        part = (groups.get("part") or "").lower()
+        if part in part_hours and not time_regex.search(rest):
+            rest = f"{rest} {at.format(hour=part_hours[part])}"
+        due, remaining = parse_due(rest, now)
+        remaining = remaining.strip(" ,.")
+        if not remaining:
+            return None, None, text
+        if due is None:
+            due = now.replace(hour=9, minute=0, second=0, microsecond=0)
+            if due <= now:
+                due += timedelta(days=1)
+            if pattern.rule == "weekdays":
+                while due.weekday() >= 5:
+                    due += timedelta(days=1)
+        return pattern.rule, due, remaining
+    return None, None, text
+
+
+@dataclass(frozen=True)
 class LanguagePack:
     """The rules and words of one language."""
 
@@ -243,6 +301,10 @@ class LanguagePack:
     extract_snooze: Callable[[str, datetime], tuple[date | None, str]] = field(
         default=no_snooze
     )
+    # "jeden Montag Müll raus": the repeat rule, the first date and the rest
+    extract_repeat: Callable[
+        [str, datetime], tuple[str | None, datetime | None, str]
+    ] = field(default=no_repeat)
     # The template names a spoken sentence may ask for, "Packliste Urlaub anlegen"
     template_names: Callable[[str], list[str]] = field(default=no_template_names)
 

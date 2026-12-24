@@ -16,9 +16,11 @@ from .common import (
     SEASON_MONTHS,
     LanguagePack,
     ReminderWords,
+    RepeatPattern,
     apply_glossary,
     capitalize_first,
     default_due,
+    extract_repeat_by,
     holiday_date,
     merge_glossary,
     move_to_next_day_of_month,
@@ -1538,6 +1540,68 @@ def template_names(text: str) -> list[str]:
     return [match["name"] for pattern in _RE_TEMPLATE if (match := pattern.match(spoken))]
 
 
+_WEEKDAY_RULE = "|".join(_WEEKDAYS)
+_REPEAT_PATTERNS = (
+    RepeatPattern(
+        re.compile(
+            r"\b(?:every\s+(?:other|second|2|two)\s+weeks?|biweekly|fortnightly)\b",
+            re.IGNORECASE,
+        ),
+        "biweekly",
+    ),
+    RepeatPattern(
+        re.compile(
+            r"\b(?:every\s+weekday|(?:on\s+)?weekdays|(?:monday|mondays)\s+"
+            r"(?:to|through|till)\s+fridays?)\b",
+            re.IGNORECASE,
+        ),
+        "weekdays",
+    ),
+    RepeatPattern(
+        re.compile(
+            rf"\b(?:every|each)\s+(?P<day>{_WEEKDAY_RULE})"
+            r"(?:\s+(?P<part>morning|afternoon|evening|night))?\b",
+            re.IGNORECASE,
+        ),
+        "weekly",
+        "day",
+    ),
+    RepeatPattern(
+        re.compile(rf"\b(?P<day>{_WEEKDAY_RULE})s\b", re.IGNORECASE), "weekly", "day"
+    ),
+    RepeatPattern(
+        re.compile(
+            r"\b(?:daily|(?:every|each)\s+day|(?:every|each)\s+"
+            r"(?P<part>morning|afternoon|evening|night))\b",
+            re.IGNORECASE,
+        ),
+        "daily",
+    ),
+    RepeatPattern(
+        re.compile(r"\b(?:weekly|(?:every|each)\s+week)\b", re.IGNORECASE), "weekly"
+    ),
+    RepeatPattern(
+        re.compile(r"\b(?:monthly|(?:every|each)\s+month)\b", re.IGNORECASE), "monthly"
+    ),
+    RepeatPattern(
+        re.compile(
+            r"\b(?:yearly|annually|(?:every|each)\s+year)\b", re.IGNORECASE
+        ),
+        "yearly",
+    ),
+)
+_PART_HOURS = {"morning": 8, "afternoon": 15, "evening": 19, "night": 22}
+
+
+def extract_repeat(
+    text: str, now: datetime
+) -> tuple[str | None, datetime | None, str]:
+    """Find "every Monday gym": the rule, the first date and the rest."""
+    return extract_repeat_by(
+        text, now, _REPEAT_PATTERNS, parse_due, _PART_HOURS, _RE_CLOCK, "at {hour}:00"
+    )
+
+
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:
     """Find "from March" in a note: the day it comes back, and the rest of the note."""
     match = _RE_SNOOZE.search(text)
@@ -1567,6 +1631,7 @@ PACK = LanguagePack(
     category_aliases=CATEGORY_ALIASES,
     category_keywords=CATEGORY_KEYWORDS,
     extract_snooze=extract_snooze,
+    extract_repeat=extract_repeat,
     template_names=template_names,
     and_word="and",
     category_stop_words=frozenset({"and", "the", "for", "of"}),

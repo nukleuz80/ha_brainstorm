@@ -1273,6 +1273,7 @@ class BrainstormStore:
         trigger: dict[str, str | None] | None = None
         assignee: str | None = None
         snoozed: str | None = None
+        repeat: str | None = None
         if spoken and self._smart_formatting and mode != SENTENCE_TEST_REMINDER:
             spoken_snooze, remaining = pack.extract_snooze(work, now)
             if (snoozed := clean_snooze(spoken_snooze, now.date())) is not None:
@@ -1282,9 +1283,15 @@ class BrainstormStore:
                 self.hass, self.options, REMINDER_START.sub("", work), now, pack.code
             )
             due, trigger, assignee = request.due, request.trigger, request.assignee
+            repeat = request.repeat
             work = request.text or work
         elif spoken and self._smart_formatting and self._voice_due:
-            spoken_due, remaining = pack.extract_due(work, now)
+            spoken_rule, repeat_due, repeat_rest = pack.extract_repeat(work, now)
+            if spoken_rule and repeat_due is not None and snoozed is None:
+                repeat, due, work = spoken_rule, repeat_due, repeat_rest
+            spoken_due, remaining = (
+                (None, work) if repeat else pack.extract_due(work, now)
+            )
             if spoken_due is not None and (
                 snoozed is None or spoken_due.date() >= date.fromisoformat(snoozed)
             ):
@@ -1309,6 +1316,7 @@ class BrainstormStore:
             "category_reason": reasons.get("category"),
             ATTR_PRIORITY: priority,
             ATTR_DUE: due.isoformat() if due else None,
+            ATTR_REPEAT: repeat if due else None,
             ATTR_SNOOZED: snoozed,
             ATTR_TAGS: tags,
             ATTR_ASSIGNEE: assignee,
@@ -2190,6 +2198,7 @@ class BrainstormStore:
         description: str | None = None,
         list_named: bool = False,
         snoozed: date | str | None = None,
+        repeat: str | None = None,
     ) -> dict[str, Any]:
         """Add a new brainstorm idea.
 
@@ -2235,6 +2244,22 @@ class BrainstormStore:
             spoken_snooze, remaining = pack.extract_snooze(original_text, dt_util.now())
             if (snoozed_until := clean_snooze(spoken_snooze)) is not None:
                 text = remaining
+        # "jeden Montag Müll raus" comes back every week
+        repeat_raw = ""
+        if (
+            spoken
+            and self._smart_formatting
+            and self._voice_due
+            and due is None
+            and trigger is None
+            and snoozed_until is None
+        ):
+            spoken_rule, repeat_due, remaining = pack.extract_repeat(
+                text.strip(), dt_util.now()
+            )
+            if spoken_rule and repeat_due is not None:
+                repeat, due = spoken_rule, repeat_due
+                repeat_raw, text = text.strip(), remaining
         if (
             spoken
             and self._smart_formatting
@@ -2252,6 +2277,8 @@ class BrainstormStore:
                 raw_text = text.strip()
         else:
             raw_text = text.strip()
+        if repeat_raw:
+            raw_text = repeat_raw
         if snoozed_until is not None:
             raw_text = original_text
 
@@ -2349,6 +2376,8 @@ class BrainstormStore:
             idea[ATTR_DESCRIPTION] = description.strip()
         if snoozed_until is not None:
             idea[ATTR_SNOOZED] = snoozed_until
+        if repeat in REPEAT_RULES and due is not None:
+            idea[ATTR_REPEAT] = repeat
         # Keeps what was really said, so a bad shortening can be undone
         if raw_text != clean_text:
             idea[ATTR_RAW_TEXT] = raw_text

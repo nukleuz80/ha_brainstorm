@@ -1,0 +1,92 @@
+"""Spoken repetition: 'jeden Montag Müll raus' comes back every week."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from custom_components.brainstorm.languages import get_pack
+
+NOW = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+
+
+def _local(*args: int) -> datetime:
+    return datetime(*args, tzinfo=ZoneInfo("Europe/Berlin"))
+
+
+@pytest.mark.parametrize(
+    ("language", "spoken", "rule", "due", "rest"),
+    [
+        ("de", "jeden Montag Müll raus", "weekly", _local(2026, 12, 28, 9), "Müll raus"),
+        ("de", "freitags um 17 Uhr Sport", "weekly", _local(2026, 12, 25, 17), "Sport"),
+        ("de", "täglich Tabletten nehmen", "daily", _local(2026, 12, 24, 9), "Tabletten nehmen"),
+        ("de", "jeden Abend Tabletten", "daily", _local(2026, 12, 23, 19), "Tabletten"),
+        ("de", "werktags um 7 Uhr Wecker", "weekdays", _local(2026, 12, 24, 7), "Wecker"),
+        ("de", "alle 2 Wochen Rasen mähen", "biweekly", _local(2026, 12, 24, 9), "Rasen mähen"),
+        ("de", "jeden Montagabend Training", "weekly", _local(2026, 12, 28, 19), "Training"),
+        ("de", "monatlich Miete zahlen", "monthly", _local(2026, 12, 24, 9), "Miete zahlen"),
+        ("de", "jährlich Versicherung prüfen", "yearly", _local(2026, 12, 24, 9), "Versicherung prüfen"),
+        ("en", "every Monday gym", "weekly", _local(2026, 12, 28, 9), "gym"),
+        ("en", "daily take pills", "daily", _local(2026, 12, 24, 9), "take pills"),
+        ("en", "every other week mow lawn", "biweekly", _local(2026, 12, 24, 9), "mow lawn"),
+        ("en", "every evening pills", "daily", _local(2026, 12, 23, 19), "pills"),
+    ],
+)
+def test_repetition_is_found(language, spoken, rule, due, rest):
+    assert get_pack(language).extract_repeat(spoken, NOW) == (rule, due, rest)
+
+
+@pytest.mark.parametrize(
+    ("language", "spoken"),
+    [
+        ("de", "Milch kaufen"),
+        ("de", "jeden Montag"),
+        ("de", "am Freitag Sport"),
+        ("en", "buy milk"),
+        ("en", "every Monday"),
+    ],
+)
+def test_no_repetition_leaves_the_sentence(language, spoken):
+    assert get_pack(language).extract_repeat(spoken, NOW) == (None, None, spoken)
+
+
+async def test_spoken_note_is_stored_as_repeating(hass, setup_entry) -> None:
+    """'jeden Montag Müll raus' becomes a weekly entry with the first Monday."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+
+    idea = await store.async_add_idea(
+        "jeden Montag Müll raus", source="alexa_skill", language="de"
+    )
+
+    assert idea["text"] == "Müll raus"
+    assert idea["repeat"] == "weekly"
+    assert idea["due"]
+    assert datetime.fromisoformat(idea["due"]).weekday() == 0
+
+
+async def test_typed_text_is_not_read_for_repetition(hass, setup_entry) -> None:
+    """Typing keeps the text as it is."""
+    entry = await setup_entry()
+    idea = await entry.runtime_data.async_add_idea(
+        "jeden Montag Müll raus", source="dashboard", language="de"
+    )
+
+    assert idea["text"] == "Jeden Montag Müll raus"
+    assert "repeat" not in idea
+
+
+async def test_reminder_request_carries_the_repetition(hass, setup_entry) -> None:
+    """'erinnere mich jeden Freitag an ...' hands the rule on."""
+    from custom_components.brainstorm.reminders import build_reminder_request
+
+    entry = await setup_entry()
+    request = build_reminder_request(
+        hass, entry.runtime_data.options, "jeden Freitag um 8 Uhr Müll raus", NOW, "de"
+    )
+
+    assert request.repeat == "weekly"
+    assert request.due == _local(2026, 12, 25, 8)
+    assert request.text == "Müll raus"

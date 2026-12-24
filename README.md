@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-2.0.0--beta.66-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0--beta.67-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,11 +270,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.67`** | 2026-12-24 | **🔁 Repeating by voice (2.0 beta).** *„Jeden Montag Müll raus“*, *„freitags um 17 Uhr Sport“*, *„täglich Tabletten“*, *„werktags“*, *„alle 2 Wochen“*, *„monatlich“* and *„jährlich“* (and the English equivalents) now create an entry that comes back by itself, with the first date set. Works for spoken notes, *remind me …* and `add_idea` with `parse_due`; typed text stays as written. |
 | **`v2.0.0-beta.66`** | 2026-12-24 | **🗓️ Recurring phrases and rough dates (2.0 beta).** *„Jeden Montag Sport“*, *„freitags um 17 Uhr“* or *„täglich Tabletten“* no longer become a one-time date and keep the sentence whole. New: *„Ende des Monats“*, *„Anfang/Mitte nächsten Monats“*, *„nächsten Monat“*, *„Mitte nächster Woche“*, *„Ende der Woche“* and *„nächstes Jahr“*; *„morgen Nacht um drei“* now means the night after tomorrow. |
 | **`v2.0.0-beta.65`** | 2026-12-23 | **🧪 2.0 beta (not released yet): tick off by voice.** *„Zahnarzt erledigt“*, *„Milch gekauft“*, *„Auto gewaschen“* on an Echo or with Assist: a clear match is ticked off, an unsure one asks once, *„rückgängig“* brings it back. Also `brainstorm.done_by_text` for shortcuts, NFC tags and automations (acts as the voice owner under privacy), a sentence tester mode for it, one counter sensor per category, a redesigned list card with collapsible categories, 🎙️ in dialogs and more waste icons. beta.65 matches faster with 2000+ notes and cleans up old questions. |
 | **`v1.30.37`** | 2026-12-17 | **🗓️ Several *für* weekdays in one sentence (German).** *„Kuchen für Freitag und Brot für Montag backen bis Freitag“* became a Monday reminder. When a weekday stands on its own as the date, every *für <weekday>* of the sentence now belongs to the note: Friday, *„Kuchen für Freitag und Brot für Montag backen“*. |
 | **`v1.30.36`** | 2026-12-16 | **🗓️ The same weekday twice in a sentence (German).** *„Kuchen für Freitag backen bis Freitag“* became *„Kuchen backen bis Freitag“*: the date came from the first *Freitag*, *für* was lost and *bis Freitag* stayed. When the same weekday comes twice, *für Freitag* now belongs to the note and the other *Freitag* is the date: *„Kuchen für Freitag backen“*. |
-| **`v1.30.35`** | 2026-12-15 | **🛒 Compound food words count for the shopping category (German).** *„Vollmilch“*, *„Bergkäse“*, *„Vollkornbrot“* or *„Ostereier“* did not count for a shopping category of your own, because food words only counted as whole words there. A food word at the end of a longer word now counts too. Words that merely end like one, such as *„Weihnachtsfeier“*, *„Schleier“*, *„Meier“* or *„Blutzucker“*, stay out. |
 
 ---
 
