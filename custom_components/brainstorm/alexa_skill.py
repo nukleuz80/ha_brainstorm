@@ -29,11 +29,13 @@ from .const import (
     ATTR_DUE,
     ATTR_ID,
     ATTR_OWNER,
+    ATTR_REPEAT,
     ATTR_STATUS,
     ATTR_TEXT,
     CONF_NATIVE_REMINDERS,
     CONF_REMINDERS_ENABLED,
     DOMAIN,
+    REPEAT_RULES,
     SKILL_STORAGE_KEY,
     SKILL_STORAGE_VERSION,
 )
@@ -1167,7 +1169,11 @@ class AlexaSkill:
         # A date found in the sentence leads to a reminder, so it has to be said
         due = dt_util.parse_datetime(idea.get(ATTR_DUE) or "")
         when = (
-            pack.msg("skill_due", when=format_due(due, dt_util.now(), pack.code))
+            pack.msg(
+                "skill_due",
+                when=format_due(due, dt_util.now(), pack.code)
+                + self._repeat_words(idea.get(ATTR_REPEAT), pack),
+            )
             if due
             else ""
         )
@@ -1182,6 +1188,11 @@ class AlexaSkill:
             )
         return self._speech(pack.msg("skill_saved", when=when))
 
+    @staticmethod
+    def _repeat_words(rule: object, pack: LanguagePack) -> str:
+        """Return " und dann jede Woche" for a repeating idea, else nothing."""
+        return pack.msg(f"skill_repeat_{rule}") if rule in REPEAT_RULES else ""
+
     def _reminder_answer(
         self, request: ReminderRequest, idea: dict[str, Any], pack: LanguagePack
     ) -> web.Response:
@@ -1192,6 +1203,8 @@ class AlexaSkill:
             if request.due
             else self._place_name(request, pack)
         )
+        if request.due:
+            when += self._repeat_words(idea.get(ATTR_REPEAT), pack)
         who = self._person_name(request.assignee) or pack.msg("skill_you")
         text = idea.get(ATTR_TEXT)
         speech = pack.msg("skill_remind", who=who, when=when, text=text)

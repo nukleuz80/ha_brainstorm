@@ -90,3 +90,17 @@ async def test_reminder_request_carries_the_repetition(hass, setup_entry) -> Non
     assert request.repeat == "weekly"
     assert request.due == _local(2026, 12, 25, 8)
     assert request.text == "Müll raus"
+
+
+def test_skill_speaks_the_repetition() -> None:
+    """The answer of the skill says that the entry comes back."""
+    from custom_components.brainstorm.alexa_skill import AlexaSkill
+
+    for language, rule, words in (
+        ("de", "weekly", "jede Woche"),
+        ("de", "weekdays", "werktags"),
+        ("en", "daily", "every day"),
+    ):
+        said = AlexaSkill._repeat_words(rule, get_pack(language))
+        assert words in said
+    assert AlexaSkill._repeat_words(None, get_pack("de")) == ""
