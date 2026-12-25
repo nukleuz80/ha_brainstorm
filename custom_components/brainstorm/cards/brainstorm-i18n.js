@@ -249,6 +249,9 @@ const DICTIONARIES = {
     "Alle Benutzer": "All users",
     "Als erledigt markieren": "Mark as done",
     "Ansehen": "View",
+    "An Session senden": "Send to session",
+    "Keine Session verknüpft": "No session linked",
+    "Gesendet an die Session „{name}“.": "Sent to the session “{name}”.",
     "Aufnahme beenden": "Stop recording",
     "Wird erkannt …": "Recognising …",
     "Ich habe nichts verstanden.": "I didn't catch anything.",
@@ -4663,6 +4666,56 @@ export function tabCounts(tabs, ideas) {
     if (tab) counts[tab.id] = tabCount(tab, ideas);
   });
   return counts;
+}
+
+/* ---------- Send an entry to the linked session ---------- */
+
+const SESSION_LINK_KEY = "agent_sessions_backlog";
+const SESSION_NO_BACKLOG = "__none__";
+
+/**
+ * Return the Claude sessions of the AI Sessions panel by the category they
+ * work on, {category: [{id, name}]}. The link is the backlog category the user
+ * chose for a session there (kept in the user profile). Empty without the panel.
+ */
+export async function loadSessionLinks(hass) {
+  const links = {};
+  if (!hass || !hass.connection || !hass.services || !hass.services.agent_sessions || !hass.services.agent_sessions.send_prompt) return links;
+  let map = {};
+  try {
+    const result = await hass.connection.sendMessagePromise({ type: "frontend/get_user_data", key: SESSION_LINK_KEY });
+    if (result && result.value && typeof result.value === "object") map = result.value;
+  } catch (err) {
+    return links;
+  }
+  let sessions = null;
+  try {
+    const data = await hass.callApi("GET", "agent_sessions/panel_data");
+    sessions = (data && data.claude_sessions) || [];
+  } catch (err) {
+    sessions = null;
+  }
+  Object.entries(map).forEach(([id, category]) => {
+    if (typeof category !== "string" || !category || category === SESSION_NO_BACKLOG) return;
+    const known = sessions ? sessions.find((session) => session.id === id) : null;
+    // Only Claude sessions can be written to like this; Codex and Antigravity have their own ways
+    if (sessions ? !known || known.online === false : !id.startsWith("bridge_")) return;
+    (links[category] = links[category] || []).push({ id, name: (known && known.name) || id.replace(/^bridge_/, "") });
+  });
+  return links;
+}
+
+/** Send an entry to a session as a task, and mark it as in progress. */
+export async function sendToSession(hass, idea, session) {
+  const what = [idea.raw_text || idea.text, idea.description].filter(Boolean).join("\n\n");
+  const prompt = `Brainstorm-Eintrag (ID ${idea.id}, Kategorie ${idea.category || "–"}, Priorität ${idea.priority || "–"}):\n${what}\n\n`
+    + `Setze ihn um. Wenn er umgesetzt, getestet und gepusht ist, hake ihn mit brainstorm.update_idea {"id": "${idea.id}", "status": "completed"} ab und nenne ihn in deiner Antwort.`;
+  await hass.callService("agent_sessions", "send_prompt", { agent: "claude", session_id: session.id, prompt, queue: true });
+  try {
+    await hass.callService("brainstorm", "update_idea", { id: idea.id, in_progress: true });
+  } catch (err) {
+    console.warn("[Brainstorm] Could not mark the entry as in progress:", err);
+  }
 }
 
 /* ---------- Speaking into a text field ---------- */

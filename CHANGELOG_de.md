@@ -6,6 +6,7 @@ Alle Versionen von [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm),
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.70`** | 25.12.2026 | **🤖 Eintrag an die verknüpfte Session senden (2.0-Beta).** Neuer Menüpunkt *„An Session senden“* in der Listenkarte: Er übergibt den Eintrag an die Claude-Session des AI-Sessions-Panels, deren Backlog-Kategorie die des Eintrags ist, markiert ihn als *In Arbeit* und bittet die Session, ihn nach getaner Arbeit abzuhaken. Ohne verknüpfte Session ist der Eintrag ausgegraut. |
 | **`v2.0.0-beta.69`** | 25.12.2026 | **🎙️ Fix: Sprechen in Notizen geht wieder.** Der Mikrofon-Knopf in den Dialogen schickte die rohen 44,1/48 kHz des Handys, die Nabu-Casa-Spracherkennung lehnte das ab (*„Die Spracherkennung ist fehlgeschlagen“*). Die Karte sendet jetzt wie Assist 16 kHz. |
 | **`v2.0.0-beta.68`** | 24.12.2026 | **🔁 Alexa sagt, dass es wiederkommt.** Bei einem wiederkehrenden Eintrag ergänzt die Antwort jetzt *„und dann jede Woche“* (jeden Tag, werktags, alle zwei Wochen, jeden Monat, jedes Jahr; auch auf Englisch). |
 | **`v2.0.0-beta.67`** | 24.12.2026 | **🔁 Wiederholung per Sprache (2.0-Beta).** *„Jeden Montag Müll raus“*, *„freitags um 17 Uhr Sport“*, *„täglich Tabletten“*, *„werktags“*, *„alle 2 Wochen“*, *„monatlich“* und *„jährlich“* (und die englischen Entsprechungen) legen jetzt einen Eintrag an, der von selbst wiederkommt, mit gesetztem ersten Termin. Gilt für gesprochene Notizen, *erinnere mich …* und `add_idea` mit `parse_due`; getippter Text bleibt unverändert. |

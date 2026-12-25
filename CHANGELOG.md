@@ -6,6 +6,7 @@ Every version of [Brainstorm Hub](https://github.com/nukleuz80/ha_brainstorm), t
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.70`** | 2026-12-25 | **🤖 Send an entry to the linked session (2.0 beta).** New menu entry *„An Session senden“* in the list card: it hands the entry to the Claude session of the AI Sessions panel whose backlog category is the entry's category, marks it *in progress* and asks the session to tick it off when done. Without a linked session the entry is greyed out. |
 | **`v2.0.0-beta.69`** | 2026-12-25 | **🎙️ Fix: speaking into a note works again.** The microphone button in the dialogs sent the raw 44.1/48 kHz of the phone and the Nabu Casa speech recognition refused it (*„Speech recognition failed“*). The card now sends 16 kHz like Assist. |
 | **`v2.0.0-beta.68`** | 2026-12-24 | **🔁 Alexa says it comes back.** For a repeating entry the answer now adds *„und dann jede Woche“* (every day, on weekdays, every other week, every month, every year; also in English). |
 | **`v2.0.0-beta.67`** | 2026-12-24 | **🔁 Repeating by voice (2.0 beta).** *„Jeden Montag Müll raus“*, *„freitags um 17 Uhr Sport“*, *„täglich Tabletten“*, *„werktags“*, *„alle 2 Wochen“*, *„monatlich“* and *„jährlich“* (and the English equivalents) now create an entry that comes back by itself, with the first date set. Works for spoken notes, *remind me …* and `add_idea` with `parse_due`; typed text stays as written. |
