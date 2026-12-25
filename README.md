@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-2.0.0--beta.70-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0--beta.71-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,11 +270,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.71`** | 2026-12-25 | **↕️ Sort the list (merge of v1.31.0).** The list card has a *Sort list* menu: priority, oldest or newest first, or manual. Subtasks stay with their parent, the choice is remembered per card, the menu is hidden in the *Done* view. By [@mariobrosch](https://github.com/mariobrosch) (#2). |
 | **`v2.0.0-beta.70`** | 2026-12-25 | **🤖 Send an entry to the linked session (2.0 beta).** New menu entry *„An Session senden“* in the list card: it hands the entry to the Claude session of the AI Sessions panel whose backlog category is the entry's category, marks it *in progress* and asks the session to tick it off when done. Without a linked session the entry is greyed out. |
 | **`v2.0.0-beta.69`** | 2026-12-25 | **🎙️ Fix: speaking into a note works again.** The microphone button in the dialogs sent the raw 44.1/48 kHz of the phone and the Nabu Casa speech recognition refused it (*„Speech recognition failed“*). The card now sends 16 kHz like Assist. |
 | **`v2.0.0-beta.68`** | 2026-12-24 | **🔁 Alexa says it comes back.** For a repeating entry the answer now adds *„und dann jede Woche“* (every day, on weekdays, every other week, every month, every year; also in English). |
 | **`v2.0.0-beta.67`** | 2026-12-24 | **🔁 Repeating by voice (2.0 beta).** *„Jeden Montag Müll raus“*, *„freitags um 17 Uhr Sport“*, *„täglich Tabletten“*, *„werktags“*, *„alle 2 Wochen“*, *„monatlich“* and *„jährlich“* (and the English equivalents) now create an entry that comes back by itself, with the first date set. Works for spoken notes, *remind me …* and `add_idea` with `parse_due`; typed text stays as written. |
-| **`v2.0.0-beta.66`** | 2026-12-24 | **🗓️ Recurring phrases and rough dates (2.0 beta).** *„Jeden Montag Sport“*, *„freitags um 17 Uhr“* or *„täglich Tabletten“* no longer become a one-time date and keep the sentence whole. New: *„Ende des Monats“*, *„Anfang/Mitte nächsten Monats“*, *„nächsten Monat“*, *„Mitte nächster Woche“*, *„Ende der Woche“* and *„nächstes Jahr“*; *„morgen Nacht um drei“* now means the night after tomorrow. |
 
 ---
 

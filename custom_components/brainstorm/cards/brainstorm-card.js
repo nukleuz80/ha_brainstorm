@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.70";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.71";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.70 - merge v1.30.37 (mehrere „für <Wochentag>“)
+ * Version 2.0.0-beta.71 - merge v1.31.0 (Liste sortieren)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -36,11 +36,18 @@ const BRAINSTORM_CARD_DEFAULTS = {
   allow_delete: true,
 };
 
+const IDEA_PRIORITY_RANK = new Map([
+  ["urgent", 0], ["high", 1], ["medium", 2], ["low", 3],
+]);
+
+const IDEA_LIST_SORTS = { manual: 1, priority: 1, oldest: 1, newest: 1 };
+
 class BrainstormCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._selectedCategory = "all";
+    this._ideaListSort = "manual";
     this._viewMode = "list"; // 'list' | 'mindmap'
     // Rules from the mind map color fitting notes here as well
     this._rules = [];
@@ -109,6 +116,9 @@ class BrainstormCard extends HTMLElement {
       this._colorMode = config.color_mode;
     }
     this._restoreSelectedCategory();
+    this._restoreIdeaListSort();
+    const sortSelect = this.shadowRoot.getElementById("ideaListSort");
+    if (sortSelect) sortSelect.value = this._ideaListSort;
     if (
       this._config.default_category &&
       !this._hasSavedCategory &&
@@ -120,6 +130,20 @@ class BrainstormCard extends HTMLElement {
     this._lastColorMode = null;
     if (this._initialized) {
       this._updateContent();
+    }
+  }
+
+  _restoreIdeaListSort() {
+    const { sensor, title } = this._config;
+    const storageKey = `brainstorm_list_sort_${JSON.stringify([sensor, title])}`;
+    if (this._ideaListSortStorageKey === storageKey) return;
+    this._ideaListSortStorageKey = storageKey;
+    this._ideaListSort = "manual";
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (Object.hasOwn(IDEA_LIST_SORTS, saved)) this._ideaListSort = saved;
+    } catch {
+      // The sort still works for the current card if browser storage is unavailable.
     }
   }
 
@@ -4774,6 +4798,24 @@ class BrainstormCard extends HTMLElement {
           opacity: 0.5;
           pointer-events: none;
         }
+        .idea-list-sort {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          color: var(--secondary-text-color);
+          font-size: 0.85rem;
+        }
+        .idea-list-sort select {
+          min-height: 44px;
+          max-width: 100%;
+          font: inherit;
+          color: var(--primary-text-color);
+          background: var(--card-background-color);
+          border: 1px solid var(--divider-color);
+          border-radius: 8px;
+          padding: 0 8px;
+        }
         .list-search {
           align-items: center;
           gap: 6px;
@@ -5661,6 +5703,17 @@ class BrainstormCard extends HTMLElement {
           </div>
           <div class="selection-bar" id="selectionBar" style="display: none;"></div>
           <div class="linked-list-hint" id="linkedListHint" style="display: none;"></div>
+          <label class="idea-list-sort">
+            ${t("Liste sortieren")}
+            <select id="ideaListSort">
+              ${Object.keys(IDEA_LIST_SORTS).map((value) =>
+                `<option value="${value}" ${value === this._ideaListSort ? "selected" : ""}>${{
+                  manual: t("Manuell"), priority: t("Priorität"),
+                  oldest: t("Älteste zuerst"), newest: t("Neueste zuerst"),
+                }[value]}</option>`
+              ).join("")}
+            </select>
+          </label>
           <div id="categoryPanels"></div>
         </div>
 
@@ -5722,6 +5775,18 @@ class BrainstormCard extends HTMLElement {
         if (e.target === appleContextMenu) this._closeContextMenu();
       });
     }
+
+    const ideaListSort = this.shadowRoot.getElementById("ideaListSort");
+    ideaListSort.addEventListener("change", () => {
+      this._ideaListSort = ideaListSort.value;
+      try {
+        localStorage.setItem(this._ideaListSortStorageKey, this._ideaListSort);
+      } catch {
+        // Keep the selected order for the current card.
+      }
+      this._lastUpdated = null;
+      this._updateContent();
+    });
 
     const headerStatsBtn = this.shadowRoot.getElementById("headerStatsBtn");
     if (headerStatsBtn) {
@@ -6062,6 +6127,20 @@ class BrainstormCard extends HTMLElement {
       filteredIdeas = filteredIdeas.filter((i) => !snoozedIds.has(i.id) && !snoozedIds.has(i.parent_id));
     }
     if (searching) filteredIdeas = this._applySearch(filteredIdeas);
+    const sortedView = this._ideaListSort !== "manual" && !isCompletedView;
+    const sortLabel = this.shadowRoot.querySelector(".idea-list-sort");
+    if (sortLabel) sortLabel.style.display = isCompletedView ? "none" : "";
+    if (sortedView && this._ideaListSort === "priority") {
+      const rank = (idea) => IDEA_PRIORITY_RANK.get(String(idea.priority || "").toLowerCase()) ?? 2;
+      filteredIdeas = [...filteredIdeas].sort((a, b) => rank(a) - rank(b));
+    } else if (sortedView) {
+      const direction = this._ideaListSort === "newest" ? -1 : 1;
+      const dateKey = (idea) => {
+        const timestamp = Date.parse(idea.created_at);
+        return Number.isFinite(timestamp) ? timestamp * direction : Infinity;
+      };
+      filteredIdeas = [...filteredIdeas].sort((a, b) => dateKey(a) - dateKey(b) || 0);
+    }
     if (this._myDayOnly && !isCompletedView) {
       // Picked notes with their parents for context, morning first, evening last
       const hits = this._searchHits;
@@ -6072,8 +6151,9 @@ class BrainstormCard extends HTMLElement {
       if (searching && hits) this._searchHits = new Set([...this._searchHits].filter((id) => hits.has(id)));
     }
 
-    if (this._config.max_items && typeof this._config.max_items === "number" && this._config.max_items > 0) {
-      filteredIdeas = filteredIdeas.slice(0, this._config.max_items);
+    const limit = this._config.max_items;
+    if (limit > 0) {
+      filteredIdeas = filteredIdeas.slice(0, limit);
     }
 
     const knownIdeas = new Map((isCompletedView ? completedIdeas : activeIdeas).map((idea) => [idea.id, idea]));
@@ -6154,7 +6234,7 @@ class BrainstormCard extends HTMLElement {
             const itemColor = rule && rule.color ? rule.color : this._getCategoryColor(item.category);
             return `
             <div class="idea-item ${isSub ? "is-subtask" : ""} ${item.nested ? "nested-subtask" : ""} ${isCompletedView ? "completed" : ""} ${item.snoozed_until ? "is-snoozed" : ""} ${(searching || (this._myDayOnly && !isCompletedView)) && !this._searchHits.has(item.id) ? "search-context" : ""}${rule && rule.color ? " rule-hit" : ""}" data-id="${this._escapeHtml(item.id)}" data-idx="${idx}" data-drop-label="${t("Unteraufgabe")}" style="--item-cat-color: ${itemColor};">
-              ${!isCompletedView && itemEdit ? `<span class="drag-handle" title="${t("Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen")}" data-id="${this._escapeHtml(item.id)}">⠿</span>` : ""}
+              ${!isCompletedView && itemEdit && !sortedView ? `<span class="drag-handle" title="${t("Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen")}" data-id="${this._escapeHtml(item.id)}">⠿</span>` : ""}
               <button 
                 class="check-btn ${isCompletedView || (item.habit && item.habit.today) ? "checked" : ""}" 
                 title="${isCompletedView ? t("Wieder als aktiv markieren") : item.habit ? (item.habit.today ? t("Heute erledigt – nochmal tippen nimmt es zurück") : t("Für heute abhaken, die Gewohnheit bleibt")) : t("Als erledigt markieren")}" 
@@ -7162,7 +7242,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.70 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.71 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

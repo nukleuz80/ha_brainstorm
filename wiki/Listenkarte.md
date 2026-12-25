@@ -14,6 +14,7 @@ Für maximale Übersicht lässt sich Brainstorm als vollwertiger Menüpunkt dire
 
 ## ✨ Funktionen im Überblick
 
+- **Liste sortieren:** Zeige Notizen nach Priorität (dringende zuerst), älteste zuerst oder neueste zuerst. Unteraufgaben bleiben bei ihrer Hauptaufgabe. Die Karte merkt sich deine Auswahl in diesem Browser, wenn du das Dashboard neu lädst. Mit *Manuell* kehrst du zur gespeicherten Reihenfolge zurück und kannst die Notizen wieder per Ziehen verschieben.
 - 🎯 **NEU (v1.4.22): Intelligentes Prioritäten-Management & Visuelle Dringlichkeitsstufen:**
   - **4 Prioritätsstufen:** `low` (🟢 Niedrig), `medium` (🟡 Mittel / Standard), `high` (🔴 Hoch) und `urgent` (🔥 Dringend).
   - **Automatische Spracherkennung (NLP & Heuristik):** Natürliche Erkennung von Dringlichkeits-Signalwörtern und Tags per Sprache oder Texteingabe (z. B. *„Dringend Garten: Rasenmäher reparieren“*, *„Garten: Wichtig Rasenmäher reparieren“*, *„Sofort Notiz…“*, *„Prio 1…“*, *„Wenn Zeit ist…“*, *„!urgent“*, *„!high“*, *„!low“*). Das System erkennt Prioritäten unabhängig von der Reihenfolge vor oder nach dem Kategoriepräfix, filtert die Signalwörter sauber aus dem Notiztext und setzt die Priorität automatisch.
