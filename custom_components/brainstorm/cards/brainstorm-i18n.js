@@ -618,6 +618,8 @@ const DICTIONARIES = {
     "Fälligkeit": "Due date",
     "I, II, III": "I, II, III",
     "Keine": "None",
+    "Liste sortieren": "Sort list",
+    "Manuell": "Manual",
     "Neueste zuerst": "Newest first",
     "Nichts zu sortieren.": "Nothing to sort.",
     "Priorität": "Priority",
