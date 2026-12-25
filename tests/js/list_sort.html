@@ -6,6 +6,7 @@
 <script type="module">
 import "../../custom_components/brainstorm/cards/brainstorm-card.js";
 
+const reloaded = new URLSearchParams(location.search).has("reloaded");
 const card = document.createElement("brainstorm-card");
 const sensor = "sensor.brainstorm_ideen_ubersicht";
 card.setConfig({ sensor });
@@ -21,7 +22,7 @@ const ideas = [
   idea("urgent", "urgent", "2026-01-04T00:00:00Z", null, "Garden"),
 ];
 const serviceCalls = [];
-card.hass = {
+const hass = {
   language: "en",
   states: {
     [sensor]: {
@@ -33,6 +34,7 @@ card.hass = {
   callService: (...args) => serviceCalls.push(args),
 };
 
+card.hass = hass;
 const root = card.shadowRoot;
 const select = root.getElementById("ideaListSort");
 const displayed = () => [...root.querySelectorAll(".idea-item[data-id]")].map((row) => row.dataset.id);
@@ -47,24 +49,35 @@ const check = (name, actual, expected) => {
   }
 };
 const manual = ["low", "child", "legacy", "high", "urgent"];
-check("default is manual", displayed(), manual);
-choose("priority");
-check("priority, legacy default, and hierarchy", displayed(), ["urgent", "high", "legacy", "low", "child"]);
-check("drag handles hidden during sorting", root.querySelectorAll(".drag-handle").length, 0);
-choose("oldest");
-check("oldest first, missing dates last", displayed(), ["low", "child", "high", "urgent", "legacy"]);
-choose("newest");
-check("newest first, missing dates last", displayed(), ["urgent", "high", "low", "child", "legacy"]);
-root.querySelector('.pill[data-cat="Inbox"]').click();
-check("category keeps sorting", displayed(), ["high", "low", "child", "legacy"]);
-root.querySelector('.pill[data-cat="all"]').click();
-card.setConfig({ sensor, max_items: 2 });
-check("limit applies after sorting", displayed(), ["urgent", "high"]);
-card.setConfig({ sensor });
-choose("manual");
-check("manual order restored", displayed(), manual);
-check("drag handles restored", root.querySelectorAll(".drag-handle").length, manual.length);
-check("source order unchanged", ideas.map(({ id }) => id), manual);
-check("no service calls", serviceCalls, []);
+if (reloaded) {
+  check("sort control restored after reload", select.value, "newest");
+  check("sort applied after reload", displayed(), ["urgent", "high", "low", "child", "legacy"]);
+} else {
+  check("default is manual", displayed(), manual);
+  choose("priority");
+  check("priority, legacy default, and hierarchy", displayed(), ["urgent", "high", "legacy", "low", "child"]);
+  check("drag handles hidden during sorting", root.querySelectorAll(".drag-handle").length, 0);
+  choose("oldest");
+  check("oldest first, missing dates last", displayed(), ["low", "child", "high", "urgent", "legacy"]);
+  choose("newest");
+  check("newest first, missing dates last", displayed(), ["urgent", "high", "low", "child", "legacy"]);
+  root.querySelector('.pill[data-cat="Inbox"]').click();
+  check("category keeps sorting", displayed(), ["high", "low", "child", "legacy"]);
+  root.querySelector('.pill[data-cat="all"]').click();
+  card.setConfig({ sensor, max_items: 2 });
+  check("limit applies after sorting", displayed(), ["urgent", "high"]);
+  card.setConfig({ sensor });
+  choose("manual");
+  check("manual order restored", displayed(), manual);
+  check("drag handles restored", root.querySelectorAll(".drag-handle").length, manual.length);
+  check("source order unchanged", ideas.map(({ id }) => id), manual);
+  check("no service calls", serviceCalls, []);
+  choose("newest");
+  const otherCard = document.createElement("brainstorm-card");
+  otherCard.setConfig({ sensor, title: "Other list" });
+  document.body.appendChild(otherCard);
+  otherCard.hass = hass;
+  check("another card title starts in manual mode", otherCard.shadowRoot.getElementById("ideaListSort").value, "manual");
+}
 document.getElementById("out").textContent = failures.length ? "FAIL\n" + failures.join("\n") : "PASS";
 </script>

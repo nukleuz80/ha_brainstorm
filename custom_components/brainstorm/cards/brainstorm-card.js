@@ -121,6 +121,9 @@ class BrainstormCard extends HTMLElement {
       this._colorMode = config.color_mode;
     }
     this._restoreSelectedCategory();
+    this._restoreIdeaListSort();
+    const sortSelect = this.shadowRoot.getElementById("ideaListSort");
+    if (sortSelect) sortSelect.value = this._ideaListSort;
     if (
       this._config.default_category &&
       !this._hasSavedCategory &&
@@ -132,6 +135,20 @@ class BrainstormCard extends HTMLElement {
     this._lastColorMode = null;
     if (this._initialized) {
       this._updateContent();
+    }
+  }
+
+  _restoreIdeaListSort() {
+    const { sensor, title } = this._config;
+    const storageKey = `brainstorm_list_sort_${JSON.stringify([sensor, title])}`;
+    if (this._ideaListSortStorageKey === storageKey) return;
+    this._ideaListSortStorageKey = storageKey;
+    this._ideaListSort = "manual";
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (Object.hasOwn(IDEA_LIST_SORTS, saved)) this._ideaListSort = saved;
+    } catch {
+      // The sort still works for the current card if browser storage is unavailable.
     }
   }
 
@@ -5260,6 +5277,11 @@ class BrainstormCard extends HTMLElement {
     const ideaListSort = this.shadowRoot.getElementById("ideaListSort");
     ideaListSort.addEventListener("change", () => {
       this._ideaListSort = ideaListSort.value;
+      try {
+        localStorage.setItem(this._ideaListSortStorageKey, this._ideaListSort);
+      } catch {
+        // Keep the selected order for the current card.
+      }
       this._lastUpdated = null;
       this._updateContent();
     });
