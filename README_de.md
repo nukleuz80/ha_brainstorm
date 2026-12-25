@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-2.0.0--beta.68-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0--beta.69-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,11 +270,11 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.69`** | 25.12.2026 | **🎙️ Fix: Sprechen in Notizen geht wieder.** Der Mikrofon-Knopf in den Dialogen schickte die rohen 44,1/48 kHz des Handys, die Nabu-Casa-Spracherkennung lehnte das ab (*„Die Spracherkennung ist fehlgeschlagen“*). Die Karte sendet jetzt wie Assist 16 kHz. |
 | **`v2.0.0-beta.68`** | 24.12.2026 | **🔁 Alexa sagt, dass es wiederkommt.** Bei einem wiederkehrenden Eintrag ergänzt die Antwort jetzt *„und dann jede Woche“* (jeden Tag, werktags, alle zwei Wochen, jeden Monat, jedes Jahr; auch auf Englisch). |
 | **`v2.0.0-beta.67`** | 24.12.2026 | **🔁 Wiederholung per Sprache (2.0-Beta).** *„Jeden Montag Müll raus“*, *„freitags um 17 Uhr Sport“*, *„täglich Tabletten“*, *„werktags“*, *„alle 2 Wochen“*, *„monatlich“* und *„jährlich“* (und die englischen Entsprechungen) legen jetzt einen Eintrag an, der von selbst wiederkommt, mit gesetztem ersten Termin. Gilt für gesprochene Notizen, *erinnere mich …* und `add_idea` mit `parse_due`; getippter Text bleibt unverändert. |
 | **`v2.0.0-beta.66`** | 24.12.2026 | **🗓️ Wiederkehrende Sätze und ungefähre Daten (2.0-Beta).** *„Jeden Montag Sport“*, *„freitags um 17 Uhr“* oder *„täglich Tabletten“* werden nicht mehr zu einem einmaligen Termin und der Satz bleibt ganz. Neu: *„Ende des Monats“*, *„Anfang/Mitte nächsten Monats“*, *„nächsten Monat“*, *„Mitte nächster Woche“*, *„Ende der Woche“* und *„nächstes Jahr“*; *„morgen Nacht um drei“* meint jetzt die Nacht nach morgen. |
 | **`v2.0.0-beta.65`** | 23.12.2026 | **🧪 2.0-Beta (noch nicht veröffentlicht): Erledigen per Sprache.** *„Zahnarzt erledigt“*, *„Milch gekauft“*, *„Auto gewaschen“* am Echo oder mit Assist: Ein klarer Treffer wird abgehakt, ein unsicherer fragt einmal nach, *„rückgängig“* holt ihn zurück. Dazu `brainstorm.done_by_text` für Kurzbefehle, NFC-Tags und Automationen (handelt unter Privatsphäre als Sprach-Besitzer), ein Satz-Tester-Modus dafür, ein Zählsensor pro Kategorie, eine neue Listenkarte mit auf- und zuklappbaren Kategorien, 🎙️ in Dialogen und mehr Abfall-Symbole. beta.65 gleicht auch bei über 2000 Notizen schneller ab und räumt alte Fragen auf. |
-| **`v1.30.37`** | 17.12.2026 | **🗓️ Mehrere „für <Wochentag>“ in einem Satz.** *„Kuchen für Freitag und Brot für Montag backen bis Freitag“* wurde zur Montags-Erinnerung. Steht ein Wochentag allein als Datum, gehören jetzt alle *für <Wochentag>* des Satzes zur Notiz: Freitag, *„Kuchen für Freitag und Brot für Montag backen“*. |
 
 ---
 

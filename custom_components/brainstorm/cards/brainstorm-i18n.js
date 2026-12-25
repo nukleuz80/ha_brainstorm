@@ -4708,6 +4708,32 @@ export function micAvailable() {
   );
 }
 
+// Like the Assist dialog of Home Assistant: 16 kHz mono. The speech-to-text
+// of Nabu Casa refuses the 44.1 or 48 kHz of a phone ("400 Invalid HTTP request").
+const DICTATION_RATE = 16000;
+
+/** Average the samples of a block down to the target rate; the rest of a block carries over. */
+function downsample(samples, from, to, session) {
+  if (from === to) return samples;
+  const ratio = from / to;
+  const input = session.rest && session.rest.length ? Float32Array.from([...session.rest, ...samples]) : samples;
+  const count = Math.floor(input.length / ratio);
+  const out = new Float32Array(count);
+  let position = 0;
+  for (let i = 0; i < count; i += 1) {
+    const next = Math.round((i + 1) * ratio);
+    let sum = 0;
+    let n = 0;
+    for (; position < next && position < input.length; position += 1) {
+      sum += input[position];
+      n += 1;
+    }
+    out[i] = n ? sum / n : 0;
+  }
+  session.rest = input.slice(position);
+  return out;
+}
+
 /**
  * Record from the microphone and turn it into text with the speech-to-text
  * of the Assist pipeline. Returns a session with stop() (recognise what was
@@ -4791,7 +4817,8 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
   const processor = audioContext.createScriptProcessor(4096, 1, 1);
   processor.onaudioprocess = (event) => {
     if (session.finished) return;
-    const samples = event.inputBuffer.getChannelData(0);
+    const samples = downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, DICTATION_RATE, session);
+    if (!samples.length) return;
     const pcm = new Int16Array(samples.length);
     for (let i = 0; i < samples.length; i += 1) {
       const sample = Math.max(-1, Math.min(1, samples[i]));
@@ -4812,7 +4839,7 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
       type: "assist_pipeline/run",
       start_stage: "stt",
       end_stage: "stt",
-      input: { sample_rate: audioContext.sampleRate },
+      input: { sample_rate: DICTATION_RATE },
     });
     // Closed while the pipeline was still starting
     if (session.ended) session.unsubscribe();
