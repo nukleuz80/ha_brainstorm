@@ -36,11 +36,23 @@ const BRAINSTORM_CARD_DEFAULTS = {
   allow_delete: true,
 };
 
+const IDEA_PRIORITY_RANK = new Map([
+  ["urgent", 0], ["high", 1], ["medium", 2], ["low", 3],
+]);
+
+const IDEA_LIST_SORTS = {
+  manual: "Manuell",
+  priority: "Priorität",
+  oldest: "Älteste zuerst",
+  newest: "Neueste zuerst",
+};
+
 class BrainstormCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._selectedCategory = "all";
+    this._ideaListSort = "manual";
     this._viewMode = "list"; // 'list' | 'mindmap'
     // Rules from the mind map color fitting notes here as well
     this._rules = [];
@@ -109,6 +121,9 @@ class BrainstormCard extends HTMLElement {
       this._colorMode = config.color_mode;
     }
     this._restoreSelectedCategory();
+    this._restoreIdeaListSort();
+    const sortSelect = this.shadowRoot.getElementById("ideaListSort");
+    if (sortSelect) sortSelect.value = this._ideaListSort;
     if (
       this._config.default_category &&
       !this._hasSavedCategory &&
@@ -120,6 +135,20 @@ class BrainstormCard extends HTMLElement {
     this._lastColorMode = null;
     if (this._initialized) {
       this._updateContent();
+    }
+  }
+
+  _restoreIdeaListSort() {
+    const { sensor, title } = this._config;
+    const storageKey = `brainstorm_list_sort_${JSON.stringify([sensor, title])}`;
+    if (this._ideaListSortStorageKey === storageKey) return;
+    this._ideaListSortStorageKey = storageKey;
+    this._ideaListSort = "manual";
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (Object.hasOwn(IDEA_LIST_SORTS, saved)) this._ideaListSort = saved;
+    } catch {
+      // The sort still works for the current card if browser storage is unavailable.
     }
   }
 
@@ -4432,6 +4461,24 @@ class BrainstormCard extends HTMLElement {
           opacity: 0.5;
           pointer-events: none;
         }
+        .idea-list-sort {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          color: var(--secondary-text-color);
+          font-size: 0.85rem;
+        }
+        .idea-list-sort select {
+          min-height: 44px;
+          max-width: 100%;
+          font: inherit;
+          color: var(--primary-text-color);
+          background: var(--card-background-color);
+          border: 1px solid var(--divider-color);
+          border-radius: 8px;
+          padding: 0 8px;
+        }
         .list-search {
           align-items: center;
           gap: 6px;
@@ -5156,6 +5203,14 @@ class BrainstormCard extends HTMLElement {
           <div class="share-filter" id="shareFilter" style="display: none;"></div>
           <div class="selection-bar" id="selectionBar" style="display: none;"></div>
           <div class="linked-list-hint" id="linkedListHint" style="display: none;"></div>
+          <label class="idea-list-sort">
+            ${t("Liste sortieren")}
+            <select id="ideaListSort">
+              ${Object.entries(IDEA_LIST_SORTS).map(([value, label]) =>
+                `<option value="${value}" ${value === this._ideaListSort ? "selected" : ""}>${t(label)}</option>`
+              ).join("")}
+            </select>
+          </label>
           <div class="ideas-list" id="ideasList"></div>
         </div>
 
@@ -5218,6 +5273,18 @@ class BrainstormCard extends HTMLElement {
         if (e.target === appleContextMenu) this._closeContextMenu();
       });
     }
+
+    const ideaListSort = this.shadowRoot.getElementById("ideaListSort");
+    ideaListSort.addEventListener("change", () => {
+      this._ideaListSort = ideaListSort.value;
+      try {
+        localStorage.setItem(this._ideaListSortStorageKey, this._ideaListSort);
+      } catch {
+        // Keep the selected order for the current card.
+      }
+      this._lastUpdated = null;
+      this._updateContent();
+    });
 
     const cardColorModeBtn = this.shadowRoot.getElementById("cardColorModeBtn");
     if (cardColorModeBtn) {
@@ -5580,6 +5647,18 @@ class BrainstormCard extends HTMLElement {
       filteredIdeas = filteredIdeas.filter((i) => !snoozedIds.has(i.id) && !snoozedIds.has(i.parent_id));
     }
     if (searching) filteredIdeas = this._applySearch(filteredIdeas);
+    const sortedView = this._ideaListSort !== "manual";
+    if (this._ideaListSort === "priority") {
+      const rank = (idea) => IDEA_PRIORITY_RANK.get(String(idea.priority || "").toLowerCase()) ?? 2;
+      filteredIdeas = [...filteredIdeas].sort((a, b) => rank(a) - rank(b));
+    } else if (sortedView) {
+      const direction = this._ideaListSort === "newest" ? -1 : 1;
+      const dateKey = (idea) => {
+        const timestamp = Date.parse(idea.created_at);
+        return Number.isFinite(timestamp) ? timestamp * direction : Infinity;
+      };
+      filteredIdeas = [...filteredIdeas].sort((a, b) => dateKey(a) - dateKey(b) || 0);
+    }
     if (this._myDayOnly && !isCompletedView) {
       // Picked notes with their parents for context, morning first, evening last
       const hits = this._searchHits;
@@ -5590,8 +5669,9 @@ class BrainstormCard extends HTMLElement {
       if (searching && hits) this._searchHits = new Set([...this._searchHits].filter((id) => hits.has(id)));
     }
 
-    if (this._config.max_items && typeof this._config.max_items === "number" && this._config.max_items > 0) {
-      filteredIdeas = filteredIdeas.slice(0, this._config.max_items);
+    const limit = this._config.max_items;
+    if (!sortedView && limit > 0) {
+      filteredIdeas = filteredIdeas.slice(0, limit);
     }
 
     // Build hierarchical tree: parent followed immediately by its subtasks
@@ -5640,6 +5720,7 @@ class BrainstormCard extends HTMLElement {
       });
     });
 
+    if (sortedView && limit > 0) orderedIdeas.splice(limit);
     this._renderLinkedListHint();
     const ideasList = this.shadowRoot.getElementById("ideasList");
     if (ideasList) {
@@ -5688,7 +5769,7 @@ class BrainstormCard extends HTMLElement {
             const itemColor = rule && rule.color ? rule.color : this._getCategoryColor(item.category);
             return `
             <div class="idea-item ${isSub ? "is-subtask" : ""} ${isCompletedView ? "completed" : ""} ${item.snoozed_until ? "is-snoozed" : ""} ${(searching || (this._myDayOnly && !isCompletedView)) && !this._searchHits.has(item.id) ? "search-context" : ""}${rule && rule.color ? " rule-hit" : ""}" data-id="${this._escapeHtml(item.id)}" data-idx="${idx}" style="--item-cat-color: ${itemColor};">
-              ${!isCompletedView && itemEdit ? `<span class="drag-handle" title="${t("Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen")}" data-id="${this._escapeHtml(item.id)}">⠿</span>` : ""}
+              ${!isCompletedView && itemEdit && !sortedView ? `<span class="drag-handle" title="${t("Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen")}" data-id="${this._escapeHtml(item.id)}">⠿</span>` : ""}
               <button 
                 class="check-btn ${isCompletedView || (item.habit && item.habit.today) ? "checked" : ""}" 
                 title="${isCompletedView ? t("Wieder als aktiv markieren") : item.habit ? (item.habit.today ? t("Heute erledigt – nochmal tippen nimmt es zurück") : t("Für heute abhaken, die Gewohnheit bleibt")) : t("Als erledigt markieren")}" 

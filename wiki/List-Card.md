@@ -24,6 +24,7 @@ Brainstorm also works as its own entry in the Home Assistant sidebar, for exampl
   - **Natural Language Urgency Detection:** Recognizes priority words in spoken or typed notes (e.g. *“Urgent garden: repair lawnmower”*, *“Priority 1…”*) and the tags *“!urgent”*, *“!high”* and *“!low”*, cleans the text, and sets the priority automatically.
   - **1-Click Priority Cycling:** Cycle priorities directly (`Medium` ➔ `High` ➔ `Urgent` ➔ `Low`) by clicking the priority badge in either the list or mindmap view.
   - **Visual Mindmap Pulse Effects:** Urgent idea nodes pulse with an animated flame effect (`cloud-urgent`), while high-priority notes glow with a warm highlight.
+- **Sort list:** Show notes by priority (urgent first), oldest first, or newest first. Subtasks stay with their parent. The card remembers your choice in this browser when you reload the dashboard. Switch to *Manual* to return to the saved order and use drag and drop.
 - **Intuitive Reordering:** Reorder items in the list view smoothly via drag handle (`⠿`). Order is preserved persistently via `brainstorm.reorder_ideas`.
 - **Drag & Drop Subtasks:** Drag a note onto another note to instantly nest it as a subtask.
 - **New subtask with 🌿:** 🌿 on a main task, or in its long-press menu, adds a subtask right under it, in the same category (v1.6.29).
