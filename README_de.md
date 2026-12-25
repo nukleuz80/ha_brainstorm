@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.37-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.31.0-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.31.0`** | 2026-12-25 | **↕️ Liste sortieren.** Ein neues Menü *Liste sortieren* über den Notizen ordnet nach Priorität (dringende zuerst), älteste zuerst oder neueste zuerst. Unteraufgaben bleiben bei ihrer Hauptaufgabe, die Auswahl merkt sich die Karte pro Browser, mit *Manuell* kommt die gespeicherte Reihenfolge samt Ziehen zurück. Von [@mariobrosch](https://github.com/mariobrosch) (#2, #1). |
 | **`v1.30.37`** | 17.12.2026 | **🗓️ Mehrere „für <Wochentag>“ in einem Satz.** *„Kuchen für Freitag und Brot für Montag backen bis Freitag“* wurde zur Montags-Erinnerung. Steht ein Wochentag allein als Datum, gehören jetzt alle *für <Wochentag>* des Satzes zur Notiz: Freitag, *„Kuchen für Freitag und Brot für Montag backen“*. |
 | **`v1.30.36`** | 16.12.2026 | **🗓️ Gleicher Wochentag zweimal im Satz.** Aus *„Kuchen für Freitag backen bis Freitag“* wurde *„Kuchen backen bis Freitag“*: Das Datum kam aus dem ersten *Freitag*, das *für* ging verloren und *bis Freitag* blieb stehen. Kommt derselbe Wochentag zweimal, gehört *für Freitag* jetzt zur Notiz und das andere *Freitag* ist das Datum: *„Kuchen für Freitag backen“*. |
 | **`v1.30.35`** | 15.12.2026 | **🛒 Zusammengesetzte Lebensmittel zählen für die Einkaufskategorie.** *„Vollmilch“*, *„Bergkäse“*, *„Vollkornbrot“* oder *„Ostereier“* zählten nicht für eine eigene Einkaufskategorie, weil Lebensmittel dort nur als ganze Wörter galten. Jetzt zählt ein Lebensmittel auch am Ende eines längeren Worts. Wörter, die nur so enden, wie *„Weihnachtsfeier“*, *„Schleier“*, *„Meier“* oder *„Blutzucker“*, bleiben draußen. |
 | **`v1.30.34`** | 14.12.2026 | **🗓️ „für“ bleibt bei einem Wochentag, der kein Datum ist.** Aus *„in 2 Tagen Präsentation für Montag vorbereiten“* wurde *„Präsentation Montag vorbereiten“*: Ein *für*, *bis* oder *ab* vor einem Wochentag verschwand, auch wenn der Wochentag in der Notiz blieb. Jetzt bleibt es stehen. Außerdem lässt *„ab dem Montag“* kein *„ab dem“* mehr zurück und *„bis 15.11.“* kein *„bis“*. |
-| **`v1.30.33`** | 13.12.2026 | **🗓️ Keine Datumsreste mehr in der Notiz.** Bei *„heute in 2 Stunden einkaufen“* blieb *„heute“* im Text, bei *„in 3 Tagen am Freitag Zahnarzt“* blieb *„am Freitag“* und bei *„in 2 Wochen den übernächsten Freitag“* blieb *„den übernächsten“*. Wörter, die nur das Datum wiederholen, verschwinden jetzt aus der Notiz; ein anderer Wochentag als jener Tag bleibt im Text und verschiebt das Datum nicht. |
 
 ---
 

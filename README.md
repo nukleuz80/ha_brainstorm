@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-1.30.37-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-1.31.0-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -269,11 +269,11 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v1.31.0`** | 2026-12-25 | **↕️ Sort the list.** A new *Sort list* menu above the notes orders them by priority (urgent first), oldest first or newest first. Subtasks stay with their parent, the order is remembered per card in this browser, and *Manual* brings back the saved order and drag and drop. By [@mariobrosch](https://github.com/mariobrosch) (#2, #1). |
 | **`v1.30.37`** | 2026-12-17 | **🗓️ Several *für* weekdays in one sentence (German).** *„Kuchen für Freitag und Brot für Montag backen bis Freitag“* became a Monday reminder. When a weekday stands on its own as the date, every *für <weekday>* of the sentence now belongs to the note: Friday, *„Kuchen für Freitag und Brot für Montag backen“*. |
 | **`v1.30.36`** | 2026-12-16 | **🗓️ The same weekday twice in a sentence (German).** *„Kuchen für Freitag backen bis Freitag“* became *„Kuchen backen bis Freitag“*: the date came from the first *Freitag*, *für* was lost and *bis Freitag* stayed. When the same weekday comes twice, *für Freitag* now belongs to the note and the other *Freitag* is the date: *„Kuchen für Freitag backen“*. |
 | **`v1.30.35`** | 2026-12-15 | **🛒 Compound food words count for the shopping category (German).** *„Vollmilch“*, *„Bergkäse“*, *„Vollkornbrot“* or *„Ostereier“* did not count for a shopping category of your own, because food words only counted as whole words there. A food word at the end of a longer word now counts too. Words that merely end like one, such as *„Weihnachtsfeier“*, *„Schleier“*, *„Meier“* or *„Blutzucker“*, stay out. |
 | **`v1.30.34`** | 2026-12-14 | **🗓️ “für” stays with a weekday that is no date (German).** *„In 2 Tagen Präsentation für Montag vorbereiten“* became *„Präsentation Montag vorbereiten“*: a *für*, *bis* or *ab* before a weekday was removed even when the weekday stayed in the note. It now stays there. Also *„ab dem Montag“* no longer leaves *„ab dem“* behind, and *„bis 15.11.“* no longer leaves *„bis“*. |
-| **`v1.30.33`** | 2026-12-13 | **🗓️ No date leftovers in the note (German).** *„Heute in 2 Stunden einkaufen“* kept *„heute“* in the text, *„in 3 Tagen am Freitag Zahnarzt“* kept *„am Freitag“*, and *„in 2 Wochen den übernächsten Freitag“* kept *„den übernächsten“*. Words that only repeat the date now leave the note; another weekday than that day stays in the text and does not move the date. |
 
 ---
 
