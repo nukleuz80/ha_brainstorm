@@ -1125,3 +1125,16 @@ async def test_card_still_loads_with_a_reaction(
 
     assert reply["success"], reply
     assert reply["result"]["ideas"][0]["people"]
+
+
+async def test_personal_editor_keeps_child_access(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    store = (await _private(setup_entry)).runtime_data
+    await _share(hass, OWNER, ids=["oldidea1"], shares={OTHER: "edit", "third": "edit"})
+    child = await store.async_add_idea(
+        "Details", parent_id="oldidea1", context=Context(user_id=OTHER)
+    )
+    assert store.is_owner(child, OWNER)
+    assert store.can_edit(child, OTHER)
+    assert not store.can_access(child, "third")

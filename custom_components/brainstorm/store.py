@@ -2375,8 +2375,15 @@ class BrainstormStore:
                 resolved_cat,
                 self._ideas.get(resolved_parent) if resolved_parent else None,
             ),
-            ATTR_SHARES: shares or {},
+            ATTR_SHARES: dict(shares or {}),
         }
+        if (
+            resolved_parent
+            and author
+            and self.can_edit(self._ideas[resolved_parent], author)
+            and not self.can_edit(idea, author)
+        ):
+            idea[ATTR_SHARES][author] = SHARE_EDIT
         if description and description.strip():
             idea[ATTR_DESCRIPTION] = description.strip()
         if snoozed_until is not None:
