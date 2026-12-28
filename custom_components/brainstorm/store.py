@@ -277,6 +277,8 @@ IMPORT_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_RESTORABLE = 200
 # Days a deleted idea stays in the trash before it is gone for good
 TRASH_DAYS = 30
+# Optional companion to the string rule, first recorded on completion.
+_ANCHOR_DAY = "anchor_day"
 # Fields of an idea a JSON import takes over, everything else is left out
 IMPORT_FIELDS = (
     ATTR_RAW_TEXT,
@@ -297,6 +299,7 @@ IMPORT_FIELDS = (
     ATTR_CALLOUT,
     ATTR_NUMBERING,
     ATTR_REPEAT,
+    _ANCHOR_DAY,
 )
 # Fields that belong to this Home Assistant and stay out of a JSON export
 EXPORT_SKIPPED_FIELDS = (
@@ -2651,6 +2654,15 @@ class BrainstormStore:
         if update_due:
             new_due = due.isoformat() if due else None
             if new_due != idea.get(ATTR_DUE):
+                if _ANCHOR_DAY in idea:
+                    previous = dt_util.parse_datetime(str(idea.get(ATTR_DUE) or ""))
+                    if (
+                        not previous
+                        or not due
+                        or dt_util.as_local(previous).date()
+                        != dt_util.as_local(due).date()
+                    ):
+                        idea.pop(_ANCHOR_DAY)
                 idea[ATTR_DUE] = new_due
                 idea[ATTR_REMINDED_AT] = None
                 idea[ATTR_ESCALATED] = False
@@ -2702,6 +2714,8 @@ class BrainstormStore:
             else:
                 idea.pop(ATTR_NUMBERING, None)
         if update_repeat:
+            if repeat != idea.get(ATTR_REPEAT):
+                idea.pop(_ANCHOR_DAY, None)
             if repeat in REPEAT_RULES:
                 idea[ATTR_REPEAT] = repeat
             else:
@@ -2802,7 +2816,10 @@ class BrainstormStore:
         old_due = dt_util.parse_datetime(str(idea.get(ATTR_DUE) or ""))
         if old_due is not None:
             old_due = dt_util.as_local(old_due)
-        new_due = next_repeat_due(old_due, idea[ATTR_REPEAT], now)
+        anchor_day = None
+        if idea[ATTR_REPEAT] in ("monthly", "yearly"):
+            anchor_day = idea.get(_ANCHOR_DAY, (old_due or now).day)
+        new_due = next_repeat_due(old_due, idea[ATTR_REPEAT], now, anchor_day)
         shift = new_due - (old_due or new_due)
         now_iso = now.isoformat()
         copied = (
@@ -2839,6 +2856,9 @@ class BrainstormStore:
             parent = None
         first = clone(idea, parent, new_due)
         first[ATTR_REPEAT] = idea.pop(ATTR_REPEAT)
+        if anchor_day is not None:
+            first[_ANCHOR_DAY] = anchor_day
+            idea.pop(_ANCHOR_DAY, None)
         idea[ATTR_REPEATED_AS] = first[ATTR_ID]
         # The subtasks, all levels, open again and moved by the same time
         queue = [(idea[ATTR_ID], first[ATTR_ID])]
@@ -2960,6 +2980,8 @@ class BrainstormStore:
                 child[ATTR_STATUS] = "active"
                 child.pop(ATTR_COMPLETED_AT, None)
         idea[ATTR_REPEAT] = new.get(ATTR_REPEAT, idea.get(ATTR_REPEAT))
+        if _ANCHOR_DAY in new:
+            idea[_ANCHOR_DAY] = new[_ANCHOR_DAY]
         if rotation := new.get(ATTR_ROTATION):
             idea[ATTR_ROTATION] = rotation
         removed = {new_id}
@@ -5352,6 +5374,12 @@ class BrainstormStore:
                 idea.pop(ATTR_NUMBERING)
             if ATTR_REPEAT in idea and idea[ATTR_REPEAT] not in REPEAT_RULES:
                 idea.pop(ATTR_REPEAT)
+            if _ANCHOR_DAY in idea and (
+                idea.get(ATTR_REPEAT) not in ("monthly", "yearly")
+                or type(idea[_ANCHOR_DAY]) is not int
+                or not 1 <= idea[_ANCHOR_DAY] <= 31
+            ):
+                idea.pop(_ANCHOR_DAY)
             if ATTR_HABIT in idea:
                 if isinstance(idea[ATTR_HABIT], dict):
                     idea[ATTR_HABIT] = {
@@ -5656,7 +5684,9 @@ def _clean_markers(markers: Any) -> list[str]:
     return [marker for marker in MARKERS if marker in markers]
 
 
-def next_repeat_due(due: datetime | None, rule: str, now: datetime) -> datetime:
+def next_repeat_due(
+    due: datetime | None, rule: str, now: datetime, anchor_day: int | None = None
+) -> datetime:
     """Return when a repeating idea is due next, always after now.
 
     Without a due date the idea comes back on the next day of the rule at
@@ -5665,7 +5695,7 @@ def next_repeat_due(due: datetime | None, rule: str, now: datetime) -> datetime:
     """
     if due is None:
         due = now.replace(hour=9, minute=0, second=0, microsecond=0)
-    anchor_day = due.day
+    anchor_day = anchor_day or due.day
 
     def step(current: datetime, times: int) -> datetime:
         if rule == "daily":

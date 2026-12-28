@@ -147,3 +147,25 @@ async def test_a_new_round_that_was_done_stays(
 
     assert store.get_idea(new_id) is not None
     assert "repeat" not in store.get_idea(root["id"])
+
+
+@pytest.mark.parametrize(
+    ("rule", "start", "days"),
+    [
+        ("monthly", (2031, 1, 31), [28, 31]),
+        ("yearly", (2032, 2, 29), [28, 28, 28, 29]),
+    ],
+)
+async def test_repeat_restores_calendar_day(
+    setup_entry: SetupEntry, rule: str, start: tuple[int, int, int], days: list[int]
+) -> None:
+    """Start with an existing rule that has no stored anchor."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    due = dt_util.now().replace(year=start[0], month=start[1], day=start[2], hour=9)
+    idea = await store.async_add_idea("Termin", due=due, repeat=rule)
+    for day in days:
+        await store.async_update_idea(idea["id"], status="completed")
+        await store.async_load()
+        idea = store.get_idea(store.get_idea(idea["id"])["repeated_as"])
+        assert datetime.fromisoformat(idea["due"]).day == day
