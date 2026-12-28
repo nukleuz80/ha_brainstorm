@@ -210,9 +210,13 @@ SERVICE_GET_ANNOUNCEMENT_SCHEMA = vol.Schema(
     }
 )
 
+IDEA_TEXT = vol.All(cv.string, str.strip, vol.Length(min=1))
+IDEA_REPEAT = vol.Any(None, "", vol.In(REPEAT_RULES))
+
 SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_TEXT): cv.string,
+        vol.Required(ATTR_TEXT): IDEA_TEXT,
+        vol.Optional(ATTR_REPEAT): IDEA_REPEAT,
         vol.Optional(ATTR_CATEGORY): vol.Any(None, cv.string),
         vol.Optional(ATTR_PRIORITY): vol.Any(None, cv.string),
         vol.Optional(ATTR_SOURCE): cv.string,
@@ -266,7 +270,7 @@ SERVICE_SEND_REWARD_TO_CHOREOPS_SCHEMA = vol.Schema(
 SERVICE_UPDATE_IDEA_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ID): cv.string,
-        vol.Optional(ATTR_TEXT): cv.string,
+        vol.Optional(ATTR_TEXT): IDEA_TEXT,
         vol.Optional(ATTR_CATEGORY): cv.string,
         vol.Optional(ATTR_PRIORITY): vol.Any(None, cv.string),
         vol.Optional(ATTR_STATUS): vol.In(["active", "completed", "archived"]),
@@ -318,7 +322,7 @@ SERVICE_UPDATE_IDEA_SCHEMA = vol.Schema(
             None, vol.All(cv.string, vol.Length(max=CALLOUT_MAX_LENGTH))
         ),
         vol.Optional(ATTR_NUMBERING): vol.Any(None, "", vol.In(NUMBERING_STYLES)),
-        vol.Optional(ATTR_REPEAT): vol.Any(None, "", vol.In(REPEAT_RULES)),
+        vol.Optional(ATTR_REPEAT): IDEA_REPEAT,
         vol.Optional(ATTR_MY_DAY): vol.Any(None, "", vol.In(MY_DAY_PARTS)),
         vol.Optional(ATTR_SNOOZED): vol.Any(None, "", cv.date),
         vol.Optional(ATTR_HABIT): cv.boolean,

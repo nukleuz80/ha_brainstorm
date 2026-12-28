@@ -168,3 +168,21 @@ async def test_reopen_preserves_changed_round(setup_entry: SetupEntry) -> None:
         assert not root.get("repeat")
         if change == "child":
             assert store.get_idea(sub["id"])["parent_id"] == new_id
+
+
+async def test_add_update_validation(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    await setup_entry()
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            "brainstorm", "add_idea", {"text": "Sport", "repeat": "hourly"}, blocking=True
+        )
+    result = await hass.services.async_call(
+        "brainstorm", "add_idea", {"text": "Sport", "repeat": "daily"},
+        blocking=True, return_response=True
+    )
+    idea = result["idea"]
+    assert idea["repeat"] == "daily"
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            "brainstorm", "update_idea", {"id": idea["id"], "text": "   "}, blocking=True
+        )

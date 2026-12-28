@@ -2388,7 +2388,7 @@ class BrainstormStore:
             idea[ATTR_DESCRIPTION] = description.strip()
         if snoozed_until is not None:
             idea[ATTR_SNOOZED] = snoozed_until
-        if repeat in REPEAT_RULES and due is not None:
+        if repeat in REPEAT_RULES:
             idea[ATTR_REPEAT] = repeat
         # Keeps what was really said, so a bad shortening can be undone
         if raw_text != clean_text:
