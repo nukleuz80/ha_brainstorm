@@ -2730,7 +2730,7 @@ class BrainstormStore:
         if newly_completed and idea.get(ATTR_REPEAT) in REPEAT_RULES:
             repeated = self._repeat_idea(idea)
         elif reopened and idea.get(ATTR_REPEATED_AS):
-            self._take_back_repeat(idea)
+            self._take_back_repeat(idea, context)
         if update_parent:
             if not parent_id or parent_id.strip() in ("", "none"):
                 idea[ATTR_PARENT_ID] = None
@@ -2873,6 +2873,7 @@ class BrainstormStore:
             for new in cloned:
                 if new is first or (previous and new.get(ATTR_ASSIGNEE) == previous):
                     self._assign(new, following)
+        idea["repeat_snapshot"] = self._round_digest(cloned)
         _LOGGER.info(
             "Brainstorm idea [%s] repeats %s as [%s], due %s",
             idea[ATTR_ID],
@@ -2947,12 +2948,33 @@ class BrainstormStore:
             return min(in_turn, key=done.__getitem__)
         return in_turn[0]
 
-    def _take_back_repeat(self, idea: dict[str, Any]) -> None:
+    @staticmethod
+    def _round_digest(items: list[dict[str, Any]]) -> str:
+        data = sorted(items, key=lambda item: item[ATTR_ID])
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+    def _take_back_repeat(
+        self, idea: dict[str, Any], context: Context | None
+    ) -> None:
         """Remove the next round of a reopened idea, unless work began on it."""
         new_id = idea.pop(ATTR_REPEATED_AS, None)
+        snapshot = idea.pop("repeat_snapshot", None)
         closed = idea.pop(ATTR_REPEAT_CLOSED, None) or []
         new = self._ideas.get(new_id) if new_id else None
         if new is None or new.get(ATTR_STATUS) != "active":
+            return
+        removed = {new_id}
+        changed = True
+        while changed:
+            changed = False
+            for other_id, other in list(self._ideas.items()):
+                if other_id not in removed and other.get(ATTR_PARENT_ID) in removed:
+                    removed.add(other_id)
+                    changed = True
+        # Older rounds have no baseline, so keep them too.
+        if not snapshot or snapshot != self._round_digest(
+            [self._ideas[key] for key in removed]
+        ):
             return
         for child_id in closed:
             child = self._ideas.get(child_id)
@@ -2962,16 +2984,8 @@ class BrainstormStore:
         idea[ATTR_REPEAT] = new.get(ATTR_REPEAT, idea.get(ATTR_REPEAT))
         if rotation := new.get(ATTR_ROTATION):
             idea[ATTR_ROTATION] = rotation
-        removed = {new_id}
-        changed = True
-        while changed:
-            changed = False
-            for other_id, other in list(self._ideas.items()):
-                if other_id not in removed and other.get(ATTR_PARENT_ID) in removed:
-                    removed.add(other_id)
-                    changed = True
         for other_id in removed:
-            self._ideas.pop(other_id, None)
+            self._move_to_trash(other_id, context)
 
     async def async_set_due(
         self, idea_id: str, due: datetime | None, context: Context | None = None
@@ -4120,13 +4134,9 @@ class BrainstormStore:
         self._notify_listeners()
         return True
 
-    async def async_delete_idea(
-        self, idea_id: str, context: Context | None = None
-    ) -> bool:
-        """Delete an idea by ID."""
-        if idea_id not in self._ideas:
-            return False
-
+    def _move_to_trash(
+        self, idea_id: str, context: Context | None
+    ) -> dict[str, Any]:
         deleted_idea = self._ideas.pop(idea_id)
         # Unparent any direct subtasks of the deleted idea
         orphans = []
@@ -4143,7 +4153,16 @@ class BrainstormStore:
         }
         while len(self._deleted) > MAX_RESTORABLE:
             del self._deleted[next(iter(self._deleted))]
+        return deleted_idea
 
+    async def async_delete_idea(
+        self, idea_id: str, context: Context | None = None
+    ) -> bool:
+        """Delete an idea by ID."""
+        if idea_id not in self._ideas:
+            return False
+
+        deleted_idea = self._move_to_trash(idea_id, context)
         now_iso = dt_util.now().isoformat()
         act_context = context or Context()
         pack = self._pack()
