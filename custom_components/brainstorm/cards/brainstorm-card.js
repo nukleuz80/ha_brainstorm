@@ -52,6 +52,14 @@ class BrainstormCard extends HTMLElement {
     // Rules from the mind map color fitting notes here as well
     this._rules = [];
     this._rulesLoaded = false;
+    this._onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      const menu = this.shadowRoot.getElementById("appleContextMenu");
+      const modal = this.shadowRoot.getElementById("mindmapModal");
+      if (this._isDialogOpen) this._closeDialog();
+      else if (menu?.style.display === "flex") this._closeContextMenu();
+      else if (modal?.style.display === "flex") modal.style.display = "none";
+    };
     this._onRulesChanged = (e) => {
       this._rules = (e.detail && e.detail.rules) || [];
       this._lastUpdated = null;
@@ -1111,10 +1119,12 @@ class BrainstormCard extends HTMLElement {
   }
 
   connectedCallback() {
+    window.addEventListener("keydown", this._onKeyDown);
     window.addEventListener("brainstorm-rules-changed", this._onRulesChanged);
   }
 
   disconnectedCallback() {
+    window.removeEventListener("keydown", this._onKeyDown);
     this._endDialogMics();
     window.removeEventListener("brainstorm-rules-changed", this._onRulesChanged);
     if (this._micSession && this._micSession !== "starting") this._micSession.cancel();
@@ -5849,18 +5859,6 @@ class BrainstormCard extends HTMLElement {
       });
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (this._isDialogOpen) {
-          this._closeDialog();
-        } else if (appleContextMenu && appleContextMenu.style.display === "flex") {
-          this._closeContextMenu();
-        } else if (mindmapModal && mindmapModal.style.display === "flex") {
-          closeMindmapModal();
-        }
-      }
-    });
-
     this._setupCategoryTabs();
 
     if (sendBtn && inputEl) {
@@ -6764,6 +6762,7 @@ class BrainstormCardEditor extends HTMLElement {
   }
 
   connectedCallback() {
+    window.addEventListener("keydown", this._onKeyDown);
     this._render();
   }
 

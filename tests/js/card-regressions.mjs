@@ -56,3 +56,40 @@ test("audio initialization failure closes the mic", async () => {
   await shared.startDictation({});
   assert.equal(mic.stops(), 1);
 });
+
+test("keyboard and dialog listeners follow card lifetime", async () => {
+  const keys = new Set();
+  globalThis.window = {
+    addEventListener(type, fn) { if (type === "keydown") keys.add(fn); },
+    removeEventListener(type, fn) { if (type === "keydown") keys.delete(fn); }
+  };
+  globalThis.HTMLElement = class { attachShadow() {} };
+  const registry = new Map();
+  globalThis.customElements = {get: key => registry.get(key), define: (k, v) => registry.set(k, v)};
+  await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
+  const instance = new (registry.get("brainstorm-card"))();
+  for (let i = 0; i < 2; i++) {
+    instance.connectedCallback();
+    assert.equal(keys.size, 1);
+    let ended = false;
+    instance._dialogMics = () => ended = true;
+    instance.disconnectedCallback();
+    assert.ok(ended);
+    assert.equal(keys.size, 0);
+  }
+});
+
+test("signed attachment URLs expire and have a size bound", async (t) => {
+  const source = readFileSync(new URL("../../custom_components/brainstorm/cards/brainstorm-i18n.js", import.meta.url), "utf8");
+  const code = Buffer.from(source + "\nexport {signedUrls};").toString("base64");
+  const {attachmentUrl, signedUrls} = await import("data:text/javascript;base64," + code);
+  const hass = {callWS: async ({path}) => ({path})};
+  let now = 0;
+  t.mock.method(Date, "now", () => now);
+  await attachmentUrl(hass, "a", "1");
+  now += 3600000;
+  await attachmentUrl(hass, "b", "2");
+  assert.equal(signedUrls.size, 1);
+  for (let i = 0; i < 300; i++) await attachmentUrl(hass, "c", i);
+  assert.ok(signedUrls.size <= 256);
+});

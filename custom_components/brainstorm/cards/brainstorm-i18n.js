@@ -4058,9 +4058,14 @@ export async function attachmentUrl(hass, ideaId, attachmentId) {
 
 async function signedAttachmentUrl(hass, ideaId, attachmentId) {
   const path = `${ATTACHMENT_URL}/${encodeURIComponent(ideaId)}/${encodeURIComponent(attachmentId)}`;
+  const now = Date.now();
+  for (const [key, entry] of signedUrls) {
+    if (entry.until <= now) signedUrls.delete(key);
+  }
   const cached = signedUrls.get(path);
-  if (cached && cached.until > Date.now()) return cached.url;
+  if (cached) return cached.url;
   const result = await hass.callWS({ type: "auth/sign_path", path, expires: 3600 });
+  if (signedUrls.size >= 256) signedUrls.delete(signedUrls.keys().next().value);
   signedUrls.set(path, { url: result.path, until: Date.now() + 50 * 60 * 1000 });
   return result.path;
 }
