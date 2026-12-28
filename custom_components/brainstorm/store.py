@@ -2321,7 +2321,7 @@ class BrainstormStore:
             user_id = owner or (context.user_id if context else None)
             twins = [
                 self.find_twin(
-                    item, resolved_cat, user_id, due=due, assignee=assignee
+                    item, resolved_cat, user_id, due=due, assignee=assignee, repeat=repeat
                 )
                 for item in items
             ]
@@ -2456,6 +2456,7 @@ class BrainstormStore:
         *,
         due: datetime | None = None,
         assignee: str | None = None,
+        repeat: str | None = None,
     ) -> dict[str, Any] | None:
         """Return an open note of the category with the same text, if any.
 
@@ -2475,6 +2476,7 @@ class BrainstormStore:
                 and idea.get(ATTR_CATEGORY) == category
                 and not idea.get(ATTR_PARENT_ID)
                 and _twin_key(idea.get(ATTR_TEXT) or "") == wanted
+                and idea.get(ATTR_REPEAT) == repeat
                 and (
                     due is None
                     or (
