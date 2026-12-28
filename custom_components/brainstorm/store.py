@@ -1223,6 +1223,8 @@ class BrainstormStore:
                     ATTR_TEXT: item[:200],
                     ATTR_DUE: request.due.isoformat() if request.due else None,
                     ATTR_ASSIGNEE: request.assignee,
+                    **({ATTR_REPEAT: request.repeat} if request.repeat else {}),
+                    **({ATTR_TRIGGER: request.trigger} if request.trigger else {}),
                 }
             )
         return {"tasks": tasks[:15], "ai": False}

@@ -3174,6 +3174,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
           <div class="bs-speech-meta">
             <input type="date" class="${c("input")} bs-speech-date" value="${due.date}" aria-label="${escapeHtml(t("Datum"))}">
             <input type="time" class="${c("input")} bs-speech-time" value="${due.time}" aria-label="${escapeHtml(t("Uhrzeit"))}">
+            ${repeatBadge(task)}${task.trigger ? `📍 ${escapeHtml(task.trigger.zone)}` : ""}
             ${people.length ? `<select class="${c("input")} bs-speech-person" aria-label="${escapeHtml(t("Zuständig"))}">${personOptions(task.assignee)}</select>` : ""}
           </div>
         </div>`;
@@ -3206,7 +3207,13 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
         if (category) payload.category = category;
         const due = dueFromInputValues(row.querySelector(".bs-speech-date").value, row.querySelector(".bs-speech-time").value);
         if (due) payload.due = due;
-        if (person && person.value) payload.assignee = person.value;
+        const assignee = person ? person.value : task.assignee;
+        if (assignee) payload.assignee = assignee;
+        if (task.repeat) payload.repeat = task.repeat;
+        if (task.trigger) {
+          payload.trigger = { ...task.trigger };
+          if (assignee !== (task.assignee || "") && person) payload.trigger.person = assignee || null;
+        }
         try {
           await hass.callService("brainstorm", "add_idea", payload);
         } catch (err) {

@@ -224,6 +224,10 @@ SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
         vol.Optional(ATTR_VERBATIM): cv.boolean,
         vol.Optional(ATTR_ASSIGNEE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_ZONE): vol.Any(None, cv.entity_id),
+        vol.Optional(ATTR_TRIGGER): {
+            vol.Required("zone"): cv.entity_id,
+            vol.Required("person"): vol.Any(None, cv.entity_id),
+        },
         vol.Optional(ATTR_LANGUAGE): vol.Any(None, cv.string),
         vol.Optional(ATTR_DESCRIPTION): vol.Any(
             None, vol.All(cv.string, vol.Length(max=DESCRIPTION_MAX_LENGTH))
@@ -770,7 +774,9 @@ def _register_services(hass: HomeAssistant) -> None:
         assignee = call.data.get(ATTR_ASSIGNEE)
         zone = call.data.get(ATTR_ZONE)
         language = call.data.get(ATTR_LANGUAGE)
-        trigger = {"zone": zone, "person": assignee} if zone else None
+        trigger = (
+            {"zone": zone, "person": assignee} if zone else call.data.get(ATTR_TRIGGER)
+        )
         repeat = call.data.get(ATTR_REPEAT) or None
         if due is None and call.data.get(ATTR_PARSE_DUE):
             request = build_reminder_request(
@@ -867,6 +873,8 @@ def _register_services(hass: HomeAssistant) -> None:
                     context=call.context,
                     due=dt_util.parse_datetime(due) if due else None,
                     assignee=task[ATTR_ASSIGNEE],
+                    repeat=task.get(ATTR_REPEAT),
+                    trigger=task.get(ATTR_TRIGGER),
                     owner=call.context.user_id or store.voice_user_for(device),
                     language=language,
                     spoken=False,
