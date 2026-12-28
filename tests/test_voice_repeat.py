@@ -104,3 +104,17 @@ def test_skill_speaks_the_repetition() -> None:
         said = AlexaSkill._repeat_words(rule, get_pack(language))
         assert words in said
     assert AlexaSkill._repeat_words(None, get_pack("de")) == ""
+
+
+@pytest.mark.parametrize(
+    ("language", "spoken", "rest"),
+    [
+        ("de", "werktags um 7 Uhr Wecker", "Wecker"),
+        ("en", "every weekday at 7 am alarm", "alarm"),
+    ],
+)
+def test_first_weekday_skips_weekend(language: str, spoken: str, rest: str) -> None:
+    friday = _local(2026, 12, 25, 10)
+    assert get_pack(language).extract_repeat(spoken, friday) == (
+        "weekdays", _local(2026, 12, 28, 7), rest
+    )

@@ -228,9 +228,9 @@ def extract_repeat_by(
             due = now.replace(hour=9, minute=0, second=0, microsecond=0)
             if due <= now:
                 due += timedelta(days=1)
-            if pattern.rule == "weekdays":
-                while due.weekday() >= 5:
-                    due += timedelta(days=1)
+        if pattern.rule == "weekdays":
+            while due.weekday() >= 5:
+                due += timedelta(days=1)
         return pattern.rule, due, remaining
     return None, None, text
 
