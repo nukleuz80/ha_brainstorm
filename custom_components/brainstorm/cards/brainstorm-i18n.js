@@ -4709,7 +4709,7 @@ export async function loadSessionLinks(hass) {
 
 /** Send an entry to a session as a task, and mark it as in progress. */
 export async function sendToSession(hass, idea, session) {
-  const what = [idea.raw_text || idea.text, idea.description].filter(Boolean).join("\n\n");
+  const what = [idea.text, idea.description].filter(Boolean).join("\n\n");
   const prompt = `Brainstorm-Eintrag (ID ${idea.id}, Kategorie ${idea.category || "–"}, Priorität ${idea.priority || "–"}):\n${what}\n\n`
     + `Setze ihn um. Wenn er umgesetzt, getestet und gepusht ist, hake ihn mit brainstorm.update_idea {"id": "${idea.id}", "status": "completed"} ab und nenne ihn in deiner Antwort.`;
   await hass.callService("agent_sessions", "send_prompt", { agent: "claude", session_id: session.id, prompt, queue: true });

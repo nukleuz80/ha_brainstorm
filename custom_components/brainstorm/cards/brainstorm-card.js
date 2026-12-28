@@ -2956,10 +2956,9 @@ class BrainstormCard extends HTMLElement {
       </button>
     `;
 
-    // Hand the entry to the session that works on its category
+    const linked = ((this._sessionLinks || {})[item.category] || [])[0];
     if (item.status !== "completed") {
       this._refreshSessionLinks();
-      const linked = ((this._sessionLinks || {})[item.category] || [])[0];
       actionsHtml += `
         <button class="apple-menu-btn${linked ? "" : " is-off"}" data-act="session-send" data-lvl="normal"${linked ? "" : " disabled"}>
           <span class="btn-icon">🤖</span>
@@ -3072,10 +3071,10 @@ class BrainstormCard extends HTMLElement {
         }
 
         if (act === "session-send") {
-          const session = ((this._sessionLinks || {})[item.category] || [])[0];
+          const session = linked;
           if (!session) return;
           try {
-            await sendToSession(this._hass, item, session);
+            await sendToSession(this._hass, this._ideasById?.[item.id] || item, session);
             this._notify(t("Gesendet an die Session „{name}“.", { name: session.name }));
           } catch (err) {
             console.error("Failed to send the entry to the session", err);
