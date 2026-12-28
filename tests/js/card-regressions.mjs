@@ -4,16 +4,37 @@ import { readFileSync } from "node:fs";
 globalThis.document = {documentElement: {lang: "de"}};
 const shared = await import("../../custom_components/brainstorm/cards/brainstorm-i18n.js");
 
-const card = readFileSync(new URL("../../custom_components/brainstorm/cards/brainstorm-card.js", import.meta.url), "utf8");
+globalThis.window = {};
+globalThis.HTMLElement = class { attachShadow() {} };
+const registry = new Map();
+globalThis.customElements = {get: key => registry.get(key), define: (k, v) => registry.set(k, v)};
+await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
+const Card = registry.get("brainstorm-card");
 
 test("session action uses the displayed link and the edited instruction", async () => {
+  const instance = new Card();
+  let click;
+  const actions = {
+    querySelectorAll: selector => selector === ".apple-menu-btn" ? [{
+      getAttribute: () => "session-send",
+      addEventListener: (_, fn) => click = fn,
+    }] : [],
+  };
   const calls = [];
-  await shared.sendToSession({callService: (...args) => calls.push(args)},
-    {id: "a", text: "Revised", raw_text: "Original"}, {id: "A"});
+  instance.shadowRoot = {getElementById: id => id === "appleMenuActions" ? actions : {style: {}}};
+  instance._hass = {callService: (...args) => calls.push(args)};
+  instance._notify = () => {};
+  instance._getSensorEntity = () => null;
+  instance._refreshSessionLinks = () => {};
+  instance._sessionLinks = {Inbox: [{id: "A", name: "Alpha"}]};
+  const item = {id: "a", category: "Inbox", text: "Revised", raw_text: "Original"};
+  instance._openContextMenu(item, null, null, null, []);
+  assert.match(actions.innerHTML, /Alpha/);
+  instance._sessionLinks = {Inbox: [{id: "B", name: "Beta"}]};
+  await click({stopPropagation() {}});
+  assert.equal(calls[0][2].session_id, "A");
   assert.match(calls[0][2].prompt, /Revised/);
   assert.doesNotMatch(calls[0][2].prompt, /Original/);
-  const menu = card.slice(card.indexOf("  _openContextMenu(item"), card.indexOf("await sendToSession("));
-  assert.equal(menu.match(/this\._sessionLinks/g).length, 1);
 });
 
 function microphone(fail = false) {
@@ -48,7 +69,6 @@ test("stop before run-start sends buffered speech and accepts transcription", as
   assert.ok(sent[0].length > 1);
   assert.deepEqual(sent[1], [7]);
   assert.equal(mic.stops(), 1);
-  assert.match(card.slice(card.indexOf("  disconnectedCallback()"), card.indexOf("  _selectedIdeas()")), /this\._endDialogMics\(\)/);
 });
 
 test("audio initialization failure closes the mic", async () => {
@@ -63,11 +83,7 @@ test("keyboard and dialog listeners follow card lifetime", async () => {
     addEventListener(type, fn) { if (type === "keydown") keys.add(fn); },
     removeEventListener(type, fn) { if (type === "keydown") keys.delete(fn); }
   };
-  globalThis.HTMLElement = class { attachShadow() {} };
-  const registry = new Map();
-  globalThis.customElements = {get: key => registry.get(key), define: (k, v) => registry.set(k, v)};
-  await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
-  const instance = new (registry.get("brainstorm-card"))();
+  const instance = new Card();
   for (let i = 0; i < 2; i++) {
     instance.connectedCallback();
     assert.equal(keys.size, 1);
@@ -92,4 +108,56 @@ test("signed attachment URLs expire and have a size bound", async (t) => {
   assert.equal(signedUrls.size, 1);
   for (let i = 0; i < 300; i++) await attachmentUrl(hass, "c", i);
   assert.ok(signedUrls.size <= 256);
+});
+
+function controls() {
+  const elements = new Map();
+  return selector => {
+    if (!elements.has(selector)) elements.set(selector, {
+      value: "", style: {}, focus() {},
+      addEventListener(type, fn) { this[type] = fn; },
+    });
+    return elements.get(selector);
+  };
+}
+
+test("speech preview submits recurrence and arrival details", async () => {
+  const tasks = [
+    {text: "Sport", repeat: "weekly", due: "2027-03-01T09:00:00"},
+    {text: "Post", trigger: {person: "person.anna", zone: "zone.home"}},
+  ];
+  const rows = tasks.map((task, index) => {
+    const field = controls();
+    field(".bs-speech-task").value = task.text;
+    field(".bs-speech-on").checked = true;
+    return {dataset: {index}, classList: {toggle() {}}, querySelector: field};
+  });
+  const control = controls();
+  const body = {isConnected: true, querySelector: control, querySelectorAll: () => rows};
+  const calls = [];
+  const hass = {callWS: async () => ({tasks}), callService: (_, __, data) => calls.push(data)};
+  shared.renderSpeech(body, {hass, close() {}});
+  control("#bsSpeechText").value = "Sport und dann Post";
+  await control("#bsSpeechSplit").click({currentTarget: {}});
+  await control("#bsSpeechCreate").click();
+  assert.equal(calls[0].repeat, "weekly");
+  assert.deepEqual(calls[1].trigger, tasks[1].trigger);
+});
+
+test("partial upload shows both the saved file and the error", async () => {
+  const querySelector = controls();
+  const container = {querySelector, querySelectorAll: () => []};
+  const added = [{name: "photo.jpg", id: "1", type: "image/jpeg"}];
+  const body = {added, attachments: added, message: "Unsupported file"};
+  const hass = {fetchWithAuth: async () => ({ok: false, json: async () => body})};
+  let saved;
+  shared.renderAttachments(container, {
+    hass, idea: {id: "a"}, canEdit: true, onChange: value => saved = value,
+  });
+  const input = querySelector('input[type="file"]');
+  input.files = [new File(["a"], "photo.jpg"), new File(["b"], "photo.avif")];
+  await input.change();
+  assert.deepEqual(saved, added);
+  assert.match(container.innerHTML, /photo.jpg/);
+  assert.match(querySelector(".bs-att-error").textContent, /Unsupported file/);
 });
