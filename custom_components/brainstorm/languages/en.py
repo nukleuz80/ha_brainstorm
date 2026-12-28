@@ -17,6 +17,7 @@ from .common import (
     LanguagePack,
     ReminderWords,
     RepeatPattern,
+    add_elapsed,
     apply_glossary,
     capitalize_first,
     default_due,
@@ -710,14 +711,14 @@ def parse_due(
     due: datetime | None = None
     evening = False
     if take(_RE_HALF_AN_HOUR):
-        due = now + timedelta(minutes=30)
+        due = add_elapsed(now, timedelta(minutes=30))
     elif match := take(_RE_RELATIVE):
         amount = _number(match.group(1))
         unit = match.group(2).lower()
         if unit.startswith("minute"):
-            due = now + timedelta(minutes=amount)
+            due = add_elapsed(now, timedelta(minutes=amount))
         elif unit.startswith("hour"):
-            due = now + timedelta(hours=amount)
+            due = add_elapsed(now, timedelta(hours=amount))
         else:
             days = amount * 7 if unit.startswith("week") else amount
             due = _combine(now, now.date() + timedelta(days=days), take)

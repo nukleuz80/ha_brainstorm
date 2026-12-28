@@ -23,6 +23,7 @@ from .common import (
     LanguagePack,
     ReminderWords,
     RepeatPattern,
+    add_elapsed,
     apply_glossary,
     capitalize_first,
     extract_repeat_by,
@@ -1261,16 +1262,16 @@ def parse_due(
             else 15 if part_hour.startswith("viertel")
             else 90
         )
-        due = now + timedelta(minutes=minutes)
+        due = add_elapsed(now, timedelta(minutes=minutes))
         take(_RE_TODAY_BEFORE_HOURS)
     elif match := take(_RE_RELATIVE):
         amount = _number(match.group(1))
         unit = match.group(2).lower()
         if unit.startswith("minute"):
-            due = now + timedelta(minutes=amount)
+            due = add_elapsed(now, timedelta(minutes=amount))
             take(_RE_TODAY_BEFORE_HOURS)
         elif unit.startswith("stunde"):
-            due = now + timedelta(hours=amount)
+            due = add_elapsed(now, timedelta(hours=amount))
             take(_RE_TODAY_BEFORE_HOURS)
         elif unit.startswith(("monat", "jahr")):
             # 'in einem Monat', 'in 2 Jahren': the same day, the last of a shorter month

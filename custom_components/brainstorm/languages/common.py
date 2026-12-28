@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from difflib import SequenceMatcher
 import re
 from typing import Any
@@ -142,6 +142,13 @@ def move_to_next_day_of_month(due: datetime, day: int) -> datetime:
     if later is None:
         return due
     return due.replace(year=later.year, month=later.month, day=later.day)
+
+
+def add_elapsed(now: datetime, duration: timedelta) -> datetime:
+    """Add elapsed time across clock changes, keeping the original zone."""
+    if now.tzinfo is None:
+        return now + duration
+    return (now.astimezone(UTC) + duration).astimezone(now.tzinfo)
 
 
 def default_due(day: date, clock: time, now: datetime) -> datetime:
