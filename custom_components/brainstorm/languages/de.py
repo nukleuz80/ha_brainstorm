@@ -972,9 +972,11 @@ _DEFAULT_DUE_TIME = time(9, 0)
 _DAY_PART = "|".join(sorted(_DAY_PARTS, key=len, reverse=True))
 
 _RE_RELATIVE = re.compile(
-    rf"\bin\s+({_NUMBER}|ner)\s+(minuten?|stunden?|tag(?:en)?|wochen?)\b", re.IGNORECASE
+    rf"\bin\s+({_NUMBER}|ner|einem)\s+"
+    r"(minuten?|stunden?|tag(?:en)?|wochen?|monat(?:en)?|jahr(?:en)?)\b",
+    re.IGNORECASE,
 )
-_RE_DAY = re.compile(r"\b(übermorgen|morgen|heute)\b", re.IGNORECASE)
+_RE_DAY = re.compile(r"\b(übermorgen|morgen|heute|diese(?=\s+nacht\b))\b", re.IGNORECASE)
 # 'übernächste Woche' is the Monday a week after 'nächste Woche' (v1.30.30)
 _RE_NEXT_WEEK = re.compile(r"\b(?:(über)?nächste|kommende)\s+woche\b", re.IGNORECASE)
 # 'in einer halben Stunde', 'in anderthalb Stunden', 'in einer Viertelstunde' (v1.30.29)
@@ -1013,11 +1015,12 @@ _RE_WEEKDAY = re.compile(
 # 'Ende des Monats', 'Mitte nächster Woche', 'nächsten Monat', 'nächstes Jahr'
 _RE_FUZZY_DATE = re.compile(
     r"\b(?:(?P<part>anfang|mitte|ende)\s+(?:"
-    r"(?P<month_det>des|dieses|nächsten|kommenden)\s+monats"
+    r"(?P<month_det>des\s+(?:nächsten|kommenden)|des|dieses|nächsten|kommenden)\s+monats"
     r"|(?P<week_det>der|dieser|nächster|kommender)\s+woche"
-    r"|(?P<year_det>des|dieses|nächsten|kommenden)\s+jahres)"
-    r"|(?P<next_month>(?:nächsten|kommenden)\s+monat)"
-    r"|(?P<next_year>(?:nächstes|kommendes)\s+jahr))\b",
+    r"|(?P<year_det>des\s+(?:nächsten|kommenden)|des|dieses|nächsten|kommenden)\s+jahres"
+    r"|(?P<part_month>" + "|".join(_MONTHS) + r"))"
+    r"|(?P<next_month>(?:(?:über)?nächsten|kommenden)\s+monat)"
+    r"|(?P<next_year>(?:(?:über)?nächstes|kommendes)\s+jahr))\b",
     re.IGNORECASE,
 )
 _RE_WEEKEND = re.compile(
@@ -1119,7 +1122,7 @@ _RE_TRAILING_WORDS = re.compile(r"\s*\b(?:an|erinnern|bitte)$", re.IGNORECASE)
 def _number(value: str) -> int:
     """Convert a spoken or written number."""
     lowered = value.lower()
-    if lowered == "ner":
+    if lowered in ("ner", "einem"):
         return 1
     return int(lowered) if lowered.isdigit() else _NUMBER_WORDS[lowered]
 
@@ -1267,6 +1270,12 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
         elif unit.startswith("stunde"):
             due = now + timedelta(hours=amount)
             take(_RE_TODAY_BEFORE_HOURS)
+        elif unit.startswith(("monat", "jahr")):
+            # 'in einem Monat', 'in 2 Jahren': the same day, the last of a shorter month
+            months = amount * (12 if unit.startswith("jahr") else 1)
+            index = now.year * 12 + now.month - 1 + months
+            day = _clamp_day(index // 12, index % 12 + 1, now.day)
+            due = _combine(now, day, take)
         else:
             days = amount * 7 if unit.startswith("woche") else amount
             start = now.date()
@@ -1314,7 +1323,9 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             # after the dates: 'am ersten ersten an Neujahr' keeps 'Neujahr' as text
             day = holiday_date(_holiday_key(match.group(1) or match.group(2)), now.date())
         elif match := take(_RE_DAY):
-            offset = {"heute": 0, "morgen": 1, "übermorgen": 2}[match.group(1).lower()]
+            offset = {"heute": 0, "diese": 0, "morgen": 1, "übermorgen": 2}[
+                match.group(1).lower()
+            ]
             day = now.date() + timedelta(days=offset)
             tonight = offset == 0
             tomorrow_night = offset == 1
@@ -1402,30 +1413,42 @@ def _date_in_future(
 def _fuzzy_date(match: re.Match[str], today: date) -> date:
     """Return the day a rough date like 'Ende des Monats' means."""
     part = (match.group("part") or "").lower()
+    if match.group("part_month"):
+        # 'Mitte Januar', 'Ende Februar': the coming one, this year or the next
+        month = _MONTHS.index(match.group("part_month").lower()) + 1
+        last = calendar.monthrange(today.year, month)[1]
+        day = date(today.year, month, {"anfang": 1, "mitte": 15, "ende": last}[part])
+        if day < today:
+            last = calendar.monthrange(today.year + 1, month)[1]
+            day = date(today.year + 1, month, {"anfang": 1, "mitte": 15, "ende": last}[part])
+        return day
     if match.group("week_det"):
         later = match.group("week_det").lower() in ("nächster", "kommender")
         monday = today - timedelta(days=today.weekday()) + timedelta(days=7 * later)
         day = monday + timedelta(days={"anfang": 0, "mitte": 2, "ende": 4}[part])
         return day + timedelta(days=7) if day < today else day
     if match.group("year_det") or match.group("next_year"):
-        later = bool(match.group("next_year")) or match.group("year_det").lower() in (
-            "nächsten",
-            "kommenden",
+        word = (match.group("year_det") or match.group("next_year")).lower()
+        later = 2 if word.startswith("über") else int(
+            bool(match.group("next_year")) or "nächst" in word or "kommend" in word
         )
         year = today.year + later
         if not part:
             return _clamp_day(year, today.month, today.day)
-        return {
+        day = {
             "anfang": date(year, 1, 1),
             "mitte": date(year, 7, 1),
             "ende": date(year, 12, 31),
         }[part]
-    later = bool(match.group("next_month")) or (
-        (match.group("month_det") or "").lower() in ("nächsten", "kommenden")
-    )
+        if day < today and not later:
+            # 'Anfang des Jahres' said in December means the next year
+            day = day.replace(year=year + 1)
+        return day
+    word = (match.group("next_month") or match.group("month_det") or "").lower()
+    later = 2 if word.startswith("über") else int("nächst" in word or "kommend" in word)
     year, month = today.year, today.month + later
     if month > 12:
-        year, month = year + 1, 1
+        year, month = year + 1, month - 12
     if not part:
         return _clamp_day(year, month, today.day)
     last = calendar.monthrange(year, month)[1]
@@ -1530,7 +1553,7 @@ def _combine(
     if tomorrow_night and name is not None and name.startswith("nacht") and hour % 24 < 6:
         # 'morgen nacht um drei' is the night after tomorrow, like 'heute nacht'
         # is the coming one
-        return due + timedelta(days=1)
+        return due + timedelta(days=0 if now.hour < 6 else 1)
     if (
         tonight
         and name is not None
@@ -1561,7 +1584,7 @@ def _combine(
 # A spoken date only counts when it clearly means a day; 'am morgen' or a lone
 # 'abends' describes the task, and a past or recurring day is not a due date
 _RE_SPOKEN_DATE = re.compile(
-    r"\b(?:übermorgen|heute)\b"
+    r"\b(?:übermorgen|heute)\b|\bdiese\s+nacht\b"
     r"|(?<!am )(?<!jeden )(?<!guten )(?<!den )\bmorgen\b"
     rf"|{_RE_RELATIVE.pattern}"
     rf"|{_RE_PART_HOUR.pattern}"
@@ -1590,6 +1613,7 @@ _RE_DATE_CONNECTOR = re.compile(
     rf"|dreiviertel\s|\d+|übernächsten\s"
     rf"|(?:an\s+)?diese[mn]\s+(?:{'|'.join(_WEEKDAYS)})"
     rf"|übernächste\s+woche|(?:anfang|mitte|ende)\s+(?:des|dieses|der|dieser|nächst\w+|kommend\w+)\s"
+    rf"|(?:anfang|mitte|ende)\s+(?:{'|'.join(_MONTHS)})\b"
     rf"|(?:nächsten|kommenden)\s+monat\b|(?:nächstes|kommendes)\s+jahr\b"
     rf"|(?:{'|'.join(_WEEKDAYS)})(?:{_WEEKDAY_PARTS})?)\b"
     rf"|(?:{_NUMBER})\s+uhr\b)",
