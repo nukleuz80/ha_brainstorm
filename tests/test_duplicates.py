@@ -203,3 +203,11 @@ async def test_a_reminder_for_someone_else_is_a_new_note(
         "Müll", category="Alltag", due=due, assignee="person.lenja"
     )
     assert again["id"] == hers["id"]
+
+
+async def test_distinct_repeat_rules(store: BrainstormStore) -> None:
+    due = dt_util.now() + timedelta(days=1)
+    once = await store.async_add_idea("Laufen", due=due)
+    weekly = await store.async_add_idea("Laufen", due=due, repeat="weekly")
+    again = await store.async_add_idea("Laufen", due=due, repeat="weekly")
+    assert once["id"] != weekly["id"] == again["id"]

@@ -3174,6 +3174,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
           <div class="bs-speech-meta">
             <input type="date" class="${c("input")} bs-speech-date" value="${due.date}" aria-label="${escapeHtml(t("Datum"))}">
             <input type="time" class="${c("input")} bs-speech-time" value="${due.time}" aria-label="${escapeHtml(t("Uhrzeit"))}">
+            ${repeatBadge(task)}${task.trigger ? `📍 ${escapeHtml(task.trigger.zone)}` : ""}
             ${people.length ? `<select class="${c("input")} bs-speech-person" aria-label="${escapeHtml(t("Zuständig"))}">${personOptions(task.assignee)}</select>` : ""}
           </div>
         </div>`;
@@ -3206,7 +3207,14 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
         if (category) payload.category = category;
         const due = dueFromInputValues(row.querySelector(".bs-speech-date").value, row.querySelector(".bs-speech-time").value);
         if (due) payload.due = due;
-        if (person && person.value) payload.assignee = person.value;
+        const assignee = person ? person.value : task.assignee;
+        if (assignee) payload.assignee = assignee;
+        if (task.repeat) payload.repeat = task.repeat;
+        if (task.snoozed_until) payload.snoozed_until = task.snoozed_until;
+        if (task.trigger) {
+          payload.trigger = { ...task.trigger };
+          if (assignee !== (task.assignee || "") && person) payload.trigger.person = assignee || null;
+        }
         try {
           await hass.callService("brainstorm", "add_idea", payload);
         } catch (err) {
@@ -4033,7 +4041,7 @@ export function progressBadge(idea, { always = false } = {}) {
 }
 
 const ATTACHMENT_URL = "/api/brainstorm/attachments";
-const ATTACHMENT_ACCEPT = "image/*,.pdf,.txt,.log,.md,.csv,.json,.yaml,.yml,.zip";
+const ATTACHMENT_ACCEPT = ".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.txt,.log,.md,.csv,.json,.yaml,.yml,.zip";
 const signedUrls = new Map();
 
 /** Return a signed address, so an image tag can load a file without a token. */
@@ -4050,9 +4058,14 @@ export async function attachmentUrl(hass, ideaId, attachmentId) {
 
 async function signedAttachmentUrl(hass, ideaId, attachmentId) {
   const path = `${ATTACHMENT_URL}/${encodeURIComponent(ideaId)}/${encodeURIComponent(attachmentId)}`;
+  const now = Date.now();
+  for (const [key, entry] of signedUrls) {
+    if (entry.until <= now) signedUrls.delete(key);
+  }
   const cached = signedUrls.get(path);
-  if (cached && cached.until > Date.now()) return cached.url;
+  if (cached) return cached.url;
   const result = await hass.callWS({ type: "auth/sign_path", path, expires: 3600 });
+  if (signedUrls.size >= 256) signedUrls.delete(signedUrls.keys().next().value);
   signedUrls.set(path, { url: result.path, until: Date.now() + 50 * 60 * 1000 });
   return result.path;
 }
@@ -4065,7 +4078,7 @@ async function attachmentRequest(hass, path, init) {
   } catch (_err) {
     body = {};
   }
-  if (!response.ok) {
+  if (!response.ok && !body.added?.length) {
     throw new Error(body.message || t("Der Anhang konnte nicht gespeichert werden ({status}).", { status: response.status }));
   }
   return body;
@@ -4501,6 +4514,7 @@ export function renderAttachments(container, { hass, idea, canEdit, dropTarget, 
       busy = false;
       draw();
       if (onChange) onChange(attachments);
+      if (body.message) showError(body.message);
     } catch (err) {
       busy = false;
       draw();
@@ -4709,7 +4723,7 @@ export async function loadSessionLinks(hass) {
 
 /** Send an entry to a session as a task, and mark it as in progress. */
 export async function sendToSession(hass, idea, session) {
-  const what = [idea.raw_text || idea.text, idea.description].filter(Boolean).join("\n\n");
+  const what = [idea.text, idea.description].filter(Boolean).join("\n\n");
   const prompt = `Brainstorm-Eintrag (ID ${idea.id}, Kategorie ${idea.category || "–"}, Priorität ${idea.priority || "–"}):\n${what}\n\n`
     + `Setze ihn um. Wenn er umgesetzt, getestet und gepusht ist, hake ihn mit brainstorm.update_idea {"id": "${idea.id}", "status": "completed"} ab und nenne ihn in deiner Antwort.`;
   await hass.callService("agent_sessions", "send_prompt", { agent: "claude", session_id: session.id, prompt, queue: true });
@@ -4803,8 +4817,7 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     return null;
   }
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  const audioContext = new AudioContextClass();
-  await audioContext.resume();
+  let audioContext;
   const session = { handlerId: null, queue: [], finished: false, ended: false, unsubscribe: null };
   const send = (pcm) => {
     const data = new Uint8Array(1 + pcm.length * 2);
@@ -4818,7 +4831,7 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     if (session.processor) session.processor.disconnect();
     if (session.source) session.source.disconnect();
     stream.getTracks().forEach((track) => track.stop());
-    if (audioContext.state !== "closed") audioContext.close();
+    if (audioContext && audioContext.state !== "closed") audioContext.close();
   };
   const end = (message) => {
     if (session.ended) return;
@@ -4840,9 +4853,9 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     onStatus(t("Wird erkannt …"), true);
     if (session.handlerId !== null) {
       hass.connection.socket.send(new Uint8Array([session.handlerId]));
-    } else {
-      end("");
     }
+    // A slow pipeline may still need the buffered samples and end marker.
+    session.timeout = setTimeout(() => end(t("Die Spracherkennung ist fehlgeschlagen.")), 30000);
   };
   const onEvent = (event) => {
     if (session.ended) return;
@@ -4866,30 +4879,32 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     }
   };
 
-  onState("recording");
-  onStatus(t("Ich höre zu … Zum Beenden nochmal tippen."), true);
-  const source = audioContext.createMediaStreamSource(stream);
-  const processor = audioContext.createScriptProcessor(4096, 1, 1);
-  processor.onaudioprocess = (event) => {
-    if (session.finished) return;
-    const samples = downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, DICTATION_RATE, session);
-    if (!samples.length) return;
-    const pcm = new Int16Array(samples.length);
-    for (let i = 0; i < samples.length; i += 1) {
-      const sample = Math.max(-1, Math.min(1, samples[i]));
-      pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-    }
-    if (session.handlerId === null) session.queue.push(pcm);
-    else send(pcm);
-  };
-  source.connect(processor);
-  processor.connect(audioContext.destination);
-  session.processor = processor;
-  session.source = source;
-  session.timeout = setTimeout(stop, 30000);
-
   const handle = { stop, cancel: () => end(""), get active() { return !session.ended; } };
   try {
+    audioContext = new AudioContextClass();
+    await audioContext.resume();
+    onState("recording");
+    onStatus(t("Ich höre zu … Zum Beenden nochmal tippen."), true);
+    const source = audioContext.createMediaStreamSource(stream);
+    const processor = audioContext.createScriptProcessor(4096, 1, 1);
+    processor.onaudioprocess = (event) => {
+      if (session.finished) return;
+      const samples = downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, DICTATION_RATE, session);
+      if (!samples.length) return;
+      const pcm = new Int16Array(samples.length);
+      for (let i = 0; i < samples.length; i += 1) {
+        const sample = Math.max(-1, Math.min(1, samples[i]));
+        pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+      }
+      if (session.handlerId === null) session.queue.push(pcm);
+      else send(pcm);
+    };
+    source.connect(processor);
+    processor.connect(audioContext.destination);
+    session.processor = processor;
+    session.source = source;
+    session.timeout = setTimeout(stop, 30000);
+
     session.unsubscribe = await hass.connection.subscribeMessage(onEvent, {
       type: "assist_pipeline/run",
       start_stage: "stt",

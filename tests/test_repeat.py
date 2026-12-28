@@ -124,6 +124,7 @@ async def test_reopening_takes_the_next_round_back(
     await store.async_update_idea(root["id"], status="active")
 
     assert store.get_idea(new_id) is None
+    assert store.deleted_idea(new_id) is not None
     assert len(store.ideas) == count - 2
     reopened = store.get_idea(root["id"])
     assert reopened["repeat"] == "daily"
@@ -169,3 +170,52 @@ async def test_repeat_restores_calendar_day(
         await store.async_load()
         idea = store.get_idea(store.get_idea(idea["id"])["repeated_as"])
         assert datetime.fromisoformat(idea["due"]).day == day
+
+
+async def test_reopen_preserves_changed_round(setup_entry: SetupEntry) -> None:
+    store = (await setup_entry()).runtime_data
+    for change in ("edit", "child", "progress"):
+        root = await store.async_add_idea(change, category="Inbox")
+        await store.async_update_idea(root["id"], repeat="daily", update_repeat=True)
+        await store.async_update_idea(root["id"], status="completed")
+        new_id = root["repeated_as"]
+        if change == "child":
+            sub = await store.async_add_idea("Extra", parent_id=new_id)
+        elif change == "progress":
+            await store.async_update_idea(new_id, in_progress=True)
+        else:
+            await store.async_update_idea(new_id, text="Revised")
+        await store.async_update_idea(root["id"], status="active")
+        assert store.get_idea(new_id)["repeat"] == "daily"
+        assert not root.get("repeat")
+        if change == "child":
+            assert store.get_idea(sub["id"])["parent_id"] == new_id
+
+
+async def test_add_update_validation(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    await setup_entry()
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            "brainstorm",
+            "add_idea",
+            {"text": "Sport", "repeat": "hourly"},
+            blocking=True,
+        )
+    result = await hass.services.async_call(
+        "brainstorm",
+        "add_idea",
+        {"text": "Sport", "repeat": "daily"},
+        blocking=True,
+        return_response=True,
+    )
+    idea = result["idea"]
+    assert idea["repeat"] == "daily"
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            "brainstorm",
+            "update_idea",
+            {"id": idea["id"], "text": "   "},
+            blocking=True,
+        )

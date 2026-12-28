@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.72";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.73";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.72 - grobe Datumsangaben (in einem Monat, Mitte Januar, morgen Nacht)
+ * Version 2.0.0-beta.73 - Fixes aus dem Codex-Review (Wiederholung, Zeiten, Store, Karte)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -52,6 +52,14 @@ class BrainstormCard extends HTMLElement {
     // Rules from the mind map color fitting notes here as well
     this._rules = [];
     this._rulesLoaded = false;
+    this._onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      const menu = this.shadowRoot.getElementById("appleContextMenu");
+      const modal = this.shadowRoot.getElementById("mindmapModal");
+      if (this._isDialogOpen) this._closeDialog();
+      else if (menu?.style.display === "flex") this._closeContextMenu();
+      else if (modal?.style.display === "flex") modal.style.display = "none";
+    };
     this._onRulesChanged = (e) => {
       this._rules = (e.detail && e.detail.rules) || [];
       this._lastUpdated = null;
@@ -1111,10 +1119,13 @@ class BrainstormCard extends HTMLElement {
   }
 
   connectedCallback() {
+    window.addEventListener("keydown", this._onKeyDown);
     window.addEventListener("brainstorm-rules-changed", this._onRulesChanged);
   }
 
   disconnectedCallback() {
+    window.removeEventListener("keydown", this._onKeyDown);
+    this._endDialogMics();
     window.removeEventListener("brainstorm-rules-changed", this._onRulesChanged);
     if (this._micSession && this._micSession !== "starting") this._micSession.cancel();
     this._micSession = null;
@@ -2956,10 +2967,9 @@ class BrainstormCard extends HTMLElement {
       </button>
     `;
 
-    // Hand the entry to the session that works on its category
+    const linked = ((this._sessionLinks || {})[item.category] || [])[0];
     if (item.status !== "completed") {
       this._refreshSessionLinks();
-      const linked = ((this._sessionLinks || {})[item.category] || [])[0];
       actionsHtml += `
         <button class="apple-menu-btn${linked ? "" : " is-off"}" data-act="session-send" data-lvl="normal"${linked ? "" : " disabled"}>
           <span class="btn-icon">🤖</span>
@@ -3072,10 +3082,10 @@ class BrainstormCard extends HTMLElement {
         }
 
         if (act === "session-send") {
-          const session = ((this._sessionLinks || {})[item.category] || [])[0];
+          const session = linked;
           if (!session) return;
           try {
-            await sendToSession(this._hass, item, session);
+            await sendToSession(this._hass, this._ideasById?.[item.id] || item, session);
             this._notify(t("Gesendet an die Session „{name}“.", { name: session.name }));
           } catch (err) {
             console.error("Failed to send the entry to the session", err);
@@ -5849,18 +5859,6 @@ class BrainstormCard extends HTMLElement {
       });
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (this._isDialogOpen) {
-          this._closeDialog();
-        } else if (appleContextMenu && appleContextMenu.style.display === "flex") {
-          this._closeContextMenu();
-        } else if (mindmapModal && mindmapModal.style.display === "flex") {
-          closeMindmapModal();
-        }
-      }
-    });
-
     this._setupCategoryTabs();
 
     if (sendBtn && inputEl) {
@@ -6764,6 +6762,7 @@ class BrainstormCardEditor extends HTMLElement {
   }
 
   connectedCallback() {
+    window.addEventListener("keydown", this._onKeyDown);
     this._render();
   }
 
@@ -7242,7 +7241,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.72 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.73 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

@@ -210,9 +210,13 @@ SERVICE_GET_ANNOUNCEMENT_SCHEMA = vol.Schema(
     }
 )
 
+IDEA_TEXT = vol.All(cv.string, str.strip, vol.Length(min=1))
+IDEA_REPEAT = vol.Any(None, "", vol.In(REPEAT_RULES))
+
 SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_TEXT): cv.string,
+        vol.Required(ATTR_TEXT): IDEA_TEXT,
+        vol.Optional(ATTR_REPEAT): IDEA_REPEAT,
         vol.Optional(ATTR_CATEGORY): vol.Any(None, cv.string),
         vol.Optional(ATTR_PRIORITY): vol.Any(None, cv.string),
         vol.Optional(ATTR_SOURCE): cv.string,
@@ -224,6 +228,10 @@ SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
         vol.Optional(ATTR_VERBATIM): cv.boolean,
         vol.Optional(ATTR_ASSIGNEE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_ZONE): vol.Any(None, cv.entity_id),
+        vol.Optional(ATTR_TRIGGER): {
+            vol.Required("zone"): cv.entity_id,
+            vol.Required("person"): vol.Any(None, cv.entity_id),
+        },
         vol.Optional(ATTR_LANGUAGE): vol.Any(None, cv.string),
         vol.Optional(ATTR_DESCRIPTION): vol.Any(
             None, vol.All(cv.string, vol.Length(max=DESCRIPTION_MAX_LENGTH))
@@ -262,7 +270,7 @@ SERVICE_SEND_REWARD_TO_CHOREOPS_SCHEMA = vol.Schema(
 SERVICE_UPDATE_IDEA_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ID): cv.string,
-        vol.Optional(ATTR_TEXT): cv.string,
+        vol.Optional(ATTR_TEXT): IDEA_TEXT,
         vol.Optional(ATTR_CATEGORY): cv.string,
         vol.Optional(ATTR_PRIORITY): vol.Any(None, cv.string),
         vol.Optional(ATTR_STATUS): vol.In(["active", "completed", "archived"]),
@@ -314,7 +322,7 @@ SERVICE_UPDATE_IDEA_SCHEMA = vol.Schema(
             None, vol.All(cv.string, vol.Length(max=CALLOUT_MAX_LENGTH))
         ),
         vol.Optional(ATTR_NUMBERING): vol.Any(None, "", vol.In(NUMBERING_STYLES)),
-        vol.Optional(ATTR_REPEAT): vol.Any(None, "", vol.In(REPEAT_RULES)),
+        vol.Optional(ATTR_REPEAT): IDEA_REPEAT,
         vol.Optional(ATTR_MY_DAY): vol.Any(None, "", vol.In(MY_DAY_PARTS)),
         vol.Optional(ATTR_SNOOZED): vol.Any(None, "", cv.date),
         vol.Optional(ATTR_HABIT): cv.boolean,
@@ -674,7 +682,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -> bool:
     """Unload a config entry."""
     entry.runtime_data.async_cancel_ai_tasks()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded and entry.runtime_data.calendar_sync is not None:
+        await entry.runtime_data.calendar_sync.async_shutdown()
+    return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -> None:
@@ -767,7 +778,10 @@ def _register_services(hass: HomeAssistant) -> None:
         assignee = call.data.get(ATTR_ASSIGNEE)
         zone = call.data.get(ATTR_ZONE)
         language = call.data.get(ATTR_LANGUAGE)
-        trigger = {"zone": zone, "person": assignee} if zone else None
+        trigger = (
+            {"zone": zone, "person": assignee} if zone else call.data.get(ATTR_TRIGGER)
+        )
+        snoozed = call.data.get(ATTR_SNOOZED) or None
         repeat = call.data.get(ATTR_REPEAT) or None
         if due is None and call.data.get(ATTR_PARSE_DUE):
             request = build_reminder_request(
@@ -777,6 +791,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 due, trigger, text = request.due, request.trigger, request.text
                 assignee = request.assignee or assignee
                 repeat = request.repeat or repeat
+                snoozed = snoozed or request.snoozed
 
         idea = await store.async_add_idea(
             text=text,
@@ -795,7 +810,7 @@ def _register_services(hass: HomeAssistant) -> None:
             spoken=spoken,
             verbatim=bool(call.data.get(ATTR_VERBATIM)),
             description=call.data.get(ATTR_DESCRIPTION),
-            snoozed=call.data.get(ATTR_SNOOZED) or None,
+            snoozed=snoozed,
             repeat=repeat,
         )
         return {"success": True, "idea": idea}
@@ -864,6 +879,9 @@ def _register_services(hass: HomeAssistant) -> None:
                     context=call.context,
                     due=dt_util.parse_datetime(due) if due else None,
                     assignee=task[ATTR_ASSIGNEE],
+                    repeat=task.get(ATTR_REPEAT),
+                    snoozed=task.get(ATTR_SNOOZED),
+                    trigger=task.get(ATTR_TRIGGER),
                     owner=call.context.user_id or store.voice_user_for(device),
                     language=language,
                     spoken=False,
@@ -899,6 +917,8 @@ def _register_services(hass: HomeAssistant) -> None:
             context=call.context,
             due=dt_util.as_local(call.data[ATTR_DUE]) if call.data.get(ATTR_DUE) else None,
             update_due=ATTR_DUE in call.data,
+            assignee=call.data.get(ATTR_ASSIGNEE),
+            update_assignee=ATTR_ASSIGNEE in call.data,
             result=call.data.get(ATTR_RESULT),
             update_result=ATTR_RESULT in call.data,
             description=call.data.get(ATTR_DESCRIPTION),
@@ -932,22 +952,13 @@ def _register_services(hass: HomeAssistant) -> None:
             habit_date=call.data.get("habit_date"),
         )
         if updated is not None and (
-            ATTR_ASSIGNEE in call.data
-            or ATTR_ZONE in call.data
-            or ATTR_ECHOS in call.data
+            ATTR_ZONE in call.data or ATTR_ECHOS in call.data
         ):
             fields: dict[str, Any] = {}
             if ATTR_ECHOS in call.data:
                 fields[ATTR_ECHOS] = call.data[ATTR_ECHOS] or None
-            if ATTR_ASSIGNEE in call.data:
-                fields[ATTR_ASSIGNEE] = call.data[ATTR_ASSIGNEE]
-                state = hass.states.get(call.data[ATTR_ASSIGNEE] or "")
-                if state is not None and state.attributes.get("user_id"):
-                    await store.async_set_idea_shares(
-                        [idea_id], {state.attributes["user_id"]: SHARE_EDIT}, None
-                    )
             if ATTR_ZONE in call.data:
-                person = fields.get(ATTR_ASSIGNEE, updated.get(ATTR_ASSIGNEE))
+                person = updated.get(ATTR_ASSIGNEE)
                 zone = call.data[ATTR_ZONE]
                 fields[ATTR_TRIGGER] = {"zone": zone, "person": person} if zone else None
                 fields[ATTR_REMINDED_AT] = None

@@ -407,6 +407,7 @@ class BrainstormStore:
         self.options = options or {}
         self._store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._ideas: dict[str, dict[str, Any]] = {}
+        self._pending_uploads: dict[str, int] = {}
         # Ideas deleted since the start, so a dashboard can undo the deletion
         self._deleted: dict[str, dict[str, Any]] = {}
         # Device commands the Alexa skill did not store, newest last
@@ -1226,6 +1227,9 @@ class BrainstormStore:
                     ATTR_TEXT: item[:200],
                     ATTR_DUE: request.due.isoformat() if request.due else None,
                     ATTR_ASSIGNEE: request.assignee,
+                    **({ATTR_SNOOZED: request.snoozed} if request.snoozed else {}),
+                    **({ATTR_REPEAT: request.repeat} if request.repeat else {}),
+                    **({ATTR_TRIGGER: request.trigger} if request.trigger else {}),
                 }
             )
         return {"tasks": tasks[:15], "ai": False}
@@ -1287,11 +1291,13 @@ class BrainstormStore:
             )
             due, trigger, assignee = request.due, request.trigger, request.assignee
             repeat = request.repeat
+            snoozed = request.snoozed
             work = request.text or work
         elif spoken and self._smart_formatting and self._voice_due:
             spoken_rule, repeat_due, repeat_rest = pack.extract_repeat(work, now)
-            if spoken_rule and repeat_due is not None and snoozed is None:
-                repeat, due, work = spoken_rule, repeat_due, repeat_rest
+            if spoken_rule and repeat_due is not None:
+                repeat, work = spoken_rule, repeat_rest
+                due = first_repeat_due(repeat_due, repeat, snoozed)
             spoken_due, remaining = (
                 (None, work) if repeat else pack.extract_due(work, now)
             )
@@ -2255,13 +2261,13 @@ class BrainstormStore:
             and self._voice_due
             and due is None
             and trigger is None
-            and snoozed_until is None
         ):
             spoken_rule, repeat_due, remaining = pack.extract_repeat(
                 text.strip(), dt_util.now()
             )
             if spoken_rule and repeat_due is not None:
-                repeat, due = spoken_rule, repeat_due
+                repeat = spoken_rule
+                due = first_repeat_due(repeat_due, repeat, snoozed_until)
                 repeat_raw, text = text.strip(), remaining
         if (
             spoken
@@ -2324,7 +2330,7 @@ class BrainstormStore:
             user_id = owner or (context.user_id if context else None)
             twins = [
                 self.find_twin(
-                    item, resolved_cat, user_id, due=due, assignee=assignee
+                    item, resolved_cat, user_id, due=due, assignee=assignee, repeat=repeat
                 )
                 for item in items
             ]
@@ -2373,13 +2379,20 @@ class BrainstormStore:
                 resolved_cat,
                 self._ideas.get(resolved_parent) if resolved_parent else None,
             ),
-            ATTR_SHARES: shares or {},
+            ATTR_SHARES: dict(shares or {}),
         }
+        if (
+            resolved_parent
+            and author
+            and self.can_edit(self._ideas[resolved_parent], author)
+            and not self.can_edit(idea, author)
+        ):
+            idea[ATTR_SHARES][author] = SHARE_EDIT
         if description and description.strip():
             idea[ATTR_DESCRIPTION] = description.strip()
         if snoozed_until is not None:
             idea[ATTR_SNOOZED] = snoozed_until
-        if repeat in REPEAT_RULES and due is not None:
+        if repeat in REPEAT_RULES:
             idea[ATTR_REPEAT] = repeat
         # Keeps what was really said, so a bad shortening can be undone
         if raw_text != clean_text:
@@ -2459,6 +2472,7 @@ class BrainstormStore:
         *,
         due: datetime | None = None,
         assignee: str | None = None,
+        repeat: str | None = None,
     ) -> dict[str, Any] | None:
         """Return an open note of the category with the same text, if any.
 
@@ -2478,6 +2492,7 @@ class BrainstormStore:
                 and idea.get(ATTR_CATEGORY) == category
                 and not idea.get(ATTR_PARENT_ID)
                 and _twin_key(idea.get(ATTR_TEXT) or "") == wanted
+                and idea.get(ATTR_REPEAT) == repeat
                 and (
                     due is None
                     or (
@@ -2564,6 +2579,8 @@ class BrainstormStore:
         habit: bool | None = None,
         habit_done: bool | None = None,
         habit_date: date | None = None,
+        assignee: str | None = None,
+        update_assignee: bool = False,
     ) -> dict[str, Any] | None:
         """Update an existing idea.
 
@@ -2651,6 +2668,8 @@ class BrainstormStore:
             idea[ATTR_DEVICE] = device.strip() if device else None
         if order is not None:
             idea[ATTR_ORDER] = int(order)
+        if update_assignee:
+            self._assign(idea, assignee)
         if update_due:
             new_due = due.isoformat() if due else None
             if new_due != idea.get(ATTR_DUE):
@@ -2664,10 +2683,7 @@ class BrainstormStore:
                     ):
                         idea.pop(_ANCHOR_DAY)
                 idea[ATTR_DUE] = new_due
-                idea[ATTR_REMINDED_AT] = None
-                idea[ATTR_ESCALATED] = False
-                idea[ATTR_URGENT_SENT] = False
-                idea[ATTR_ALEXA_NATIVE] = False
+                self._reset_reminder(idea)
         if update_result:
             if result and result.strip():
                 idea[ATTR_RESULT] = result.strip()
@@ -2744,7 +2760,7 @@ class BrainstormStore:
         if newly_completed and idea.get(ATTR_REPEAT) in REPEAT_RULES:
             repeated = self._repeat_idea(idea)
         elif reopened and idea.get(ATTR_REPEATED_AS):
-            self._take_back_repeat(idea)
+            self._take_back_repeat(idea, context)
         if update_parent:
             if not parent_id or parent_id.strip() in ("", "none"):
                 idea[ATTR_PARENT_ID] = None
@@ -2893,6 +2909,7 @@ class BrainstormStore:
             for new in cloned:
                 if new is first or (previous and new.get(ATTR_ASSIGNEE) == previous):
                     self._assign(new, following)
+        idea["repeat_snapshot"] = self._round_digest(cloned)
         _LOGGER.info(
             "Brainstorm idea [%s] repeats %s as [%s], due %s",
             idea[ATTR_ID],
@@ -2928,9 +2945,18 @@ class BrainstormStore:
         self.hass.async_create_task(self.async_wake_snoozed())
         self._notify_listeners()
 
-    def _assign(self, idea: dict[str, Any], person: str) -> None:
+    @staticmethod
+    def _reset_reminder(idea: dict[str, Any]) -> None:
+        idea[ATTR_REMINDED_AT] = None
+        idea[ATTR_ESCALATED] = False
+        idea[ATTR_URGENT_SENT] = False
+        idea[ATTR_ALEXA_NATIVE] = False
+
+    def _assign(self, idea: dict[str, Any], person: str | None) -> None:
         """Give an idea to a person, who may then see and edit it."""
         previous = idea.get(ATTR_ASSIGNEE)
+        if previous != person:
+            self._reset_reminder(idea)
         idea[ATTR_ASSIGNEE] = person
         trigger = idea.get(ATTR_TRIGGER)
         if isinstance(trigger, dict) and trigger.get("person") in (None, previous):
@@ -2967,12 +2993,33 @@ class BrainstormStore:
             return min(in_turn, key=done.__getitem__)
         return in_turn[0]
 
-    def _take_back_repeat(self, idea: dict[str, Any]) -> None:
+    @staticmethod
+    def _round_digest(items: list[dict[str, Any]]) -> str:
+        data = sorted(items, key=lambda item: item[ATTR_ID])
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+    def _take_back_repeat(
+        self, idea: dict[str, Any], context: Context | None
+    ) -> None:
         """Remove the next round of a reopened idea, unless work began on it."""
         new_id = idea.pop(ATTR_REPEATED_AS, None)
+        snapshot = idea.pop("repeat_snapshot", None)
         closed = idea.pop(ATTR_REPEAT_CLOSED, None) or []
         new = self._ideas.get(new_id) if new_id else None
         if new is None or new.get(ATTR_STATUS) != "active":
+            return
+        removed = {new_id}
+        changed = True
+        while changed:
+            changed = False
+            for other_id, other in list(self._ideas.items()):
+                if other_id not in removed and other.get(ATTR_PARENT_ID) in removed:
+                    removed.add(other_id)
+                    changed = True
+        # Older rounds have no baseline, so keep them too.
+        if not snapshot or snapshot != self._round_digest(
+            [self._ideas[key] for key in removed]
+        ):
             return
         for child_id in closed:
             child = self._ideas.get(child_id)
@@ -2984,16 +3031,8 @@ class BrainstormStore:
             idea[_ANCHOR_DAY] = new[_ANCHOR_DAY]
         if rotation := new.get(ATTR_ROTATION):
             idea[ATTR_ROTATION] = rotation
-        removed = {new_id}
-        changed = True
-        while changed:
-            changed = False
-            for other_id, other in list(self._ideas.items()):
-                if other_id not in removed and other.get(ATTR_PARENT_ID) in removed:
-                    removed.add(other_id)
-                    changed = True
         for other_id in removed:
-            self._ideas.pop(other_id, None)
+            self._move_to_trash(other_id, context)
 
     async def async_set_due(
         self, idea_id: str, due: datetime | None, context: Context | None = None
@@ -3146,7 +3185,8 @@ class BrainstormStore:
                 },
             )
         attachments = list(idea.get(ATTR_ATTACHMENTS) or [])
-        if len(attachments) >= ATTACHMENT_MAX_COUNT:
+        pending = self._pending_uploads.get(idea_id, 0)
+        if len(attachments) + pending >= ATTACHMENT_MAX_COUNT:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="attachment_too_many",
@@ -3167,6 +3207,7 @@ class BrainstormStore:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
+        self._pending_uploads[idea_id] = pending + 1
         try:
             await self.hass.async_add_executor_job(_write)
         except OSError as err:
@@ -3175,6 +3216,10 @@ class BrainstormStore:
                 translation_key="attachment_write_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+        finally:
+            self._pending_uploads[idea_id] -= 1
+            if not self._pending_uploads[idea_id]:
+                del self._pending_uploads[idea_id]
         # The idea may have changed while the file was written
         idea = self._ideas.get(idea_id)
         if idea is None:
@@ -4142,13 +4187,9 @@ class BrainstormStore:
         self._notify_listeners()
         return True
 
-    async def async_delete_idea(
-        self, idea_id: str, context: Context | None = None
-    ) -> bool:
-        """Delete an idea by ID."""
-        if idea_id not in self._ideas:
-            return False
-
+    def _move_to_trash(
+        self, idea_id: str, context: Context | None
+    ) -> dict[str, Any]:
         deleted_idea = self._ideas.pop(idea_id)
         # Unparent any direct subtasks of the deleted idea
         orphans = []
@@ -4165,7 +4206,16 @@ class BrainstormStore:
         }
         while len(self._deleted) > MAX_RESTORABLE:
             del self._deleted[next(iter(self._deleted))]
+        return deleted_idea
 
+    async def async_delete_idea(
+        self, idea_id: str, context: Context | None = None
+    ) -> bool:
+        """Delete an idea by ID."""
+        if idea_id not in self._ideas:
+            return False
+
+        deleted_idea = self._move_to_trash(idea_id, context)
         now_iso = dt_util.now().isoformat()
         act_context = context or Context()
         pack = self._pack()
@@ -5682,6 +5732,14 @@ def _clean_markers(markers: Any) -> list[str]:
     if not isinstance(markers, list):
         return []
     return [marker for marker in MARKERS if marker in markers]
+
+
+def first_repeat_due(due: datetime, rule: str, snoozed: str | None) -> datetime:
+    """Keep the original cadence, skipping occurrences before the return day."""
+    if not snoozed or due.date() >= date.fromisoformat(snoozed):
+        return due
+    start = datetime.combine(date.fromisoformat(snoozed), datetime.min.time(), due.tzinfo)
+    return next_repeat_due(due, rule, start - timedelta(microseconds=1))
 
 
 def next_repeat_due(

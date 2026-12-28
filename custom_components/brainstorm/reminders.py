@@ -91,7 +91,7 @@ from .ai import async_generate_text
 from .echo_locks import locked_echos
 from .languages import get_pack
 from .languages.common import LanguagePack
-from .store import habit_summary, is_snoozed, my_day_part
+from .store import clean_snooze, first_repeat_due, habit_summary, is_snoozed, my_day_part
 
 if TYPE_CHECKING:
     from .store import BrainstormStore
@@ -177,6 +177,7 @@ class ReminderRequest:
     assignee: str | None = None
     # "jeden Montag": how the reminder comes back, one of REPEAT_RULES
     repeat: str | None = None
+    snoozed: str | None = None
 
 
 def _names_of(hass: HomeAssistant, domain: str) -> dict[str, str]:
@@ -236,8 +237,11 @@ def build_reminder_request(
             remaining = remaining[match.end() :]
 
     repeat, due, spoken_rest = pack.extract_repeat(remaining, now)
-    if repeat:
-        remaining = spoken_rest
+    snoozed = None
+    if repeat and due is not None:
+        day, remaining = pack.extract_snooze(spoken_rest, now)
+        snoozed = clean_snooze(day, now.date())
+        due = first_repeat_due(due, repeat, snoozed)
     else:
         due, remaining = pack.parse_due(remaining, now)
     trigger: dict[str, str | None] | None = None
@@ -293,7 +297,7 @@ def build_reminder_request(
                 remaining = f"{remaining[: match.start()]} {remaining[match.end() :]}"
 
     return ReminderRequest(
-        pack.strip_reminder_words(remaining), due, trigger, assignee, repeat
+        pack.strip_reminder_words(remaining), due, trigger, assignee, repeat, snoozed
     )
 
 
@@ -401,7 +405,7 @@ class ReminderManager:
             if idea.get("status") != "active" or not idea.get(ATTR_DUE):
                 continue
             due = dt_util.parse_datetime(idea[ATTR_DUE])
-            if due is None or due > now:
+            if due is None or due > now or is_snoozed(idea, now.date()):
                 continue
             await self._async_process_due_idea(idea, now, quiet)
         if not quiet:
@@ -756,6 +760,7 @@ class ReminderManager:
             trigger = idea.get(ATTR_TRIGGER)
             if (
                 idea.get("status") != "active"
+                or is_snoozed(idea, now.date())
                 or not trigger
                 or idea.get(ATTR_REMINDED_AT)
                 or trigger.get("zone") != zone

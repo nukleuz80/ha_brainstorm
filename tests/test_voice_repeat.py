@@ -148,3 +148,12 @@ def test_repeat_day_part(
     language: str, spoken: str, rule: str, due: datetime, rest: str
 ) -> None:
     assert get_pack(language).extract_repeat(spoken, NOW) == (rule, due, rest)
+
+
+def test_snooze_before_repeat(hass) -> None:
+    from custom_components.brainstorm.reminders import build_reminder_request
+
+    request = build_reminder_request(hass, {}, "ab März täglich Sport", NOW, "de")
+    assert request.due == _local(2027, 3, 1, 9)
+    assert request.snoozed == "2027-03-01"
+    assert request.text == "Sport"

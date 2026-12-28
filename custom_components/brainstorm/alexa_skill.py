@@ -1081,10 +1081,13 @@ class AlexaSkill:
 
     def _category_from_speech(self, spoken: str) -> str | None:
         """Find the category a spoken request is about, None meaning all."""
-        spoken = spoken.lower()
+        spoken = spoken.casefold()
+        for category in sorted(self._ideas.categories, key=len, reverse=True):
+            if re.search(rf"(?<!\w){re.escape(category.casefold())}(?!\w)", spoken):
+                return category
         for category in self._ideas.categories:
-            for word in re.split(r"\W+", category.lower()):
-                if len(word) >= 4 and word in spoken:
+            for word in re.split(r"\W+", category.casefold()):
+                if len(word) >= 4 and re.search(rf"\b{re.escape(word)}\b", spoken):
                     return category
         return None
 
@@ -1096,6 +1099,7 @@ class AlexaSkill:
         pack: LanguagePack,
         request: ReminderRequest | None = None,
         no_time_found: bool = False,
+        reminders_off: bool = False,
         shopping: bool = False,
     ) -> web.Response:
         """Store an idea and report where it went."""
@@ -1129,6 +1133,7 @@ class AlexaSkill:
                 assignee=request.assignee if request else None,
                 trigger=request.trigger if request else None,
                 repeat=request.repeat if request else None,
+                snoozed=request.snoozed if request else None,
                 owner=self._ideas.voice_user_for(echo.name if echo else None),
                 language=pack.code,
                 list_named=shopping,
@@ -1154,6 +1159,8 @@ class AlexaSkill:
             "text": idea.get("text", ""),
             "device": echo.name if echo else "?",
         }
+        if reminders_off:
+            return self._speech(pack.msg("skill_reminders_off"))
         if request is not None:
             return self._reminder_answer(request, idea, pack)
         if no_time_found:
@@ -1249,10 +1256,9 @@ class AlexaSkill:
         """Store an idea with the spoken time or place as its reminder."""
         options = self._ideas.options
         if not options.get(CONF_REMINDERS_ENABLED, True):
-            response = await self._async_capture(text, echo, pending, pack)
-            if response.status != 200:
-                return response
-            return self._speech(pack.msg("skill_reminders_off"))
+            return await self._async_capture(
+                text, echo, pending, pack, reminders_off=True
+            )
         now = dt_util.now()
         request = build_reminder_request(
             self.hass, options, clean_voice_text(text, pack), now, pack.code
