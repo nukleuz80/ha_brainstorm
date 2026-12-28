@@ -14,11 +14,13 @@ from .common import (
     CATEGORY_SMARTHOME,
     ENGLISH_CATEGORIES,
     SEASON_MONTHS,
+    InvalidDue,
     LanguagePack,
     ReminderWords,
     RepeatPattern,
     add_elapsed,
     apply_glossary,
+    calendar_date,
     capitalize_first,
     default_due,
     extract_repeat_by,
@@ -432,8 +434,10 @@ _RE_NUMERIC_DATE = re.compile(
     re.I,
 )
 _RE_MONTH_DATE = re.compile(
+    r"(?:"
     rf"\b(?:on\s+)?(?:the\s+)?{_ORDINAL}\s+(?:of\s+)?({_MONTH})\b"
-    rf"|\b(?:on\s+)?({_MONTH})\s+(?:the\s+)?{_ORDINAL}\b(?!\s*(?:am|pm|o'clock)\b)",
+    rf"|\b(?:on\s+)?({_MONTH})\s+(?:the\s+)?{_ORDINAL}\b(?!\s*(?:am|pm|o'clock)\b)"
+    r")(?:,?\s+(\d{4})\b)?",
     re.I,
 )
 _AROUND = r"(?:at\s+)?around\s+"
@@ -522,17 +526,6 @@ def _resolve_hour(hour: int, meridiem: str | None, has_day: bool) -> int | None:
     if has_day and 1 <= hour <= 6:
         return hour + 12
     return hour
-
-
-def _date_in_future(now: datetime, day: int, month: int) -> date | None:
-    """Build a date, moving to next year if it has passed."""
-    try:
-        result = now.date().replace(month=month, day=day)
-        if result < now.date():
-            result = result.replace(year=result.year + 1)
-    except ValueError:
-        return None
-    return result
 
 
 def _next_time(
@@ -681,14 +674,22 @@ def _is_shortly_time(match: re.Match[str]) -> bool:
     )
 
 
-def parse_due(
-    text: str, now: datetime, repeat_part: str | None = None
-) -> tuple[datetime | None, str]:
+def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a spoken English date and time, returning it and the remaining text.
 
     Numeric dates like 3/4 are not read, as countries read them differently. Without
     a date, a time means the next time it comes up. Without a time, a day means 09:00.
     """
+    try:
+        return _parse_due(text, now, None)
+    except InvalidDue:
+        return None, text.strip()
+
+
+def _parse_due(
+    text: str, now: datetime, repeat_part: str | None
+) -> tuple[datetime | None, str]:
+    """Parse a single or recurring due date, distinguishing invalid input."""
     if _RE_RECURRING_TIME.search(text):
         # 'every Monday gym' is no date: a one-time reminder would be wrong
         return None, text.strip()
@@ -730,17 +731,13 @@ def parse_due(
             month_, day_, year_ = (
                 match.groups()[:3] if match.group(1) else match.groups()[3:]
             )
-            day = _date_in_future(now, int(day_), int(month_))
-            if day is not None and year_:
-                year = int(year_) + (2000 if len(year_) == 2 else 0)
-                try:
-                    day = day.replace(year=year)
-                except ValueError:
-                    day = None
+            day = calendar_date(now, int(day_), int(month_), year_)
         elif match := take(_RE_MONTH_DATE):
             number = match.group(1) or match.group(4)
             month = (match.group(2) or match.group(3)).lower()
-            day = _date_in_future(now, int(number), _MONTHS.index(month) + 1)
+            day = calendar_date(
+                now, int(number), _MONTHS.index(month) + 1, match.group(5)
+            )
         elif match := take(_RE_HOLIDAY):
             day = holiday_date(_holiday_key(match.group(1)), now.date())
         elif match := take(_RE_DAY):
@@ -1606,7 +1603,7 @@ def extract_repeat(
     text: str, now: datetime
 ) -> tuple[str | None, datetime | None, str]:
     """Find "every Monday gym": the rule, the first date and the rest."""
-    return extract_repeat_by(text, now, _REPEAT_PATTERNS, parse_due)
+    return extract_repeat_by(text, now, _REPEAT_PATTERNS, _parse_due)
 
 
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:

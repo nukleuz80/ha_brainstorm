@@ -1,6 +1,7 @@
 """What a language has to offer, and the helpers all languages share."""
 from __future__ import annotations
 
+import calendar
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
@@ -144,6 +145,24 @@ def move_to_next_day_of_month(due: datetime, day: int) -> datetime:
     return due.replace(year=later.year, month=later.month, day=later.day)
 
 
+class InvalidDue(ValueError):
+    """A date or clock was supplied but cannot be scheduled."""
+
+
+def calendar_date(now: datetime, day: int, month: int, year: str | None) -> date:
+    """Honor an explicit year or find the next occurrence of a calendar date."""
+    try:
+        if year:
+            return date(int(year) + (2000 if len(year) == 2 else 0), month, day)
+        target = now.year + int((month, day) < (now.month, now.day))
+        if (month, day) == (2, 29):
+            while not calendar.isleap(target):
+                target += 1
+        return date(target, month, day)
+    except ValueError as err:
+        raise InvalidDue from err
+
+
 def add_elapsed(now: datetime, duration: timedelta) -> datetime:
     """Add elapsed time across clock changes, keeping the original zone."""
     if now.tzinfo is None:
@@ -221,7 +240,10 @@ def extract_repeat_by(
         groups = match.groupdict()
         keep = (groups.get(pattern.keep) if pattern.keep else "") or ""
         rest = " ".join(f"{text[: match.start()]} {keep} {text[match.end() :]}".split())
-        due, remaining = parse_due(rest, now, groups.get("part"))
+        try:
+            due, remaining = parse_due(rest, now, groups.get("part"))
+        except InvalidDue:
+            return None, None, text
         remaining = remaining.strip(" ,.")
         if not any(char.isalnum() for char in remaining):
             return None, None, text

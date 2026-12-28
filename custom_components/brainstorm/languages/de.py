@@ -20,11 +20,13 @@ from .common import (
     CATEGORY_PROJECTS,
     CATEGORY_SMARTHOME,
     SEASON_MONTHS,
+    InvalidDue,
     LanguagePack,
     ReminderWords,
     RepeatPattern,
     add_elapsed,
     apply_glossary,
+    calendar_date,
     capitalize_first,
     extract_repeat_by,
     default_due,
@@ -1037,7 +1039,8 @@ _RE_DATE = re.compile(
     re.IGNORECASE,
 )
 _RE_MONTH_DATE = re.compile(
-    rf"\b(?:am\s+|den\s+|der\s+)?(\d{{1,2}}(?=\.?\s)|{_ORDINAL})\.?\s+(" + "|".join(_MONTHS) + r")\b",
+    rf"\b(?:am\s+|den\s+|der\s+)?(\d{{1,2}}(?=\.?\s)|{_ORDINAL})\.?\s+(" + "|".join(_MONTHS) + r")\b"
+    r"(?:\s+(\d{4})\b)?",
     re.IGNORECASE,
 )
 # 'am zweiten zwölften': both day and month spoken as ordinal numbers
@@ -1219,15 +1222,23 @@ def _has_rough_time(text: str) -> bool:
     )
 
 
-def parse_due(
-    text: str, now: datetime, repeat_part: str | None = None
-) -> tuple[datetime | None, str]:
+def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
     """Find a spoken German date and time, returning it and the remaining text.
 
     Without a date, a time in the past means tomorrow. Without a time, a day
     means 09:00, or the next full hour when that is today and 09:00 has
     passed. The result carries the time zone of now.
     """
+    try:
+        return _parse_due(text, now, None)
+    except InvalidDue:
+        return None, text.strip()
+
+
+def _parse_due(
+    text: str, now: datetime, repeat_part: str | None
+) -> tuple[datetime | None, str]:
+    """Parse a single or recurring due date, distinguishing invalid input."""
     spoken = text
     if _RE_RECURRING_TIME.search(text):
         # 'jeden Montag Sport' is no date: a one-time reminder would be wrong
@@ -1313,15 +1324,15 @@ def parse_due(
         tonight = this_day = tomorrow_night = False
         part_name: str | None = None
         if match := take(_RE_DATE):
-            day = _date_in_future(
+            day = calendar_date(
                 now, int(match.group(1)), int(match.group(2)), match.group(3) or match.group(4)
             )
         elif match := take(_RE_MONTH_DATE):
             month = _MONTHS.index(match.group(2).lower()) + 1
-            day = _date_in_future(now, _day_number(match.group(1)), month, None)
+            day = calendar_date(now, _day_number(match.group(1)), month, match.group(3))
         elif match := take(_RE_ORDINAL_DATE):
             month = _ORDINALS[match.group(2).lower()]
-            day = _date_in_future(now, _ORDINALS[match.group(1).lower()], month, None)
+            day = calendar_date(now, _ORDINALS[match.group(1).lower()], month, None)
         elif match := take(_RE_HOLIDAY):
             # after the dates: 'am ersten ersten an Neujahr' keeps 'Neujahr' as text
             day = holiday_date(_holiday_key(match.group(1) or match.group(2)), now.date())
@@ -1395,22 +1406,6 @@ def strip_reminder_words(text: str) -> str:
         remaining = _RE_LEADING_WORDS.sub("", remaining)
         remaining = _RE_TRAILING_WORDS.sub("", remaining).strip(" ,.")
     return remaining
-
-
-def _date_in_future(
-    now: datetime, day: int, month: int, year: str | None
-) -> date | None:
-    """Build a date, moving to next year if it has passed and no year was given."""
-    try:
-        if year:
-            full_year = int(year) + 2000 if len(year) == 2 else int(year)
-            return now.date().replace(year=full_year, month=month, day=day)
-        result = now.date().replace(month=month, day=day)
-        if result < now.date():
-            result = result.replace(year=result.year + 1)
-    except ValueError:
-        return None
-    return result
 
 
 def _fuzzy_date(match: re.Match[str], today: date) -> date:
@@ -2936,7 +2931,7 @@ def extract_repeat(
     text: str, now: datetime
 ) -> tuple[str | None, datetime | None, str]:
     """Find "jeden Montag Müll raus": the rule, the first date and the rest."""
-    return extract_repeat_by(text, now, _REPEAT_PATTERNS, parse_due)
+    return extract_repeat_by(text, now, _REPEAT_PATTERNS, _parse_due)
 
 
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:
