@@ -674,7 +674,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -> bool:
     """Unload a config entry."""
     entry.runtime_data.async_cancel_ai_tasks()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded and entry.runtime_data.calendar_sync is not None:
+        await entry.runtime_data.calendar_sync.async_shutdown()
+    return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BrainstormConfigEntry) -> None:

@@ -80,6 +80,7 @@ class CalendarSync:
         self.enabled = bool(options.get(CONF_CALENDAR_ENABLED)) and bool(
             options.get(CONF_CALENDAR_ENTITY) or options.get(CONF_CALENDAR_CATEGORIES)
         )
+        self._stopped = False
         self._lock = asyncio.Lock()
         self._unsubs: list[CALLBACK_TYPE] = []
         self._unsub_started: CALLBACK_TYPE | None = None
@@ -105,11 +106,18 @@ class CalendarSync:
     @callback
     def async_stop(self) -> None:
         """Stop following the tasks."""
+        self._stopped = True
         while self._unsubs:
             self._unsubs.pop()()
         if self._unsub_started is not None:
             self._unsub_started()
             self._unsub_started = None
+
+    async def async_shutdown(self) -> None:
+        """Wait for any in-flight calendar operation or store write on unload."""
+        self.async_stop()
+        async with self._lock:
+            pass
 
     async def _handle_started(self, _event: Event) -> None:
         # The listener is gone once it fired, so it must not be removed on stop
@@ -124,7 +132,8 @@ class CalendarSync:
         record = event.data.get(ATTR_CALENDAR_EVENT)
         if isinstance(record, dict):
             async with self._lock:
-                await self._async_remove(record)
+                if not self._stopped:
+                    await self._async_remove(record)
 
     async def async_sync_all(self) -> None:
         """Bring the events of all open tasks up to date."""
@@ -154,6 +163,8 @@ class CalendarSync:
     async def async_sync(self, idea_id: str) -> None:
         """Bring the event of one task up to date."""
         async with self._lock:
+            if self._stopped:
+                return
             idea = next(
                 (i for i in self.store.ideas if str(i.get(ATTR_ID)) == idea_id), None
             )
@@ -169,6 +180,8 @@ class CalendarSync:
             if want is None:
                 if record is not None:
                     await self._async_remove(record)
+                    if self._stopped:
+                        return
                     await self.store.async_mark_fields(
                         idea_id, {ATTR_CALENDAR_EVENT: None}
                     )
@@ -185,12 +198,18 @@ class CalendarSync:
                 return
             if record is not None:
                 if await self._async_update(record, want, idea):
+                    if self._stopped:
+                        return
                     await self.store.async_mark_fields(
                         idea_id, {ATTR_CALENDAR_EVENT: {**record, **want}}
                     )
                     return
                 await self._async_remove(record)
+            if self._stopped:
+                return
             new = await self._async_create(want, idea)
+            if self._stopped:
+                return
             await self.store.async_mark_fields(idea_id, {ATTR_CALENDAR_EVENT: new})
 
     def _entity(self, entity_id: str) -> CalendarEntity | None:

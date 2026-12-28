@@ -330,3 +330,35 @@ async def test_settings_page(
     await hass.async_block_till_done()
     assert entry.options["calendar_categories"] == {}
     hass.config_entries.options.async_abort(result["flow_id"])
+
+
+async def test_stop_during_calendar_create(hass: HomeAssistant) -> None:
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    from custom_components.brainstorm.calendar_sync import CalendarSync
+
+    store = Mock(
+        ideas=[
+            {
+                "id": "a",
+                "status": "active",
+                "text": "Alt",
+                "due": (dt_util.now() + timedelta(days=1)).replace(hour=13).isoformat(),
+            }
+        ],
+        async_mark_fields=AsyncMock(),
+    )
+    sync = CalendarSync(
+        hass, store, {"calendar_enabled": True, "calendar_entity": "calendar.test"}
+    )
+    pending = asyncio.get_running_loop().create_future()
+    sync._async_create = Mock(return_value=pending)
+    task = asyncio.create_task(sync.async_sync_all())
+    await asyncio.sleep(0)
+    sync._async_create.assert_called_once()
+    sync.async_stop()
+    pending.set_result({})
+    await task
+    await sync.async_sync("a")
+    store.async_mark_fields.assert_not_called()
