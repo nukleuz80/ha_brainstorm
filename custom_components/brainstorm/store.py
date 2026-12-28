@@ -1223,6 +1223,7 @@ class BrainstormStore:
                     ATTR_TEXT: item[:200],
                     ATTR_DUE: request.due.isoformat() if request.due else None,
                     ATTR_ASSIGNEE: request.assignee,
+                    **({ATTR_SNOOZED: request.snoozed} if request.snoozed else {}),
                     **({ATTR_REPEAT: request.repeat} if request.repeat else {}),
                     **({ATTR_TRIGGER: request.trigger} if request.trigger else {}),
                 }
@@ -1286,11 +1287,13 @@ class BrainstormStore:
             )
             due, trigger, assignee = request.due, request.trigger, request.assignee
             repeat = request.repeat
+            snoozed = request.snoozed
             work = request.text or work
         elif spoken and self._smart_formatting and self._voice_due:
             spoken_rule, repeat_due, repeat_rest = pack.extract_repeat(work, now)
-            if spoken_rule and repeat_due is not None and snoozed is None:
-                repeat, due, work = spoken_rule, repeat_due, repeat_rest
+            if spoken_rule and repeat_due is not None:
+                repeat, work = spoken_rule, repeat_rest
+                due = first_repeat_due(repeat_due, repeat, snoozed)
             spoken_due, remaining = (
                 (None, work) if repeat else pack.extract_due(work, now)
             )
@@ -2254,13 +2257,13 @@ class BrainstormStore:
             and self._voice_due
             and due is None
             and trigger is None
-            and snoozed_until is None
         ):
             spoken_rule, repeat_due, remaining = pack.extract_repeat(
                 text.strip(), dt_util.now()
             )
             if spoken_rule and repeat_due is not None:
-                repeat, due = spoken_rule, repeat_due
+                repeat = spoken_rule
+                due = first_repeat_due(repeat_due, repeat, snoozed_until)
                 repeat_raw, text = text.strip(), remaining
         if (
             spoken
@@ -5677,6 +5680,14 @@ def _clean_markers(markers: Any) -> list[str]:
     if not isinstance(markers, list):
         return []
     return [marker for marker in MARKERS if marker in markers]
+
+
+def first_repeat_due(due: datetime, rule: str, snoozed: str | None) -> datetime:
+    """Keep the original cadence, skipping occurrences before the return day."""
+    if not snoozed or due.date() >= date.fromisoformat(snoozed):
+        return due
+    start = datetime.combine(date.fromisoformat(snoozed), datetime.min.time(), due.tzinfo)
+    return next_repeat_due(due, rule, start - timedelta(microseconds=1))
 
 
 def next_repeat_due(due: datetime | None, rule: str, now: datetime) -> datetime:

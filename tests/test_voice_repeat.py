@@ -104,3 +104,12 @@ def test_skill_speaks_the_repetition() -> None:
         said = AlexaSkill._repeat_words(rule, get_pack(language))
         assert words in said
     assert AlexaSkill._repeat_words(None, get_pack("de")) == ""
+
+
+def test_snooze_before_repeat(hass) -> None:
+    from custom_components.brainstorm.reminders import build_reminder_request
+
+    request = build_reminder_request(hass, {}, "ab März täglich Sport", NOW, "de")
+    assert request.due == _local(2027, 3, 1, 9)
+    assert request.snoozed == "2027-03-01"
+    assert request.text == "Sport"

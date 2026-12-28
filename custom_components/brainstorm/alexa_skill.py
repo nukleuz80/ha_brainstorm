@@ -1129,6 +1129,7 @@ class AlexaSkill:
                 assignee=request.assignee if request else None,
                 trigger=request.trigger if request else None,
                 repeat=request.repeat if request else None,
+                snoozed=request.snoozed if request else None,
                 owner=self._ideas.voice_user_for(echo.name if echo else None),
                 language=pack.code,
                 list_named=shopping,

@@ -1580,3 +1580,19 @@ async def test_note_that_no_longer_waits_is_announced(
     await store.async_update_idea(order["id"], status="completed")
     await hass.async_block_till_done()
     assert len(events) == 1
+
+
+async def test_snooze_blocks_time_and_place(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    _add_person_and_zones(hass)
+    entry, alexa, push = await _setup(
+        hass, setup_entry, arrival_enabled=True, reminder_notify=[PUSH]
+    )
+    store = entry.runtime_data
+    now = dt_util.now()
+    for kwargs in ({"due": now}, {"trigger": {"zone": "zone.home", "person": "person.olaf"}}):
+        await store.async_add_idea("Sport", snoozed=now.date() + timedelta(days=2), **kwargs)
+    await store.reminders.async_check(now)
+    hass.states.async_set("person.olaf", "home", {"friendly_name": "Olaf"})
+    await hass.async_block_till_done()
+    assert not push and not alexa
+    assert all(not idea.get("reminded_at") for idea in store.ideas)

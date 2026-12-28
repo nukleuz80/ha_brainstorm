@@ -3210,6 +3210,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
         const assignee = person ? person.value : task.assignee;
         if (assignee) payload.assignee = assignee;
         if (task.repeat) payload.repeat = task.repeat;
+        if (task.snoozed_until) payload.snoozed_until = task.snoozed_until;
         if (task.trigger) {
           payload.trigger = { ...task.trigger };
           if (assignee !== (task.assignee || "") && person) payload.trigger.person = assignee || null;

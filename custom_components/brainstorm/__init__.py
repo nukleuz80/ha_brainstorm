@@ -777,6 +777,7 @@ def _register_services(hass: HomeAssistant) -> None:
         trigger = (
             {"zone": zone, "person": assignee} if zone else call.data.get(ATTR_TRIGGER)
         )
+        snoozed = call.data.get(ATTR_SNOOZED) or None
         repeat = call.data.get(ATTR_REPEAT) or None
         if due is None and call.data.get(ATTR_PARSE_DUE):
             request = build_reminder_request(
@@ -786,6 +787,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 due, trigger, text = request.due, request.trigger, request.text
                 assignee = request.assignee or assignee
                 repeat = request.repeat or repeat
+                snoozed = snoozed or request.snoozed
 
         idea = await store.async_add_idea(
             text=text,
@@ -804,7 +806,7 @@ def _register_services(hass: HomeAssistant) -> None:
             spoken=spoken,
             verbatim=bool(call.data.get(ATTR_VERBATIM)),
             description=call.data.get(ATTR_DESCRIPTION),
-            snoozed=call.data.get(ATTR_SNOOZED) or None,
+            snoozed=snoozed,
             repeat=repeat,
         )
         return {"success": True, "idea": idea}
@@ -874,6 +876,7 @@ def _register_services(hass: HomeAssistant) -> None:
                     due=dt_util.parse_datetime(due) if due else None,
                     assignee=task[ATTR_ASSIGNEE],
                     repeat=task.get(ATTR_REPEAT),
+                    snoozed=task.get(ATTR_SNOOZED),
                     trigger=task.get(ATTR_TRIGGER),
                     owner=call.context.user_id or store.voice_user_for(device),
                     language=language,
