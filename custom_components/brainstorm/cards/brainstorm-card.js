@@ -1115,6 +1115,7 @@ class BrainstormCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._endDialogMics();
     window.removeEventListener("brainstorm-rules-changed", this._onRulesChanged);
     if (this._micSession && this._micSession !== "starting") this._micSession.cancel();
     this._micSession = null;

@@ -4812,8 +4812,7 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     return null;
   }
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  const audioContext = new AudioContextClass();
-  await audioContext.resume();
+  let audioContext;
   const session = { handlerId: null, queue: [], finished: false, ended: false, unsubscribe: null };
   const send = (pcm) => {
     const data = new Uint8Array(1 + pcm.length * 2);
@@ -4827,7 +4826,7 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     if (session.processor) session.processor.disconnect();
     if (session.source) session.source.disconnect();
     stream.getTracks().forEach((track) => track.stop());
-    if (audioContext.state !== "closed") audioContext.close();
+    if (audioContext && audioContext.state !== "closed") audioContext.close();
   };
   const end = (message) => {
     if (session.ended) return;
@@ -4849,9 +4848,9 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     onStatus(t("Wird erkannt …"), true);
     if (session.handlerId !== null) {
       hass.connection.socket.send(new Uint8Array([session.handlerId]));
-    } else {
-      end("");
     }
+    // A slow pipeline may still need the buffered samples and end marker.
+    session.timeout = setTimeout(() => end(t("Die Spracherkennung ist fehlgeschlagen.")), 30000);
   };
   const onEvent = (event) => {
     if (session.ended) return;
@@ -4875,30 +4874,32 @@ export async function startDictation(hass, { onState = () => {}, onStatus = () =
     }
   };
 
-  onState("recording");
-  onStatus(t("Ich höre zu … Zum Beenden nochmal tippen."), true);
-  const source = audioContext.createMediaStreamSource(stream);
-  const processor = audioContext.createScriptProcessor(4096, 1, 1);
-  processor.onaudioprocess = (event) => {
-    if (session.finished) return;
-    const samples = downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, DICTATION_RATE, session);
-    if (!samples.length) return;
-    const pcm = new Int16Array(samples.length);
-    for (let i = 0; i < samples.length; i += 1) {
-      const sample = Math.max(-1, Math.min(1, samples[i]));
-      pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-    }
-    if (session.handlerId === null) session.queue.push(pcm);
-    else send(pcm);
-  };
-  source.connect(processor);
-  processor.connect(audioContext.destination);
-  session.processor = processor;
-  session.source = source;
-  session.timeout = setTimeout(stop, 30000);
-
   const handle = { stop, cancel: () => end(""), get active() { return !session.ended; } };
   try {
+    audioContext = new AudioContextClass();
+    await audioContext.resume();
+    onState("recording");
+    onStatus(t("Ich höre zu … Zum Beenden nochmal tippen."), true);
+    const source = audioContext.createMediaStreamSource(stream);
+    const processor = audioContext.createScriptProcessor(4096, 1, 1);
+    processor.onaudioprocess = (event) => {
+      if (session.finished) return;
+      const samples = downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, DICTATION_RATE, session);
+      if (!samples.length) return;
+      const pcm = new Int16Array(samples.length);
+      for (let i = 0; i < samples.length; i += 1) {
+        const sample = Math.max(-1, Math.min(1, samples[i]));
+        pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+      }
+      if (session.handlerId === null) session.queue.push(pcm);
+      else send(pcm);
+    };
+    source.connect(processor);
+    processor.connect(audioContext.destination);
+    session.processor = processor;
+    session.source = source;
+    session.timeout = setTimeout(stop, 30000);
+
     session.unsubscribe = await hass.connection.subscribeMessage(onEvent, {
       type: "assist_pipeline/run",
       start_stage: "stt",
