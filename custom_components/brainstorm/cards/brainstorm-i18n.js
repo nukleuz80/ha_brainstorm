@@ -4041,7 +4041,7 @@ export function progressBadge(idea, { always = false } = {}) {
 }
 
 const ATTACHMENT_URL = "/api/brainstorm/attachments";
-const ATTACHMENT_ACCEPT = "image/*,.pdf,.txt,.log,.md,.csv,.json,.yaml,.yml,.zip";
+const ATTACHMENT_ACCEPT = ".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.txt,.log,.md,.csv,.json,.yaml,.yml,.zip";
 const signedUrls = new Map();
 
 /** Return a signed address, so an image tag can load a file without a token. */
@@ -4073,7 +4073,7 @@ async function attachmentRequest(hass, path, init) {
   } catch (_err) {
     body = {};
   }
-  if (!response.ok) {
+  if (!response.ok && !body.added?.length) {
     throw new Error(body.message || t("Der Anhang konnte nicht gespeichert werden ({status}).", { status: response.status }));
   }
   return body;
@@ -4509,6 +4509,7 @@ export function renderAttachments(container, { hass, idea, canEdit, dropTarget, 
       busy = false;
       draw();
       if (onChange) onChange(attachments);
+      if (body.message) showError(body.message);
     } catch (err) {
       busy = false;
       draw();

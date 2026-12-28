@@ -52,7 +52,7 @@ def _user_id(request: web.Request) -> str | None:
     return user.id if user is not None else None
 
 
-def _error(err: HomeAssistantError) -> web.Response:
+def _error(err: HomeAssistantError, **details: Any) -> web.Response:
     """Answer with the translated message of an error."""
     status = (
         HTTPStatus.BAD_REQUEST
@@ -60,7 +60,7 @@ def _error(err: HomeAssistantError) -> web.Response:
         else HTTPStatus.INTERNAL_SERVER_ERROR
     )
     return web.json_response(
-        {"message": str(err), "code": err.translation_key}, status=status
+        {"message": str(err), "code": err.translation_key, **details}, status=status
     )
 
 
@@ -101,7 +101,10 @@ class AttachmentUploadView(HomeAssistantView):
             except HomeAssistantError as err:
                 # Files stored before the failing one stay with the idea
                 if added:
-                    _LOGGER.debug("Upload stopped after %d files: %s", len(added), err)
+                    current = store.get_idea(idea_id) or {}
+                    return _error(
+                        err, added=added, attachments=current.get(ATTR_ATTACHMENTS) or []
+                    )
                 return _error(err)
         if not added:
             raise web.HTTPBadRequest(text="No file in the upload")

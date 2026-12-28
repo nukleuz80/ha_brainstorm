@@ -270,3 +270,28 @@ def test_attachment_folders() -> None:
     assert attachment_folder("ab12cd34") == "ab12cd34"
     odd = attachment_folder("../x")
     assert odd.startswith("id-") and "/" not in odd
+
+
+async def test_partial_upload(
+    hass: HomeAssistant, setup_entry: SetupEntry, hass_client: Any
+) -> None:
+    await setup_entry()
+    idea_id = await _add(hass)
+    client = await hass_client()
+    response = await client.post(
+        f"/api/brainstorm/attachments/{idea_id}",
+        data=_form(("photo.jpg", b"jpg"), ("photo.avif", b"avif")),
+    )
+    body = await response.json()
+    assert body["code"] == "attachment_type"
+    assert [a["name"] for a in body["attachments"]] == ["photo.jpg"]
+    assert body["added"] == body["attachments"]
+
+
+def test_picker_matches_server() -> None:
+    import re
+    from custom_components.brainstorm.const import ATTACHMENT_TYPES
+
+    path = Path(__file__).parents[1] / "custom_components/brainstorm/cards/brainstorm-i18n.js"
+    accept = re.search(r'const ATTACHMENT_ACCEPT = "([^"]+)"', path.read_text())
+    assert accept and set(accept[1].split(",")) == set(ATTACHMENT_TYPES)
