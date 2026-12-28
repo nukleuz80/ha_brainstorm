@@ -19,47 +19,47 @@ export default class MindmapPart {
     const focus = this._focusIdea();
     const inAll = this._selectedCategory === "all";
     const target = focus
-      ? t("Landet unter „{text}“.", { text: this._escapeHtml(focus.text) })
+      ? t("goes_below_text", { text: this._escapeHtml(focus.text) })
       : inAll
-        ? t("Landet in der Standardkategorie.")
-        : t("Landet als Hauptnotizen in „{category}“.", { category: this._escapeHtml(this._selectedCategory) });
-    this._openDialog(t("🖼️ Map speichern und einfügen"), (body) => {
+        ? t("goes_into_the_default_category")
+        : t("goes_in_as_main_notes_of_category", { category: this._escapeHtml(this._selectedCategory) });
+    this._openDialog(t("save_and_insert"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Als Bild:")}</div>
-        <div class="dialog-hint">${t("Gespeichert wird, was gerade auf der Map steht, ohne eingeklappte Zweige.")}</div>
+        <div class="dialog-label">${t("as_a_picture")}</div>
+        <div class="dialog-hint">${t("the_picture_shows_what_is_on_the_map")}</div>
         <div class="export-row">
-          <button class="dialog-btn dialog-btn-cancel" data-export="svg">${t("SVG (Vektor)")}</button>
-          <button class="dialog-btn dialog-btn-cancel" data-export="png">${t("PNG (Bild)")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="svg">${t("svg_vector")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="png">${t("png_image")}</button>
         </div>
-        <div class="dialog-label">${t("Als PDF:")}</div>
-        <div class="dialog-hint">${t("Zum Drucken oder Weitergeben: das Bild der Map und danach alle Notizen als Gliederung mit Beschreibung.")}</div>
+        <div class="dialog-label">${t("as_pdf")}</div>
+        <div class="dialog-hint">${t("for_printing_or_passing_on_the_picture_of")}</div>
         <div class="export-row">
-          <button class="dialog-btn dialog-btn-cancel" data-export="pdf">📄 ${t("PDF (Map und Gliederung)")}</button>
-          <button class="dialog-btn dialog-btn-cancel" data-export="pdf-outline">${t("PDF (nur Gliederung)")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="pdf">📄 ${t("pdf_map_and_outline")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="pdf-outline">${t("pdf_outline_only")}</button>
         </div>
-        <div class="dialog-label">${t("Als Gliederung:")}</div>
-        <div class="dialog-hint">${t("Alle Notizen dieser Map, auch eingeklappte, für andere Mindmap- und Gliederungsprogramme.")}</div>
+        <div class="dialog-label">${t("as_an_outline")}</div>
+        <div class="dialog-hint">${t("all_notes_of_this_map_folded_ones_too")}</div>
         <div class="export-row">
-          <button class="dialog-btn dialog-btn-cancel" data-export="md">${t("Markdown")}</button>
-          <button class="dialog-btn dialog-btn-cancel" data-export="opml" data-lvl="pro">${t("OPML")}</button>
-          <button class="dialog-btn dialog-btn-cancel" data-export="mm" data-lvl="pro">${t("FreeMind (.mm)")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="md">${t("markdown")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="opml" data-lvl="pro">${t("opml")}</button>
+          <button class="dialog-btn dialog-btn-cancel" data-export="mm" data-lvl="pro">${t("freemind_mm")}</button>
         </div>
-        <div class="dialog-label">${t("Gliederung einfügen:")}</div>
-        <div class="dialog-hint">${t("Vorlage wählen, anpassen und einfügen:")}</div>
+        <div class="dialog-label">${t("insert_an_outline")}</div>
+        <div class="dialog-hint">${t("pick_a_template_adjust_it_and_insert_it")}</div>
         <div class="template-chips">
           ${contentTemplates().map((tpl) => `<button class="template-chip" data-template="${tpl.key}">${tpl.icon} ${this._escapeHtml(tpl.name)}</button>`).join("")}
-          ${this._aiAvailable() ? `<button class="template-chip" id="outlineAi" data-lvl="normal">✨ ${t("Mit KI erzeugen")}</button>` : ""}
+          ${this._aiAvailable() ? `<button class="template-chip" id="outlineAi" data-lvl="normal">✨ ${t("create_with_ai")}</button>` : ""}
         </div>
-        <textarea class="dialog-input dialog-textarea" id="outlineText" rows="5" placeholder="${t("Eine Zeile pro Notiz, Unterpunkte eingerückt oder als Markdown-Liste. Oder eine Datei wählen.")}"></textarea>
+        <textarea class="dialog-input dialog-textarea" id="outlineText" rows="5" placeholder="${t("one_line_per_note_subtasks_indented_or_as")}"></textarea>
         <div class="export-row">
-          <label class="dialog-btn dialog-btn-cancel outline-file">📂 ${t("Datei wählen")}<input type="file" id="outlineFile" accept=".md,.markdown,.txt,.opml,.mm,.xml,.json,.csv,.tsv,text/plain,text/markdown,text/xml,text/csv,application/json"></label>
+          <label class="dialog-btn dialog-btn-cancel outline-file">📂 ${t("choose_a_file")}<input type="file" id="outlineFile" accept=".md,.markdown,.txt,.opml,.mm,.xml,.json,.csv,.tsv,text/plain,text/markdown,text/xml,text/csv,application/json"></label>
           <span class="dialog-hint outline-target">${target}</span>
         </div>
-        <div class="dialog-hint">${t("Auch Trello (JSON) sowie CSV aus Todoist, Miro oder Excel.")}</div>
+        <div class="dialog-hint">${t("also_trello_json_and_csv_from_todoist_miro")}</div>
         <div class="dialog-error" id="outlineError"></div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="outlineCancel">${t("Schließen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="outlineImport" disabled>${t("Einfügen")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="outlineCancel">${t("close")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="outlineImport" disabled>${t("insert")}</button>
         </div>
       `;
       body.querySelectorAll("[data-export]").forEach((btn) => {
@@ -95,7 +95,7 @@ export default class MindmapPart {
         if (!file) return;
         const isJson = /\.json$/i.test(file.name);
         if (file.size > (isJson ? 20000000 : 200000)) {
-          error.textContent = t("Die Datei ist zu groß (höchstens 200 KB).");
+          error.textContent = t("the_file_is_too_big_200_kb_at");
           return;
         }
         const reader = new FileReader();
@@ -133,10 +133,10 @@ export default class MindmapPart {
     const focus = this._focusIdea();
     const ideas = this._categoryIdeas();
     if (!sensor || !ideas.length) {
-      this._showToast(t("Auf der Map ist nichts zum Speichern"));
+      this._showToast(t("there_is_nothing_on_the_map_to_save"));
       return;
     }
-    const title = focus ? focus.text : this._selectedCategory === "all" ? t("Alle") : this._selectedCategory;
+    const title = focus ? focus.text : this._selectedCategory === "all" ? t("all") : this._selectedCategory;
     const files = {
       md: [outlineMarkdown, "text/markdown"],
       opml: [outlineOpml, "text/x-opml"],
@@ -161,20 +161,20 @@ export default class MindmapPart {
       });
       const response = (result && result.response) || {};
       const ids = response.ids || [];
-      this._pushUndo(t("{count} Notizen", { count: ids.length }), () =>
+      this._pushUndo(t("count_notes", { count: ids.length }), () =>
         Promise.all(ids.map((id) => this._hass.callService("brainstorm", "delete_idea", { id }))),
       );
-      this._showToast(t("{count} Notizen eingefügt.", { count: ids.length }));
+      this._showToast(t("count_notes_inserted", { count: ids.length }));
       return true;
     } catch (err) {
       console.error("[BrainstormMindmap] Import failed:", err);
-      onError(err && err.message ? err.message : t("Einfügen hat nicht geklappt."));
+      onError(err && err.message ? err.message : t("inserting_did_not_work"));
       return false;
     }
   }
 
   _exportFileName(extension) {
-    const category = this._selectedCategory === "all" ? t("Alle") : this._selectedCategory || "map";
+    const category = this._selectedCategory === "all" ? t("all") : this._selectedCategory || "map";
     const slug = String(category)
       .toLowerCase()
       .normalize("NFKD")
@@ -202,7 +202,7 @@ export default class MindmapPart {
     try {
       const image = this._buildMapSvg();
       if (!image) {
-        this._showToast(t("Auf der Map ist nichts zum Speichern"));
+        this._showToast(t("there_is_nothing_on_the_map_to_save"));
         return;
       }
       if (format === "svg") {
@@ -213,7 +213,7 @@ export default class MindmapPart {
       this._downloadBlob(blob, this._exportFileName("png"));
     } catch (err) {
       console.error("[BrainstormMindmap] Export failed:", err);
-      this._showToast(t("Speichern als Bild ging nicht"));
+      this._showToast(t("could_not_save_the_picture"));
     }
   }
 
@@ -222,10 +222,10 @@ export default class MindmapPart {
     const focus = this._focusIdea();
     const ideas = this._categoryIdeas();
     if (!ideas.length) {
-      this._showToast(t("Auf der Map ist nichts zum Speichern"));
+      this._showToast(t("there_is_nothing_on_the_map_to_save"));
       return;
     }
-    const title = focus ? focus.text : this._selectedCategory === "all" ? t("Alle") : this._selectedCategory;
+    const title = focus ? focus.text : this._selectedCategory === "all" ? t("all") : this._selectedCategory;
     try {
       let map = null;
       const image = withMap ? this._buildMapSvg() : null;
@@ -245,7 +245,7 @@ export default class MindmapPart {
       this._downloadBlob(new Blob([pdf], { type: "application/pdf" }), this._exportFileName("pdf"));
     } catch (err) {
       console.error("[BrainstormMindmap] PDF export failed:", err);
-      this._showToast(t("Speichern als PDF ging nicht"));
+      this._showToast(t("saving_as_pdf_did_not_work"));
     }
   }
 

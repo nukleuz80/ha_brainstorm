@@ -14,10 +14,10 @@ export default class MindmapPart {
     if (!this._hass) return;
     const focus = this._focusIdea();
     const target = focus
-      ? t("Landet unter „{text}“.", { text: this._escapeHtml(focus.text) })
+      ? t("goes_below_text", { text: this._escapeHtml(focus.text) })
       : this._selectedCategory === "all"
-        ? t("Landet in der Standardkategorie.")
-        : t("Landet als Hauptnotizen in „{category}“.", { category: this._escapeHtml(this._selectedCategory) });
+        ? t("goes_into_the_default_category")
+        : t("goes_in_as_main_notes_of_category", { category: this._escapeHtml(this._selectedCategory) });
     let input = String(prefill || "");
     // The source of the last request, so "new suggestions" asks for the same
     let source = null;
@@ -25,23 +25,23 @@ export default class MindmapPart {
       (a) => a.type === "application/pdf" || /\.pdf$/i.test(String(a.name || ""))
     );
     const isUrl = (text) => /^https?:\/\/\S+$/i.test(text.trim());
-    this._openDialog(t("✨ Map aus Thema erzeugen"), (body) => {
+    this._openDialog(t("create_map_from_a_topic_with_icon"), (body) => {
       const showInput = (error = "") => {
         if (!this._isModalOpen) return;
         body.innerHTML = `
-          <div class="dialog-hint">${t("Ein Thema wie „Sommerfest planen“, einen längeren Text, eine Webadresse oder ein PDF. Die KI macht daraus eine Map mit bis zu drei Ebenen, du wählst vor dem Übernehmen aus.")}</div>
-          <textarea class="dialog-input dialog-textarea" id="mapTopic" rows="5" maxlength="6000" placeholder="${t("Thema, Text oder Webadresse")}"></textarea>
-          <div class="dialog-hint" id="mapUrlHint" style="display: none;">🌐 ${t("Home Assistant lädt die Seite und gibt ihren Text an die KI.")}</div>
+          <div class="dialog-hint">${t("a_topic_such_as_plan_a_summer_party")}</div>
+          <textarea class="dialog-input dialog-textarea" id="mapTopic" rows="5" maxlength="6000" placeholder="${t("topic_text_or_web_address")}"></textarea>
+          <div class="dialog-hint" id="mapUrlHint" style="display: none;">🌐 ${t("home_assistant_loads_the_page_and_hands_its")}</div>
           <div class="export-row map-sources">
-            <button class="dialog-btn dialog-btn-cancel" id="mapPdf">📄 ${t("PDF wählen")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="mapPdf">📄 ${t("choose_pdf")}</button>
             ${pdfs.map((a) => `<button class="dialog-btn dialog-btn-cancel" data-attachment="${this._escapeHtml(a.id)}">📎 ${this._escapeHtml(a.name || "PDF")}</button>`).join("")}
             <input type="file" id="mapPdfFile" accept="application/pdf,.pdf" hidden />
           </div>
           <div class="dialog-hint outline-target">${target}</div>
           <div class="dialog-error" id="mapError" style="display: ${error ? "flex" : "none"};">${error}</div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="mapCancel">${t("Abbrechen")}</button>
-            <button class="dialog-btn dialog-btn-primary" id="mapGenerate">✨ ${t("Erzeugen")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="mapCancel">${t("cancel")}</button>
+            <button class="dialog-btn dialog-btn-primary" id="mapGenerate">✨ ${t("generate_map")}</button>
           </div>
         `;
         const area = body.querySelector("#mapTopic");
@@ -88,7 +88,7 @@ export default class MindmapPart {
       const showPreview = (nodes) => {
         if (!this._isModalOpen) return;
         body.innerHTML = `
-          <div class="dialog-label">${t("Haken weg bei allem, was du nicht willst. Unterpunkte rücken dann nach oben. Du kannst die Texte noch ändern.")}</div>
+          <div class="dialog-label">${t("untick_whatever_you_do_not_want_its_points")}</div>
           <div class="suggest-list map-preview">
             ${nodes
               .map(
@@ -103,8 +103,8 @@ export default class MindmapPart {
           <div class="dialog-hint outline-target">${target}</div>
           <div class="dialog-error" id="mapError"></div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="mapBack">${t("Zurück")}</button>
-            <button class="dialog-btn dialog-btn-cancel" id="mapRetry">${t("Neue Vorschläge")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="mapBack">${t("back")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="mapRetry">${t("new_suggestions")}</button>
             <button class="dialog-btn dialog-btn-primary" id="mapSave"></button>
           </div>
         `;
@@ -127,7 +127,7 @@ export default class MindmapPart {
         };
         const update = () => {
           const count = outline().length;
-          saveBtn.textContent = t("{count} übernehmen", { count });
+          saveBtn.textContent = t("add_count", { count });
           saveBtn.disabled = count === 0;
         };
         body.querySelectorAll(".suggest-check, .suggest-text").forEach((el) => el.addEventListener("input", update));
@@ -149,14 +149,14 @@ export default class MindmapPart {
       };
       const errorText = (code) =>
         ({
-          ai_not_configured: t("Wähle zuerst eine KI-Aufgaben-Entität unter Brainstorm Hub ➔ Konfigurieren ➔ KI."),
-          ai_unavailable: t("Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal."),
-          source_blocked: t("Adressen im eigenen Netz liest Brainstorm nicht."),
-          source_unreachable: t("Die Seite oder Datei ließ sich nicht laden."),
-          source_unsupported: t("Das kann Brainstorm nicht lesen. Es gehen Webseiten, Text und PDF."),
-          source_too_large: t("Die Datei ist zu groß, höchstens 8 MB."),
-          source_empty: t("Darin steht kein lesbarer Text, etwa bei einem eingescannten PDF."),
-        })[code] || t("Die KI hat keine Map geliefert.");
+          ai_not_configured: t("first_choose_an_ai_task_entity_under_brainstorm"),
+          ai_unavailable: t("the_ai_cannot_be_reached_right_now_try"),
+          source_blocked: t("brainstorm_does_not_read_addresses_in_your_own"),
+          source_unreachable: t("the_page_or_file_could_not_be_loaded"),
+          source_unsupported: t("brainstorm_cannot_read_this_web_pages_text_and"),
+          source_too_large: t("the_file_is_too_large_8_mb_at"),
+          source_empty: t("there_is_no_readable_text_in_it_as"),
+        })[code] || t("the_ai_did_not_return_a_map");
       const request = async () => {
         const language = this._hass.language ? { language: this._hass.language } : {};
         if (source.file) {
@@ -181,11 +181,11 @@ export default class MindmapPart {
       const load = async () => {
         if (!source || (source.text !== undefined && !source.text)) return;
         const reading = source.file || source.attachment || isUrl(source.text || "");
-        body.innerHTML = `<div class="dialog-label suggest-status">${reading ? t("Lese die Quelle, dann denkt die KI nach …") : t("Die KI denkt nach …")}</div>`;
+        body.innerHTML = `<div class="dialog-label suggest-status">${reading ? t("reading_the_source_then_the_ai_thinks") : t("the_ai_is_thinking")}</div>`;
         try {
           const result = await request();
           const nodes = (result && result.nodes) || [];
-          if (!nodes.length) showInput(t("Die KI hat keine Map geliefert."));
+          if (!nodes.length) showInput(t("the_ai_did_not_return_a_map"));
           else showPreview(nodes);
         } catch (err) {
           showInput(errorText(err && err.code));

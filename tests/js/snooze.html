@@ -2,7 +2,8 @@
 <!-- Browser test for putting notes off. Run: python3 -m http.server in the repo root,
      open http://localhost:8000/tests/js/snooze.html, it shows PASS or the failures. --><html lang="de"><meta charset="utf-8"><body><pre id="out">running</pre>
 <script type="module">
-import { snoozeDay, parseSnoozeInput, snoozeBadge, snoozeField, readSnooze } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+import { snoozeDay, parseSnoozeInput, snoozeBadge, snoozeField, readSnooze, setLanguage } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+setLanguage({ language: "de" });
 const fails = [];
 const check = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); };
 // Wednesday, 25 November 2026
@@ -32,6 +33,9 @@ check("cleared", readSnooze(form, { snoozed_until: "2027-03-01" }), null);
 form.querySelector("#editSnooze").value = "2027-04-01";
 check("changed", readSnooze(form, {}), "2027-04-01");
 // The 💤 toggle redraws although the sensor did not change
+const manifest = await fetch("../../custom_components/brainstorm/manifest.json").then(response => response.json());
+const cardI18n = await import(`../../custom_components/brainstorm/cards/brainstorm-i18n.js?v=${manifest.version}`);
+cardI18n.setLanguage({ language: "de" });
 await import("../../custom_components/brainstorm/cards/brainstorm-card.js");
 const Card = customElements.get("brainstorm-card");
 const fake = { _showSnoozed: false, _lastUpdated: "2026-11-29T10:00:00", _myDayOnly: false,

@@ -1,0 +1,2009 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brainstorm Hub",
+        "description": "Leg ideeën en gedachten snel vast met spraak of tekst.",
+        "data": {
+          "hide_empty_categories": "Categorieën zonder notities verbergen (0)",
+          "auto_export_markdown": "Ideeën automatisch exporteren naar Markdown-bestanden",
+          "markdown_path": "Map voor Markdown-bestanden"
+        },
+        "data_description": {
+          "hide_empty_categories": "Verbergt categorieën zonder notities op de kaarten.",
+          "auto_export_markdown": "Schrijft één Markdown-bestand per categorie naar de onderstaande map wanneer ideeën veranderen.",
+          "markdown_path": "Map voor de Markdown-bestanden, bijvoorbeeld /config/brainstorm."
+        }
+      },
+      "reconfigure": {
+        "title": "Brainstorm Hub opnieuw configureren",
+        "description": "Update de kernintegratie-instellingen van Brainstorm Hub.",
+        "data": {
+          "hide_empty_categories": "Categorieën zonder notities verbergen (0)",
+          "smart_formatting": "Slimme tekstcorrectie",
+          "auto_export_markdown": "Ideeën automatisch exporteren naar Markdown-bestanden",
+          "markdown_path": "Map voor Markdown-bestanden"
+        },
+        "data_description": {
+          "hide_empty_categories": "Verbergt categorieën zonder notities op de kaarten.",
+          "smart_formatting": "Corrigeert hoofdletters en grammatica in nieuwe ideeën en verwijdert stopwoorden.",
+          "auto_export_markdown": "Schrijft één Markdown-bestand per categorie naar de onderstaande map wanneer ideeën veranderen.",
+          "markdown_path": "Map voor de Markdown-bestanden, bijvoorbeeld /config/brainstorm."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Brainstorm Hub is al geconfigureerd.",
+      "reconfigure_successful": "Herconfiguratie was succesvol."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties voor Brainstorm Hub",
+        "description": "Kies een sectie.\n\n{notice}",
+        "menu_options": {
+          "categories": "Categorieën beheren",
+          "category_style": "Categorieopmaak (kleur en pictogram)",
+          "general": "Algemene instellingen en exporteren",
+          "alexa_skill": "Alexa-spraakinvoer en skill",
+          "reminders": "Herinneringen en meldingen",
+          "ai": "AI",
+          "cleanup": "Afgeronde items verwijderen",
+          "close": "Gereed",
+          "privacy": "Privacy en gebruikers",
+          "privacy_voice": "Echo’s en apps aan personen toewijzen",
+          "integrations": "🔗 Verbonden integraties",
+          "sentence_test": "Zin testen"
+        },
+        "menu_option_descriptions": {
+          "integrations": "{integrations_status}"
+        }
+      },
+      "categories": {
+        "title": "Brainstorm › Categorieën",
+        "description": "Huidige categorieën:\n**{current_cats}**\n\nVoeg nieuwe categorieën toe, verwijder bestaande of bewerk de volledige lijst.",
+        "data": {
+          "add_category": "➕ Nieuwe categorie toevoegen (optioneel)",
+          "delete_category": "🗑️ Bestaande categorie verwijderen (optioneel)",
+          "edit_categories": "✏️ Volledige lijst bewerken (door komma's gescheiden)",
+          "hide_empty_categories": "Categorieën zonder notities verbergen (0)",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "add_category": "Naam van een categorie die moet worden toegevoegd. Laat leeg om niets toe te voegen.",
+          "delete_category": "De ideeën van een verwijderde categorie worden verplaatst naar Inbox.",
+          "edit_categories": "Alle categorieën, gescheiden door komma's. Wijzig deze lijst om meerdere tegelijk te hernoemen, opnieuw te rangschikken of te verwijderen.",
+          "hide_empty_categories": "Verbergt categorieën zonder notities op de kaarten.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "category_style": {
+        "title": "Brainstorm over categorieontwerp",
+        "description": "Stap 1 van 2: Selecteer de categorie die u wilt aanpassen. Klik op 'Volgende' om in de volgende stap het Home Assistant-pictogram en de accentkleur te kiezen.",
+        "data": {
+          "category": "Selecteer Categorie",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "category": "De categorie waarvan u het pictogram en de kleur wilt wijzigen.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "category_style_edit": {
+        "title": "Brainstorm over categorieontwerp",
+        "description": "Stap 2 van 2: Kies een pictogram uit de Home Assistant-pictogrambibliotheek en een accentkleur voor {category}. Klik op Verzenden om op te slaan.",
+        "data": {
+          "icon": "Categoriepictogram (Home Assistant / MDI)",
+          "color": "Categorie Kleur",
+          "reset_style": "Reset naar standaardpictogram en kleur",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "icon": "Getoond voor deze categorie op de kaarten.",
+          "color": "Kleur van deze categorie op de kaarten.",
+          "reset_style": "Verwijdert het pictogram en de kleur van deze categorie en negeert de twee bovenstaande velden.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "category_style_done": {
+        "title": "Categoriestijl opgeslagen",
+        "description": "Pictogram en kleur voor {category} succesvol bijgewerkt.",
+        "menu_options": {
+          "category_style": "Pas een andere categorie aan",
+          "init": "Terug naar het hoofdmenu",
+          "close": "Klaar en sluiten"
+        }
+      },
+      "general": {
+        "title": "Brainstorm › Algemeen",
+        "description": "Configureer het gedrag van Brainstorm Hub en exporteer Markdown.",
+        "data": {
+          "ui_level": "Operationeel niveau",
+          "default_category": "Standaardcategorie voor nieuwe ideeën",
+          "smart_formatting": "Slimme tekstoptimalisatie (grammatica, hoofdlettergebruik, infinitiefopmaak)",
+          "voice_due": "Neem datums uit gesproken tekst als vervaldatum",
+          "split_items": "Splits verschillende items op in afzonderlijke vermeldingen",
+          "learn_categories": "Leer categorieën van verplaatste notities",
+          "merge_duplicates": "Voeg niet twee keer een notitie toe",
+          "glossary": "Eigen termen voor gesproken tekst",
+          "auto_export_markdown": "Ideeën automatisch exporteren naar Markdown-bestanden",
+          "markdown_path": "Map voor Markdown-bestanden",
+          "allowed_echos": "Echo-apparaten voor spraakinvoer",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "ui_level": "Hoeveel controles de kaarten en deze instellingen laten zien. Beginner toont de basis, Normaal voegt subtaken, markeringen, herhalingen en meer weergaven toe, Pro laat alles zien. Door te verbergen wordt niets verwijderd en elke kaart kan zijn eigen niveau instellen.",
+          "allowed_echos": "Alleen deze Echo’s kunnen ideeën vastleggen en Brainstorm met uw stem openen. Laat leeg om alle Echo’s te gebruiken.",
+          "default_category": "Wordt gebruikt wanneer een idee niet aan een categorie kan worden toegewezen.",
+          "smart_formatting": "Corrigeert hoofdletters en grammatica in nieuwe ideeën en verwijdert stopwoorden.",
+          "voice_due": "Een gesproken \"morgen\" of \"op 25.11.\" verdwijnt uit de tekst en wordt een vervaldatum. Een vervaldatum leidt tot een herinnering op dat tijdstip, zonder tijdstip van 09:00 uur.",
+          "split_items": "Op een boodschappenlijstje (de categorie Breng! of een eigen categorie zoals \"Einkauf\", of wanneer de zin het boodschappenlijstje noemt) wordt een gesproken \"boter, eieren en melk\" drie vermeldingen. Paren als 'zout en peper' blijven één item. Getypte notities worden nooit gesplitst.",
+          "learn_categories": "Wanneer u een notitie naar een andere categorie verplaatst, leiden de woorden vanaf nu daar naartoe, zodat vergelijkbare notities op de juiste plaats terechtkomen. Als u dit uitschakelt, wordt al het geleerde vergeten.",
+          "merge_duplicates": "Een notitie die al open is in dezelfde categorie, zoals \"Melk\" op het boodschappenlijstje, wordt niet opnieuw toegevoegd maar naar boven verplaatst. Hoofdlettergebruik, interpunctie en tags tellen niet mee. Subtaken en notities met een vervaldatum worden altijd toegevoegd.",
+          "glossary": "Eén term per regel, bijvoorbeeld Lenia, of een correctie, bijvoorbeeld fehler = Richtig. Namen van mensen en categorieën zijn automatisch bekend.",
+          "auto_export_markdown": "Schrijft één Markdown-bestand per categorie naar de onderstaande map wanneer ideeën veranderen.",
+          "markdown_path": "Map voor de Markdown-bestanden, bijvoorbeeld /config/brainstorm.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "alexa_skill": {
+        "title": "Brainstorm over Alexa",
+        "description": "**Native** werkt zonder verdere configuratie. Zeg: \"Alexa, note ...\". Alexa kan eerst een fout melden, waarna Brainstorm het idee opslaat.\n\n**Skill** geeft één duidelijk antwoord. Zeg: \"Alexa, tell Brainstorm note ...\". Hiervoor heb je een eigen gratis Alexa-skill nodig en een Home Assistant-installatie die via internet bereikbaar is.\n\nMet **Beide** kun je beide manieren gebruiken.",
+        "data": {
+          "voice_mode": "Spraakinvoer",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "voice_mode": "Native gebruikt de zin uit Alexa Media zonder skill. Bij Skill en Beide gebruik je je eigen Alexa-skill.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "alexa_skill_setup": {
+        "title": "Brainstorm › Alexa › Skill",
+        "description": "Volg de gids in de wiki (Stembediening) en kopieer de twee onderstaande velden naar de Alexa-ontwikkelaarsconsole. **Houd de skillcode privé:** deze bevat uw geheime adres. Om lijsten op een Echo Show weer te geven, schakel je ook **Alexa Presentation Language** in onder **Build ➔ Interfaces**.\n\nSkill gekoppeld: {linked}\nLaatste skillverzoek: {last_request}\nLaatst onbekend apparaat: {unknown_device}",
+        "data": {
+          "skill_code": "Skillcode (lambda_function.py)",
+          "interaction_model": "Spraakmodel (JSON-editor)",
+          "reset_skill": "Maak een nieuw geheim adres en verwijder de koppeling met de skill",
+          "device_name": "Naam voor dit onbekende apparaat",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "reset_skill": "Gebruik dit als het adres is gelekt of als je een nieuwe vaardigheid hebt opgebouwd. Kopieer daarna de nieuwe skillcode.",
+          "device_name": "Bijvoorbeeld Alexa App iPhone. Home Assistant kan de Alexa-app niet zelf detecteren. De naam is van toepassing op het laatste idee en alle latere ideeën van dit apparaat.",
+          "skill_code": "Kopieer dit naar de lambda_function.py van je vaardigheden. Houd het privé, het bevat uw geheime adres.",
+          "interaction_model": "Plak dit in de JSON-editor van de Alexa-ontwikkelaarsconsole.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminders": {
+        "title": "Brainstormen › Herinneringen",
+        "description": "Kies een sectie. Alles is afzonderlijk in en uit te schakelen.\n\n{notice}\n\n{next_reminder}",
+        "menu_option_descriptions": {
+          "reminder_general": "{status_general}",
+          "reminder_schedule": "{status_schedule}",
+          "reminder_lists": "{status_lists}",
+          "reminder_places": "{status_places}",
+          "reminder_persons": "{status_persons}",
+          "reminder_extras": "{status_extras}",
+          "reminder_locks": "{status_locks}"
+        },
+        "menu_options": {
+          "reminder_general": "Aan/uit en kanalen",
+          "reminder_schedule": "Rustige uren, briefing en wekelijkse beoordeling",
+          "reminder_lists": "Regels per lijst",
+          "reminder_places": "Plaatsen en thuiskomen",
+          "reminder_persons": "Mensen",
+          "reminder_extras": "Agenda- en Alexa-herinneringen",
+          "reminder_locks": "Vergrendeltijden per echo",
+          "reminder_test": "Test kanalen nu",
+          "init": "Terug",
+          "close": "Gereed"
+        }
+      },
+      "reminder_general": {
+        "title": "Brainstorm › Herinneringen › Aan/uit en kanalen",
+        "description": "Kies de diensten die je hebt ingesteld in Home Assistant. Herinneringen activeren ook het evenement brainstorm_reminder_due voor uw eigen automatiseringen.",
+        "data": {
+          "reminders_enabled": "Gebruik herinneringen",
+          "reminder_alexa": "Alexa-aankondiging",
+          "reminder_echos": "Echo’s voor aankondigingen",
+          "notify_enabled": "Meldingen verzenden",
+          "reminder_notify": "Notificatiediensten",
+          "reminder_delay": "Wacht voordat u meldingen verzendt (minuten)",
+          "urgent_enabled": "Stuur belangrijke open ideeën opnieuw",
+          "urgent_notify": "Diensten voor belangrijke ideeën",
+          "urgent_delay": "Opnieuw verzenden na (minuten)",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "reminders_enabled": "Uit stopt alle herinneringen, de briefing, de beoordeling en al het andere in dit menu.",
+          "reminder_echos": "Gebruikt voor vaste Echo’s, als fallback en voor de briefing en review.",
+          "reminder_delay": "Alleen met Alexa: geeft je de tijd om te reageren voordat je telefoon een melding krijgt. 0 verzendt beide tegelijk.",
+          "urgent_delay": "Geldt voor ideeën met hoge of urgente prioriteit die nog openstaan.",
+          "reminder_alexa": "Welke Echo spreekt een herinnering. Uit betekent geen aankondiging.",
+          "notify_enabled": "Uit stopt meldingen maar behoudt de gekozen services.",
+          "reminder_notify": "Deze diensten ontvangen herinneringen van bijvoorbeeld uw telefoon.",
+          "urgent_enabled": "Verzendt vermeldingen met hoge of urgente prioriteit opnieuw terwijl ze open blijven.",
+          "urgent_notify": "Deze diensten ontvangen het herhaalde bericht.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_schedule": {
+        "title": "Brainstorm › Herinneringen › Stille uren, briefing en evaluatie",
+        "description": "Stel de tijden voor elk van deze afzonderlijk in.",
+        "data": {
+          "quiet_enabled": "Gebruik rustige uren",
+          "quiet_start": "Rustige uurtjes vanaf",
+          "quiet_end": "Rustige uren tot",
+          "digest_enabled": "Dagelijkse briefing",
+          "digest_time": "Tijdstip van de briefing",
+          "digest_presence": "Alleen als hier iemand wordt gedetecteerd",
+          "review_enabled": "Wekelijkse beoordeling",
+          "review_weekday": "Dag van de recensie",
+          "review_time": "Tijd van de beoordeling",
+          "review_days": "Vermeld ideeën die langer dan (dagen) open zijn",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "quiet_start": "Herinneringen wachten tot de rustige uren voorbij zijn. Dringende ideeën bereiken nog steeds uw meldingsdiensten, maar geen enkele Echo zegt iets.",
+          "digest_presence": "Optioneel: De briefing wacht vervolgens maximaal 6 uur na zijn tijd totdat een sensor of persoon hier iemand meldt.",
+          "quiet_enabled": "Off negeert de onderstaande tijden, maar behoudt ze.",
+          "quiet_end": "Herinneringen die moesten wachten, worden op dit moment verzonden.",
+          "digest_enabled": "Verzendt één keer per dag een overzicht van de dag.",
+          "digest_time": "Wanneer de briefing wordt verzonden.",
+          "review_enabled": "Verstuurt één keer per week een overzicht van oudere openstaande posten.",
+          "review_weekday": "De dag van de week voor de beoordeling.",
+          "review_time": "Wanneer de recensie is verzonden.",
+          "review_days": "Inzendingen die langer openstaan, verschijnen in de beoordeling.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_lists": {
+        "title": "Brainstorm › Herinneringen › Regels per lijst",
+        "description": "Lijsten zonder regel gebruiken de normale instellingen. Kies een lijst om de regel ervan te bewerken.",
+        "data": {
+          "list_rules_enabled": "Gebruik regels per lijst",
+          "category": "Lijst om te bewerken",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "list_rules_enabled": "Uit zorgt ervoor dat alle lijsten de normale instellingen gebruiken en de regels behouden.",
+          "category": "Kies een lijst om de regel ervan op de volgende pagina te bewerken.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_list_edit": {
+        "title": "Brainstorm › Herinneringen › Regels › {category}",
+        "description": "Bijvoorbeeld privélijsten die alleen op de telefoon staan, of een lijst op bepaalde dagen of op een plaats.",
+        "data": {
+          "channel": "Herinneringen aan deze lijst gaan naar",
+          "notify": "Eigen meldingsdiensten voor deze lijst",
+          "schedule_enabled": "Stuur de open ideeën op bepaalde dagen",
+          "schedule_weekdays": "Dagen",
+          "schedule_time": "Tijd",
+          "zone_enabled": "Stuur de open ideeën naar een plaats",
+          "zone": "Plaats",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "zone_enabled": "Wordt één keer per dag verzonden als er iemand aankomt. Heeft de schakelaar nodig voor plaatsen.",
+          "channel": "Normale kanalen volgen de algemene instellingen van de herinneringen.",
+          "notify": "Vervang de normale services voor deze lijst. Leeg gebruikt de normale.",
+          "schedule_enabled": "Verzendt de openstaande vermeldingen van deze lijst op de onderstaande dagen en tijdstippen.",
+          "schedule_weekdays": "De dagen waarop de lijst wordt verzonden.",
+          "schedule_time": "Wanneer de lijst op deze dagen wordt verzonden.",
+          "zone": "De zone waarin de openstaande vermeldingen van deze lijst worden verzonden.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_places": {
+        "title": "Brainstorm over › Herinneringen › Plaatsen en thuiskomen",
+        "description": "Zeg bijvoorbeeld: erinnere mich wenn ich heimkomme an den Müll, of: erinnere mich wenn ich bei Edeka bin an die Milch.",
+        "data": {
+          "arrival_enabled": "Herinner u eraan wanneer u thuiskomt",
+          "places_enabled": "Herinneren op plaatsen (zones)",
+          "default_person": "Wie wordt bedoeld met \"ich\"",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "default_person": "Zonder persoon activeert iedereen die daar aankomt de herinnering.",
+          "arrival_enabled": "Hiermee kunt u zeggen dat er een herinnering moet komen als u thuiskomt.",
+          "places_enabled": "Hiermee kunt u een zone een naam geven voor een herinnering, bijvoorbeeld een supermarkt.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_persons": {
+        "title": "Brainstorm › Herinneringen › Mensen",
+        "description": "Zeg bijvoorbeeld: erinnere Frida morgen um 8 an den Elternsprechtag. Kies een persoon om zijn of haar kanalen in te stellen.",
+        "data": {
+          "persons_enabled": "Gebruik herinneringen voor andere mensen",
+          "person": "Persoon om te bewerken",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "persons_enabled": "Laat een herinnering voor iemand anders bedoeld zijn, zoals: herinner Alex.",
+          "person": "Kies een persoon om zijn/haar kanalen in te stellen op de volgende pagina.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_person_edit": {
+        "title": "Brainstorm › Herinneringen › Mensen › {person}",
+        "description": "Deze vervangen de normale kanalen voor deze persoon.",
+        "data": {
+          "notify": "Notificatiediensten",
+          "echos": "Echo’s",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "notify": "De meldingsdiensten van deze persoon.",
+          "echos": "De Echo’s die de herinneringen van deze persoon uitspreken.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_extras": {
+        "title": "Brainstorm › Herinneringen › Agenda en Alexa",
+        "description": "Optionele extra's, elk met een eigen schakelaar. De AI is nu ingesteld in het hoofdmenu onder **AI**.\n\n**Kalender per categorie:** {calendar_categories}",
+        "data": {
+          "calendar_enabled": "Zet taken met een tijd in een kalender",
+          "calendar_entity": "Kalender",
+          "calendar_category": "Categorie met een eigen kalender",
+          "calendar_category_entity": "Kalender van deze categorie",
+          "native_reminders": "Creëer ook echte Alexa-herinneringen",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "calendar_enabled": "Elke open taak met een vervaldatum en -tijd krijgt een gebeurtenis. Het veranderen van de tekst of de tijd verplaatst de gebeurtenis; Als u de taak verwijdert, wordt deze verwijderd. Afgevinkt, het blijft. 09:00 uur geldt als \"geen tijd\"; de 📅-schakelaar van een notitie verandert dat voor hem.",
+          "native_reminders": "Schakel in de Alexa-console ook Reminders in onder Build ➔ Permissions. Alexa geeft dan zelf de herinnering. Home Assistant spreekt die niet ook uit.",
+          "calendar_entity": "De standaardkalender voor alle categorieën zonder eigen kalender.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan.",
+          "calendar_category": "Kies hieronder een categorie en de bijbehorende kalender. Zonder kalender gaat het terug naar de standaardkalender.",
+          "calendar_category_entity": "Laat dit leeg om de gekozen categorie terug te zetten naar de standaardkalender."
+        }
+      },
+      "ai": {
+        "title": "Brainstorm over AI",
+        "description": "Brainstorm maakt gebruik van een AI-taakentiteit van Home Assistant, zoals Google Gemini, OpenAI of Ollama. Zonder één blijft dit allemaal uitgeschakeld.\n\nAls je alleen de gekozen entiteit hebt, suggereert ✨ op een notitie van de mindmap subtaken. De twee onderstaande schakelaars zijn extra banen voor de AI.",
+        "data": {
+          "ai_entity": "AI-taakentiteit",
+          "ai_text_cleanup": "Verbeter gesproken invoer met AI",
+          "ai_enabled": "Verkort de briefing en review met AI",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "ai_entity": "Indien ingesteld, suggereert ✨ op een notitie van de mindmap subtaken. Alleen deze notitie, de categorie en de subtaken ervan worden verzonden, en alleen wanneer u op de knop drukt.",
+          "ai_text_cleanup": "Elke gesproken invoer wordt eerst opgeslagen en enkele seconden later verbeterd. Het resultaat vervalt als er woorden aan worden toegevoegd of een ontkenning wordt gewijzigd. De tekst gaat naar de aanbieder van de gekozen AI.",
+          "ai_enabled": "De ochtendbriefing en de wekelijkse evaluatie van de herinneringen worden ingekort. Jouw invoer gaat hiervoor naar de aanbieder van de gekozen AI.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "todo_sync": {
+        "title": "Brainstorm over het koppelen van takenlijsten",
+        "description": "Koppel een categorie aan een to-do lijst van een andere integratie, zoals Bring!, Google Tasks, Todoist of een lokale to-do lijst. Beide blijven in de pas:\n\n• Actieve notities worden aan de lijst toegevoegd en items die daar worden toegevoegd, worden notities.\n• Het hernoemen of aanvinken aan de ene kant doet hetzelfde aan de andere kant.\n• Als u een notitie verwijdert, wordt het item ervan verwijderd. Als een item uit de lijst wordt verwijderd, wordt de notitie afgevinkt.\n• Ga op tijd naar de lijst als deze deze ondersteunt.\n\nAls privacy is ingeschakeld, worden alleen notities die met iedereen worden gedeeld, gesynchroniseerd, omdat iedereen met toegang tot de andere lijst ze ziet. Als u een veld wist, wordt de lijst ontkoppeld en blijven de items ervan met rust.",
+        "data": {
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "bring": {
+        "title": "Brainstormen › 🛒 Brengen!",
+        "description": "Synchroniseert uw Bring! lijsten in één categorie. Elke lijst wordt een hoofdnotitie en de items ervan worden subtaken. Nieuwe items, vinkjes en verwijderingen gaan beide kanten op, en nieuwe Bring-lijsten verschijnen vanzelf.\n\nGevonden lijsten: {lists}",
+        "data": {
+          "bring_enabled": "Synchroniseren Breng!",
+          "bring_category": "Categorie",
+          "bring_lists": "Lijsten",
+          "bring_default_list": "Standaardlijst",
+          "bring_done_days": "Gekochte artikelen verbergen na (dagen)",
+          "bring_share_all": "Deel de categorie met iedereen",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "bring_enabled": "Als u deze uitschakelt, stopt de synchronisatie. Notities en items blijven waar ze zijn.",
+          "bring_category": "Kies een categorie of typ een nieuwe naam, die wordt aangemaakt wanneer u opslaat.",
+          "bring_lists": "Laat dit leeg om alle lijsten te synchroniseren, inclusief lijsten die later zijn toegevoegd.",
+          "bring_default_list": "Notities die zonder lijst aan de categorie zijn toegevoegd, bijvoorbeeld met uw stem, gaan naar deze lijst. Als het niet een van de gekozen lijsten is, wordt de eerst gekozen lijst gebruikt.",
+          "bring_done_days": "Afgevinkte items verlaten na zoveel dagen de voltooide weergave van Brainstorm; ze blijven in Bring om opnieuw te kopen. 0 houdt ze.",
+          "bring_share_all": "Als privacy is ingeschakeld, worden alleen notities die met iedereen worden gedeeld, gesynchroniseerd, aangezien iedereen met toegang tot Bring ze ziet. Hierdoor wordt de hele categorie met iedereen gedeeld.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "integrations": {
+        "title": "Brainstorm › 🔗 Verbonden integraties",
+        "description": "Integraties Brainstorm werkt samen met, in kleur terwijl hij aanstaat. Alleen geïnstalleerde versies worden weergegeven.\n\n{logos}\n\n{notice}",
+        "menu_options": {
+          "bring": "🛒 Breng mee!",
+          "choreops": "🏅 ChoreOps",
+          "local_todo": "📋 Lokale taken",
+          "waste_collection_schedule": "🗑️ Afvalkalender",
+          "battery_notes": "🔋 Batterij-opmerkingen",
+          "mealie": "🍲 Maaltijd",
+          "whatsapp": "💬Whatsappen",
+          "telegram_bot": "✈️Telegram",
+          "imap": "📧 Mail",
+          "init": "⬅️ Terug",
+          "close": "✅ Klaar"
+        },
+        "menu_option_descriptions": {
+          "bring": "{status_bring}",
+          "choreops": "{status_choreops}",
+          "local_todo": "{status_local_todo}",
+          "waste_collection_schedule": "{status_waste}",
+          "battery_notes": "{status_battery_notes}",
+          "mealie": "{status_mealie}",
+          "whatsapp": "{status_whatsapp}",
+          "telegram_bot": "{status_telegram}",
+          "imap": "{status_mail}"
+        }
+      },
+      "choreops": {
+        "title": "Brainstormen › 🏅 ChoreOps",
+        "description": "Hands notities bij ChoreOps als eenmalige klusjes met punten. Een kind meldt ze in ChoreOps, een ouder keurt ze goed en hier wordt de notitie afgevinkt. Het ⋯ menu van de kaarten biedt *🏅 Overhandigen aan ChoreOps*, de mindmap toont het tabblad *🏅 ChoreOps*.",
+        "data": {
+          "choreops_enabled": "Sluit ChoreOps aan",
+          "choreops_points": "Standaardpunten",
+          "choreops_digest": "Punten in de briefing",
+          "choreops_streak_bonus": "Streak-bonus",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "choreops_enabled": "Uitgeschakeld bieden de kaarten geen overdracht en de mindmap toont geen ChoreOps-tabblad. Reeds overgedragen klusjes blijven in ChoreOps.",
+          "choreops_points": "Voorgeselecteerd in het overdrachtsdialoogvenster en gebruikt door de actie brainstorm.send_to_choreops zonder punten.",
+          "choreops_digest": "De dagelijkse briefing, ook over de Echo’s, eindigt met de punten van iedere ChoreOps-persoon.",
+          "choreops_streak_bonus": "Bonuspunten wanneer de reeks van een gewoonte 7, 30 of 100 dagen bereikt. Ze gaan één keer per reeks naar de ChoreOps-persoon aan wie de gewoonte is toegewezen. 0 schakelt de bonus uit.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_test": {
+        "title": "Brainstorm over › Herinneringen › Kanalen testen",
+        "description": "Brainstorm verzendt nu een echt testbericht. Een echo spreekt hardop.\n\n{targets}",
+        "data": {
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_test_result": {
+        "title": "Brainstorm › Herinneringen › Testresultaat",
+        "description": "{results}\n\nA groen vinkje betekent dat Home Assistant het bericht heeft verzonden. Controleer of het echt is aangekomen."
+      },
+      "privacy": {
+        "title": "Brainstorm › Privacy en gebruikers",
+        "description": "Uit: iedereen ziet alle ideeën, zoals voorheen. Aan: elk idee is eigendom van de maker ervan, en alleen zij en de mensen waarmee het wordt gedeeld, kunnen het op de kaarten zien. Deel items door ze lang op de kaart te drukken.\n\nOpmerking: Takenlijsten tonen alleen ideeën die met iedereen zijn gedeeld, omdat iedereen ze kan lezen. Beheerders kunnen altijd alle gegevens lezen.",
+        "data": {
+          "privacy_enabled": "Houd ideeën privé",
+          "privacy_owner": "Hoofdgebruiker",
+          "privacy_export": "Blijf exporteren naar Markdown-bestanden",
+          "go_back": "⬅️ Terug zonder op te slaan",
+          "share_users": "Bied deze gebruikers aan om te delen"
+        },
+        "data_description": {
+          "privacy_owner": "Bezit alle bestaande ideeën en alles wat tegen een echo wordt gezegd. In de stem, de briefing en de recensie worden alleen de ideeën van deze persoon vermeld.",
+          "privacy_export": "Deze bestanden bevatten alle ideeën en kunnen door iedereen met toegang tot de map config worden gelezen.",
+          "share_users": "Laat leeg om iedereen aan te bieden. Gebruik dit om technische accounts zoals MQTT te verbergen.",
+          "privacy_enabled": "Elke persoon ziet dan alleen zijn eigen vermeldingen en wat met hem of haar wordt gedeeld.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "privacy_voice": {
+        "title": "Brainstorm › Echo’s en apps toewijzen",
+        "description": "Home Assistant kan stemmen niet van elkaar onderscheiden, dus elke Echo- of Alexa-app is van één persoon. Wat daar wordt gezegd, is van die persoon, en alleen hun ideeën worden voorgelezen. Iedereen in de kamer kan dit horen. Apparaten zonder toewijzing behoren tot de hoofdgebruiker.\n\n{notice}\n\n{assignments}",
+        "data": {
+          "device": "Echo- of Alexa-app",
+          "voice_user": "Persoon",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "voice_user": "Laat leeg om de opdracht te verwijderen.",
+          "device": "De Echo- of Alexa-app die u wilt toewijzen. U kunt ook een naam typen.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "battery": {
+        "title": "Brainstorm › Batterijen",
+        "description": "Creëert één taak per apparaat zodra de batterij bijna leeg is: onder de drempel, of wanneer een sensor een zwakke batterij meldt. Zodra de batterij is vervangen, verloopt de taak vanzelf.",
+        "data": {
+          "battery_enabled": "Maak batterijtaken",
+          "battery_threshold": "Drempel",
+          "battery_category": "Categorie",
+          "battery_exclude": "Laat weg",
+          "battery_phones": "Inclusief telefoons en tablets",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "battery_enabled": "Uitschakelen stopt nieuwe taken. Bestaande taken blijven bestaan.",
+          "battery_threshold": "Op dit niveau of lager wordt een taak gemaakt. Het telt als vervangen zodra het niveau 10 punten erboven staat.",
+          "battery_category": "Kies een categorie of typ een nieuwe naam, deze wordt aangemaakt bij het opslaan.",
+          "battery_exclude": "Accu's die nooit een taak mogen opleveren, zoals een thuisaccu. Als je één sensor weglaat, valt het hele apparaat weg.",
+          "battery_phones": "Apparaten van de Companion-app worden elke dag opgeladen, dus ze worden buiten beschouwing gelaten tenzij ze hier worden ingeschakeld.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "sensor_rules": {
+        "title": "Brainstorm › Sensortaken",
+        "description": "Creëert een taak zodra een sensor een waarde bereikt, zoals een filter na 300 draaiuren, een plant die te droog staat of een wasmachine die klaar is. Zodra de sensor weer normaal is, tikt de taak zichzelf af.\n\n{rules}\n\n{notice}",
+        "data": {
+          "sensor_rule": "Regel",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "sensor_rule": "Kies een regel om deze te wijzigen of te verwijderen, of maak een nieuwe.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "sensor_rule_edit": {
+        "title": "Brainstorm › Sensortaken › Regel",
+        "description": "De taak wordt één keer gemaakt wanneer aan de voorwaarde wordt voldaan. Met de hand afgevinkt, komt het pas terug nadat de sensor weer normaal is.",
+        "data": {
+          "sensor_entity": "Entiteit",
+          "sensor_condition": "Conditie",
+          "sensor_value": "Waarde",
+          "sensor_text": "Taak",
+          "sensor_category": "Categorie",
+          "sensor_auto_done": "Vink vanzelf af",
+          "sensor_reset": "Terug naar normaal op",
+          "sensor_reset_entity": "Zet terug wanneer het is afgevinkt",
+          "sensor_choreops_user": "ChoreOps-persoon",
+          "sensor_choreops_points": "ChoreOps-punten",
+          "sensor_delete": "Verwijder deze regel",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "sensor_entity": "Elke entiteit, zoals een sensor, een teller, een nummerhulp of een binaire sensor.",
+          "sensor_condition": "Bereikt of overschrijdt en bereikt of daalt onder vergelijkingscijfers, vergelijkt exact de staat als tekst.",
+          "sensor_value": "Een getal voor limieten, zoals 300, of een status, zoals Uit of Klaar.",
+          "sensor_text": "De tekst van de taak, zoals Het waterfilter vervangen. De beschrijving ervan noemt de sensor en zijn waarde.",
+          "sensor_category": "Kies een categorie of typ een nieuwe naam, deze wordt aangemaakt bij het opslaan.",
+          "sensor_auto_done": "Vink de taak af zodra de sensor weer normaal is.",
+          "sensor_reset": "Optioneel, alleen cijfers. Alleen deze waarde telt als terug naar normaal, bijvoorbeeld 0 voor een teller die gereset wordt, een sensor rond de limiet blijft dus geen taken aanmaken.",
+          "sensor_reset_entity": "Optioneel: wanneer u de taak handmatig afvinkt, wordt deze entiteit teruggezet. Een teller wordt gereset, er wordt op een knop gedrukt, een getal gaat naar 0 (of het minimum), er wordt een script uitgevoerd. Wordt niet gebruikt als de taak zichzelf afvinkt.",
+          "sensor_choreops_user": "Optioneel: de taak gaat voor deze persoon meteen naar ChoreOps. Daar keurt een ouder het goed en hier wordt het afgevinkt.",
+          "sensor_choreops_points": "Optioneel: punten van de klus. Leeg betekent de standaardpunten van ChoreOps-instellingen.",
+          "sensor_delete": "Verwijdert de regel. De openstaande taak blijft bestaan.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "reminder_locks": {
+        "title": "Brainstorm › Herinneringen › Vergrendeltijden per echo",
+        "description": "Echo’s in hun lock-tijd blijven stil voor Brainstorm: andere Echo’s van een herinnering spreken nog steeds, en als er geen overblijft, gaat deze meteen naar de telefoon. Maximaal drie vergrendeltijden, elk voor één of meer Echo’s. Een blokkeertijd kan middernacht omvatten. Laat de Echo’s leeg om er een te verwijderen.",
+        "data": {
+          "lock_1_echos": "Echo’s 1",
+          "lock_1_start": "Vanaf 1",
+          "lock_1_end": "Tot 1",
+          "lock_1_dnd": "Ook niet storen 1",
+          "lock_2_echos": "Echo’s 2",
+          "lock_2_start": "Vanaf 2",
+          "lock_2_end": "Tot 2",
+          "lock_2_dnd": "Ook niet storen 2",
+          "lock_3_echos": "Echo’s 3",
+          "lock_3_start": "Vanaf 3",
+          "lock_3_end": "Tot 3",
+          "lock_3_dnd": "Ook niet storen 3",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "lock_1_echos": "De Echo’s van deze slottijd. Leeg verwijdert het.",
+          "lock_1_start": "Begin van de blokkeertijd.",
+          "lock_1_end": "Einde van de blokkeertijd. Eerder dan de start betekent de volgende ochtend.",
+          "lock_1_dnd": "Schakelaars Niet storen van deze Echo’s aan het begin en uit aan het einde, dus Alexa zelf is ook stil. Heeft Alexa Media Player nodig.",
+          "lock_2_echos": "De Echo’s van deze slottijd. Leeg verwijdert het.",
+          "lock_2_start": "Begin van de blokkeertijd.",
+          "lock_2_end": "Einde van de blokkeertijd. Eerder dan de start betekent de volgende ochtend.",
+          "lock_2_dnd": "Schakelaars Niet storen van deze Echo’s aan het begin en uit aan het einde, dus Alexa zelf is ook stil. Heeft Alexa Media Player nodig.",
+          "lock_3_echos": "De Echo’s van deze slottijd. Leeg verwijdert het.",
+          "lock_3_start": "Begin van de blokkeertijd.",
+          "lock_3_end": "Einde van de blokkeertijd. Eerder dan de start betekent de volgende ochtend.",
+          "lock_3_dnd": "Schakelaars Niet storen van deze Echo’s aan het begin en uit aan het einde, dus Alexa zelf is ook stil. Heeft Alexa Media Player nodig.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "cleanup": {
+        "title": "Brainstorm › Voltooide invoer verwijderen",
+        "description": "Op dit moment zijn er {done} voltooide inzendingen. Klaar betekent afgevinkt of gearchiveerd. Verwijderde vermeldingen kunnen niet worden teruggehaald. Exporteer ze eerst als u ze wilt behouden.",
+        "data": {
+          "delete_done_days": "Verwijder voltooide invoer na (dagen)",
+          "delete_now": "Verwijder nu alle voltooide invoer",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "delete_done_days": "Inzendingen die voor dit aantal dagen zijn gedaan, worden vanzelf verwijderd en worden elke zes uur gecontroleerd. 0 houdt ze. Hun bijlagen gaan met hen mee.",
+          "delete_now": "Verwijdert elke voltooide invoer bij het opslaan, ongeacht hoe lang geleden het is gedaan.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "local_todo": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 📋 Lokale taken",
+        "description": "Koppelt lijsten van de Lokale To-do-integratie aan categorieën. Beide blijven in de pas: notities gaan naar de lijst, items die daar worden toegevoegd, worden notities, en het afvinken, hernoemen en verwijderen van werk aan beide kanten. Lokale taken hebben geen subtaken, dus subtaken worden eigen items.\n\nKies ​​voor elke lijst een categorie, *Overnemen als nieuwe categorie* (een categorie met de naam van de lijst, de items ervan worden notities) of *niet gekoppeld*. Een lijst die niet is gekoppeld, behoudt zijn items.",
+        "data": {
+          "local_todo_new": "Nieuwe lokale lijst voor",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "local_todo_new": "Optioneel: maakt een nieuwe Lokale To-do-lijst aan, vernoemd naar deze categorie en koppelt deze meteen, voor de Home Assistant-app, stemassistenten of automatiseringen.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "waste_collection_schedule": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 🗑️ Afvalkalender",
+        "description": "Creëert een taak als *🟡Buiten: Gelbe Tonne* op het gekozen tijdstip op de avond vóór elke ophaling in de afvalkalenders, zoals die van Afvalkalender. De taak tikt vanzelf af zodra de ophaaldag voorbij is. Meerdere pick-ups op één dag worden verschillende taken.",
+        "data": {
+          "waste_enabled": "Taken voor afhalingen",
+          "waste_calendars": "Afvalkalenders",
+          "waste_category": "Categorie",
+          "waste_time": "Tijd op de avond ervoor",
+          "waste_choreops_users": "Op zijn beurt voor (ChoreOps)",
+          "waste_choreops_points": "Punten per taak",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "waste_enabled": "Creëert een taak op de avond vóór elke afhaling.",
+          "waste_calendars": "Kalenders met de pickups. Leeg betekent alle kalenders van het afvalinzamelingsschema.",
+          "waste_category": "De categorie waar de taken naartoe gaan.",
+          "waste_time": "Wanneer de taak de avond ervoor verschijnt; het is ook de juiste tijd.",
+          "waste_choreops_users": "Optioneel: de taken van een ophaaldag gaan om de beurt naar deze ChoreOps-mensen, als klusjes met punten.",
+          "waste_choreops_points": "Optioneel: punten per klus. Empty gebruikt de standaardpunten van de ChoreOps-pagina.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "battery_notes": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 🔋 Batterijnotities",
+        "description": "Gebruikt wat Battery Notes weet over de batterijen van uw apparaten voor de taken van *Batterijen*: een taak noemt het batterijtype, zoals *Vervang de batterij: Gangsensor (8%) · 2× AA*, en als u dit aanvinkt, vertelt Battery Notes dat de batterij is vervangen. Werkt alleen als *Batterijen* ingeschakeld zijn.",
+        "data": {
+          "battery_notes_enabled": "Toon het batterijtype",
+          "battery_notes_replaced": "Meld de batterij als vervangen",
+          "battery_notes_bring": "Zet de batterijen op Bring! nu",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "battery_notes_enabled": "Batterijtaken noemen het type en aantal batterijen uit Batterijopmerkingen.",
+          "battery_notes_replaced": "Het handmatig afvinken van een batterijtaak roept `battery_notes.set_battery_replaced` op voor zijn apparaat. Een taak die wordt afgesloten omdat het niveau is gestegen, wordt niet gerapporteerd, zoals Battery Notes zelf merkt.",
+          "battery_notes_bring": "Eén keer bij opslaan: zet de batterijen van alle open batterijtaken op de standaard Bring-lijst, zoals *Batterijen AA* met *4×*. Typen die al in de lijst staan, worden weggelaten.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "mealie": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 🍲 Mealie",
+        "description": "Neemt het maaltijdplan van Mealie over: één opmerking voor het plan, elke maaltijd een subtaak met de stappen van het recept in de beschrijving, en de ingrediënten als subtaken hieronder. Van daaruit gaan de ingrediënten naar een Brenglijst met 🛒 zoals die van elk recept. Mealie zelf is niet veranderd.",
+        "data": {
+          "mealie_days": "Dagen",
+          "mealie_category": "Categorie",
+          "mealie_import": "Neem nu het maaltijdplan over",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "mealie_days": "Hoeveel dagen vanaf vandaag omvat het maaltijdplan.",
+          "mealie_category": "Waar het maaltijdplan naartoe gaat. Zonder één gaat het naar de standaardcategorie. De categorie Bring wordt niet aangeboden, de aantekeningen ervan kunnen niet naar Bring worden verzonden.",
+          "mealie_import": "Eenmaal bij het opslaan: leest het maaltijdplan en voegt het toe als notities. Ook verkrijgbaar als actie `brainstorm.import_mealplan`, bijvoorbeeld in een wekelijkse automatisering.",
+          "go_back": "Keert terug naar de vorige pagina zonder op te slaan."
+        }
+      },
+      "whatsapp": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 💬 WhatsApp",
+        "description": "Verandert WhatsApp-berichten in notities. Een WhatsApp-bridge, zoals de integratie ha-whatsapp, activeert een gebeurtenis voor elk ontvangen bericht; Brainstorm voegt elke regel van een bericht van een bekend nummer toe als notitie van de persoon bij wie het nummer hoort en bevestigt dit met een antwoord. Andere bruggen werken ook: stel hun evenement in en, indien nodig, hun velden.\n\n{hint}",
+        "data": {
+          "whatsapp_enabled": "Notities via WhatsApp",
+          "whatsapp_senders": "Toegestane nummers",
+          "whatsapp_category": "Categorie",
+          "whatsapp_prefix": "Trefwoord",
+          "whatsapp_reply": "Bevestig met een antwoord",
+          "whatsapp_event": "Gebeurtenis van de brug",
+          "whatsapp_text_field": "Veld van de tekst",
+          "whatsapp_sender_field": "Veld van de afzender",
+          "whatsapp_reply_service": "Actie voor het antwoord",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "whatsapp_enabled": "Voegt de berichten van de toegestane nummers toe als notities.",
+          "whatsapp_senders": "Eén nummer per regel met de persoon ervan, zoals `+49 171 1234567 = person.jan`. De persoon kan ook bij naam worden geschreven. Berichten van andere nummers worden genegeerd.",
+          "whatsapp_category": "Leeg sorteert elke notitie als een getypte notitie, inclusief een categorie die aan het begin van de tekst wordt genoemd.",
+          "whatsapp_prefix": "Optioneel: alleen berichten die met dit woord beginnen, worden notities, zoals *Opmerking*. Het woord zelf is weggelaten.",
+          "whatsapp_reply": "Stuurt terug wat is genoteerd en waar, via onderstaande actie.",
+          "whatsapp_event": "`whatsapp_message_received` voor ha-whatsapp. Ontwikkelaarstools › Gebeurtenissen laten zien wat een andere brug afvuurt.",
+          "whatsapp_text_field": "Optioneel: het veld van de gebeurtenis met de tekst, een punt leidt naar een genest veld, bijvoorbeeld `message.text`. Leeg probeert de gebruikelijke velden zoals `content`, `body` en `text`.",
+          "whatsapp_sender_field": "Optioneel: het veld met het nummer van de afzender. Leeg probeert de gebruikelijke velden zoals `from` en `sender`.",
+          "whatsapp_reply_service": "Gebeld met `target` en `message`, `whatsapp.send_message` voor ha-whatsapp.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "telegram_bot": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › ✈️ Telegram",
+        "description": "Verandert berichten naar uw Telegram-bot in notities. Elke regel van een bericht van een toegestane Telegram-gebruiker wordt een notitie van de persoon waartoe de gebruiker behoort, en de bot bevestigt dit in dezelfde chat. De commando's `/note` en `/notiz` voegen een notitie toe zonder het trefwoord, zoals `/note buy milk`.\n\nDe id van een Telegram-gebruiker verschijnt hieronder zodra deze naar de bot heeft geschreven zonder toestemming.\n\n{hint}",
+        "data": {
+          "telegram_enabled": "Aantekeningen per Telegram",
+          "telegram_senders": "Toegestane Telegram-gebruikers",
+          "telegram_category": "Categorie",
+          "telegram_prefix": "Trefwoord",
+          "telegram_reply": "Bevestig met een antwoord",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "telegram_enabled": "Voegt de berichten van de toegestane gebruikers toe als notities.",
+          "telegram_senders": "Eén Telegram-gebruikers-ID per regel met de persoon ervan, zoals `123456789 = person.jan`. De id van een groep, beginnend met een minteken, laat iedereen erin toe. Berichten van anderen worden genegeerd.",
+          "telegram_category": "Leeg sorteert elke notitie als een getypte notitie, inclusief een categorie die aan het begin van de tekst wordt genoemd.",
+          "telegram_prefix": "Optioneel: alleen berichten die met dit woord beginnen, worden notities, zoals *Opmerking*. Het woord zelf is weggelaten. Commando's zoals `/note` werken altijd.",
+          "telegram_reply": "De bot antwoordt wat er is genoteerd en waar, als antwoord op het bericht.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "imap": {
+        "title": "Brainstorm › 🔗 Verbonden integraties › 📧 Mail",
+        "description": "Verandert e-mails in notities. De IMAP-integratie rapporteert elke nieuwe e-mail van de bewaakte map; een e-mail van een toegestaan ​​adres wordt een notitie van de persoon aan wie het adres toebehoort. Het onderwerp is de tekst van het briefje, het lichaam de beschrijving, zonder geciteerde e-mails en de handtekening. Een e-mail zonder onderwerp neemt de eerste regel van de hoofdtekst in beslag.\n\n{hint}",
+        "data": {
+          "mail_enabled": "Notities per post",
+          "mail_senders": "Toegestane adressen",
+          "mail_category": "Categorie",
+          "mail_match": "Herken mails door",
+          "mail_prefix": "Trefwoord",
+          "mail_mark_seen": "Markeer de mail als gelezen",
+          "mail_reply_service": "Actie voor het antwoord",
+          "go_back": "⬅️ Terug zonder op te slaan"
+        },
+        "data_description": {
+          "mail_enabled": "Voegt de e-mails van de toegestane adressen toe als notities.",
+          "mail_senders": "Eén adres per regel met de persoon ervan, bijvoorbeeld `jan@example.com = person.jan`. E-mails van andere adressen worden met rust gelaten.",
+          "mail_category": "Leeg sorteert elke notitie als een getypte notitie, inclusief een categorie die aan het begin van het onderwerp wordt genoemd.",
+          "mail_match": "Welke mails worden genoteerd in de lijst en de mindmap. Met een hieronder gekozen trefwoord blijven gewone e-mails van dezelfde afzender e-mails.",
+          "mail_prefix": "Het woord waaraan een e-mail wordt herkend, zoals *Opmerking*. Het wordt buiten de notitie gelaten, net als *Re:* en *Fwd:*. Niet gebruikt bij *Elke mail*.",
+          "mail_mark_seen": "Markeert een e-mail die een notitie is geworden als gelezen in de brievenbus.",
+          "mail_reply_service": "Optioneel: een meldingsactie die terugstuurt wat genoteerd is, zoals die van SMTP. Het krijgt `message`, `title` en de afzender als `target`. Leeg stuurt geen antwoord.",
+          "go_back": "Ga terug naar de vorige pagina zonder wijzigingen op te slaan."
+        }
+      },
+      "sentence_test": {
+        "title": "Brainstorm › Zinstester",
+        "description": "Typ een zin zoals je deze tegen Alexa, Assist of Siri zou zeggen. Brainstorm laat zien wat het ervan zou maken: titel, categorie en waarom, datum, prioriteit, persoon. Er wordt niets opgeslagen.\n\n{result}",
+        "data": {
+          "sentence": "Zin",
+          "mode": "Lees het als",
+          "go_back": "⬅️ Terug"
+        },
+        "data_description": {
+          "sentence": "Bijvoorbeeld: herinner mij morgen om 8 uur aan de vuilnisbakken",
+          "mode": "Automatisch leest een zin die begint met “herinneren” als herinnering, al het andere als een gesproken notitie.",
+          "go_back": "Keert terug naar het hoofdmenu."
+        }
+      }
+    },
+    "error": {
+      "no_public_url": "Home Assistant heeft geen openbaar HTTPS-adres, bijvoorbeeld via Home Assistant Cloud. De vaardigheid kan deze niet bereiken, dus gebruik de Native-modus.",
+      "owner_required": "Kies de hoofdgebruiker.",
+      "todo_sync_duplicate": "Elke to-do-lijst kan slechts aan één categorie worden gekoppeld.",
+      "bring_category_missing": "Kies of typ een categorie.",
+      "battery_category_missing": "Kies of typ een categorie.",
+      "lock_time_missing": "Stel beide tijden in voor deze Echo’s en zorg ervoor dat ze verschillen.",
+      "sensor_text_missing": "Voer de tekst van de taak in.",
+      "sensor_category_missing": "Kies een categorie.",
+      "sensor_value_missing": "Voer de status in waarin de taak is gemaakt.",
+      "sensor_value_number": "Deze voorwaarde heeft een nummer nodig.",
+      "sensor_reset_invalid": "Voer een getal in aan de normale kant van de limiet: daaronder voor bereik of overschrijding, erboven voor bereik of onderschrijding.",
+      "local_todo_duplicate": "Een categorie kan slechts aan één lijst worden gekoppeld.",
+      "local_todo_failed": "Lokale taak kan de lijst niet maken.",
+      "bring_off": "Brengen! is uitgeschakeld in de Brainstorm-instellingen.",
+      "bring_list_unknown": "De standaard Bring-lijst wordt niet gesynchroniseerd met Brainstorm.",
+      "battery_bring_nothing": "Geen open batterijtaak met een batterijtype uit Battery Notes.",
+      "whatsapp_senders_invalid": "Schrijf één nummer per regel met een bestaande persoon, bijvoorbeeld +49 171 1234567 = person.jan.",
+      "whatsapp_senders_missing": "Voer ten minste één toegestaan ​​nummer in.",
+      "telegram_senders_invalid": "Schrijf één Telegram-ID per regel met een bestaande persoon, bijvoorbeeld 123456789 = person.jan.",
+      "telegram_senders_missing": "Voer ten minste één toegestane Telegram-gebruiker in.",
+      "mail_senders_invalid": "Schrijf één adres per regel met een bestaande persoon, zoals jan@example.com = person.jan.",
+      "mail_senders_missing": "Voer ten minste één toegestaan ​​adres in.",
+      "mealie_missing": "Mealie is niet ingesteld of niet geladen, er is dus geen maaltijdplan om te lezen.",
+      "mealie_empty": "In het maaltijdplan van Mealie staan ​​voor deze dagen geen maaltijden."
+    },
+    "abort": {
+      "store_not_ready": "Brainstorm wordt opnieuw geladen. Open de instellingen over een paar seconden opnieuw."
+    }
+  },
+  "selector": {
+    "node_shape": {
+      "options": {
+        "card": "Kaart",
+        "cloud": "Wolk",
+        "bubble": "Tekstballon",
+        "thought": "Gedachte zeepbel",
+        "pill": "Pil",
+        "rect": "Rechthoek",
+        "ellipse": "Ellips",
+        "hexagon": "Zeshoek",
+        "note": "Let op slip",
+        "underline": "Onderstreept"
+      }
+    },
+    "marker": {
+      "options": {
+        "question": "Vraag",
+        "idea": "Idee",
+        "warning": "Waarschuwing",
+        "money": "Geld",
+        "star": "Ster",
+        "flag": "Vlag",
+        "check": "Controleer",
+        "blocked": "Geblokkeerd",
+        "waiting": "Wachten",
+        "heart": "Hart"
+      }
+    },
+    "voice_mode": {
+      "options": {
+        "native": "Native (zonder skill)",
+        "skill": "Skill",
+        "both": "Beide"
+      }
+    },
+    "reminder_alexa": {
+      "options": {
+        "off": "Uit",
+        "origin": "Echo waar het idee vandaan kwam",
+        "last": "Meest recent gebruikte Echo",
+        "fixed": "Vaste Echo’s"
+      }
+    },
+    "review_weekday": {
+      "options": {
+        "0": "Maandag",
+        "1": "Dinsdag",
+        "2": "Woensdag",
+        "3": "Donderdag",
+        "4": "Vrijdag",
+        "5": "Zaterdag",
+        "6": "Zondag"
+      }
+    },
+    "channel": {
+      "options": {
+        "default": "Normale kanalen",
+        "alexa": "Alleen Alexa",
+        "notify": "Alleen meldingen (privé)",
+        "none": "Niets, alleen evenement"
+      }
+    },
+    "bring_message": {
+      "options": {
+        "going_shopping": "Ik ga winkelen",
+        "changed_list": "Lijst gewijzigd",
+        "shopping_done": "Winkelen gedaan",
+        "urgent_message": "Dringend nodig"
+      }
+    },
+    "numbering": {
+      "options": {
+        "decimal": "1, 1.1, 1.2",
+        "alpha": "a, b, c",
+        "roman": "Ik, II, III"
+      }
+    },
+    "sort_by": {
+      "options": {
+        "text": "Titel (A-Z)",
+        "priority": "Prioriteit (dringend eerst)",
+        "due": "Vervaldatum (vroegste eerst)",
+        "created": "Gemaakt (oudste eerst)",
+        "votes": "Stemmen (de meeste eerst)"
+      }
+    },
+    "outline_format": {
+      "options": {
+        "auto": "Automatisch",
+        "markdown": "Markdown of ingesprongen tekst",
+        "opml": "OPML",
+        "freemind": "FreeMind / Freeplane (.mm)",
+        "trello": "Trello-bord (JSON)",
+        "csv": "CSV (Todoist, Miro, Excel)"
+      }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Elke dag",
+        "weekdays": "Elke weekdag (ma-vr)",
+        "weekly": "Elke week",
+        "biweekly": "Elke 2 weken",
+        "monthly": "Elke maand",
+        "yearly": "Elk jaar"
+      }
+    },
+    "ui_level": {
+      "options": {
+        "beginner": "Beginner",
+        "normal": "Normaal",
+        "pro": "Pro"
+      }
+    },
+    "reaction": {
+      "options": {
+        "like": "👍 Vind ik leuk",
+        "heart": "❤️ Liefde",
+        "laugh": "😂 Grappig",
+        "important": "❗Belangrijk"
+      }
+    },
+    "timer_action": {
+      "options": {
+        "start": "Begin",
+        "stop": "Stop",
+        "toggle": "Schakel"
+      }
+    },
+    "sensor_condition": {
+      "options": {
+        "above": "Bereikt of overschrijdt",
+        "below": "Reikt of valt hieronder",
+        "state": "Is precies (staat)"
+      }
+    },
+    "my_day": {
+      "options": {
+        "morning": "Ochtend",
+        "day": "Gedurende de dag",
+        "evening": "Avond"
+      }
+    },
+    "mail_match": {
+      "options": {
+        "subject_start": "Trefwoord aan het begin van het onderwerp",
+        "subject": "Trefwoord ergens in het onderwerp",
+        "anywhere": "Trefwoord ergens in de e-mail (onderwerp of tekst)",
+        "all": "Elke mail van de toegestane adressen"
+      }
+    },
+    "sentence_test_mode": {
+      "options": {
+        "auto": "Automatisch",
+        "voice": "Gesproken notitie (Alexa, Assist, Siri)",
+        "reminder": "Herinnering (“herinner mij …”)",
+        "typed": "Getypt (snelle invoer)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "overview": {
+        "name": "Ideeënoverzicht"
+      }
+    },
+    "todo": {
+      "category": {
+        "name": "Categorie"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Brainstorm Hub is niet geladen. Controleer de integratie onder Instellingen > Apparaten & services."
+    },
+    "no_access_idea": {
+      "message": "Geen toegang tot idee \"{id}\"."
+    },
+    "admin_only": {
+      "message": "Alleen beheerders mogen dit doen."
+    },
+    "idea_not_restorable": {
+      "message": "Idee \"{id}\" kan niet worden hersteld. Alleen ideeën die sinds de laatste start zijn verwijderd, kunnen terugkomen, en alleen door de persoon die ze heeft verwijderd."
+    },
+    "idea_not_found": {
+      "message": "Idee \"{id}\" is niet gevonden."
+    },
+    "timer_not_active": {
+      "message": "Alleen open notities hebben een timer nodig."
+    },
+    "sort_needs_parent": {
+      "message": "Geef de notitie waarvan de subtaken zijn gesorteerd, of een categorie."
+    },
+    "sort_needs_key": {
+      "message": "Zeg waarop u wilt sorteren, of geef een vaste volgorde."
+    },
+    "outline_unreadable": {
+      "message": "De omtrek kan niet worden gelezen ({error})."
+    },
+    "outline_empty": {
+      "message": "De schets bevat geen aantekeningen."
+    },
+    "sharing_needs_privacy": {
+      "message": "Delen is alleen mogelijk als privacy is ingeschakeld."
+    },
+    "share_target_missing": {
+      "message": "Noem de inzendingen of een categorie."
+    },
+    "no_idea_found": {
+      "message": "Geen van deze vermeldingen is gevonden."
+    },
+    "category_name_empty": {
+      "message": "De categorienaam mag niet leeg zijn."
+    },
+    "category_exists": {
+      "message": "De categorie \"{name}\" bestaat al."
+    },
+    "category_name_required": {
+      "message": "Een categorienaam is vereist."
+    },
+    "category_not_removable": {
+      "message": "De categorie \"{name}\" bestaat niet of kan niet worden verwijderd."
+    },
+    "export_failed": {
+      "message": "De Markdown-export is mislukt: {error}"
+    },
+    "no_access_entry": {
+      "message": "Geen toegang tot dit item."
+    },
+    "entry_not_found": {
+      "message": "Vermelding \"{id}\" is niet gevonden."
+    },
+    "invalid_icon": {
+      "message": "Ongeldig pictogram: {icon}"
+    },
+    "invalid_color": {
+      "message": "Ongeldige kleur (hex verwacht): {color}"
+    },
+    "owner_only_share": {
+      "message": "Alleen eigenaren mogen inzendingen delen."
+    },
+    "invalid_text": {
+      "message": "Ongeldige of lege notitietekst: {text}"
+    },
+    "parent_not_found": {
+      "message": "Het bovenliggende idee \"{id}\" is niet gevonden."
+    },
+    "parent_cycle": {
+      "message": "Idee \"{id}\" kan geen ouder (cyclus) zijn."
+    },
+    "export_not_allowed": {
+      "message": "Exporteren naar \"{path}\" is niet toegestaan. Bestanden mogen alleen naar de Brainstorm-map {folder}, de Markdown-map uit de opties of allowlist_external_dirs gaan."
+    },
+    "store_not_readable": {
+      "message": "Brainstorm Hub kon de opgeslagen gegevens niet lezen: {error}"
+    },
+    "json_write_failed": {
+      "message": "Het JSON-bestand kon niet worden geschreven: {error}"
+    },
+    "import_failed": {
+      "message": "Het JSON-bestand kan niet worden gelezen: {error}"
+    },
+    "json_path_invalid": {
+      "message": "{path} is geen JSON-bestand. De bestandsnaam moet eindigen op .json."
+    },
+    "json_file_missing": {
+      "message": "Het bestand {path} bestaat niet."
+    },
+    "json_invalid": {
+      "message": "Het bestand is geen geldige JSON: {error}"
+    },
+    "json_not_brainstorm": {
+      "message": "Dit is geen export van Brainstorm Hub."
+    },
+    "json_too_new": {
+      "message": "Deze export heeft formaatversie {version}, die nieuwer is dan deze versie van Brainstorm Hub. Update Brainstorm Hub eerst."
+    },
+    "json_source_missing": {
+      "message": "Geef gegevens of een pad op om te importeren, niet beide."
+    },
+    "bring_not_linked": {
+      "message": "Dit briefje staat niet op een Brenglijst."
+    },
+    "bring_send_nothing": {
+      "message": "Geen van deze subtaken is geopend."
+    },
+    "bring_send_own": {
+      "message": "Deze notitie staat al op een Brenglijst."
+    },
+    "bring_list_unknown": {
+      "message": "Deze Bring-lijst wordt niet gesynchroniseerd met Brainstorm."
+    },
+    "bring_off": {
+      "message": "Brengen! is uitgeschakeld in de Brainstorm-instellingen."
+    },
+    "bring_urgent_needs_item": {
+      "message": "Voor een urgent bericht is een item nodig. Kies een item uit de lijst, niet de lijst zelf."
+    },
+    "attachment_type": {
+      "message": "\"{name}\" kan niet worden bijgevoegd. Toegestaan ​​zijn afbeeldingen, PDF-, tekst-, log-, CSV-, JSON-, YAML- en ZIP-bestanden."
+    },
+    "attachment_empty": {
+      "message": "\"{name}\" is leeg."
+    },
+    "attachment_too_large": {
+      "message": "\"{name}\" is groter dan {max} MB."
+    },
+    "attachment_too_many": {
+      "message": "Een idee kan maximaal {max}-bijlagen bevatten."
+    },
+    "attachment_write_failed": {
+      "message": "De bijlage kon niet worden opgeslagen: {error}"
+    },
+    "needs_user": {
+      "message": "Voor reageren en stemmen is een ingelogde gebruiker vereist."
+    },
+    "no_voting_round": {
+      "message": "Er is geen stemronde in \"{category}\". Begin er eerst een."
+    },
+    "no_votes_left": {
+      "message": "Alle {votes}-stemmen worden gebruikt. Neem eerst een stem terug van een andere noot."
+    },
+    "idea_not_active": {
+      "message": "Idee \"{id}\" is niet open."
+    },
+    "category_not_found": {
+      "message": "Categorie \"{category}\" bestaat niet."
+    },
+    "comment_empty": {
+      "message": "Voor een opmerking is wat tekst nodig."
+    },
+    "too_many_comments": {
+      "message": "Deze notitie bevat al {count}-opmerkingen."
+    },
+    "comment_not_found": {
+      "message": "Er is geen commentaar op de ID {id}."
+    },
+    "comment_not_yours": {
+      "message": "Alleen de auteur ervan of degene die de notitie mag wijzigen, kan commentaar {id} verwijderen."
+    },
+    "group_title_empty": {
+      "message": "De nieuwe bovenliggende notitie heeft een titel nodig."
+    },
+    "group_mixed_categories": {
+      "message": "Alleen notities van dezelfde categorie kunnen worden gegroepeerd."
+    },
+    "no_hidden_round": {
+      "message": "Er wordt geen verborgen ronde uitgevoerd in {category}."
+    },
+    "drawing_full": {
+      "message": "De kaart van deze categorie bevat al {max}-tekeningen. Verwijder er eerst een paar."
+    },
+    "drawing_invalid": {
+      "message": "Deze tekening kan niet worden opgeslagen."
+    },
+    "habit_date_invalid": {
+      "message": "De dag {date} kan niet worden gemarkeerd: deze ligt in de toekomst of meer dan 400 dagen terug."
+    },
+    "map_tabs_full": {
+      "message": "Er zijn al {max}-kaarttabbladen. Verwijder er één voordat u een andere opslaat."
+    },
+    "map_tab_invalid": {
+      "message": "Het kaarttabblad heeft een naam en een lijst nodig."
+    },
+    "choreops_missing": {
+      "message": "ChoreOps is niet geïnstalleerd of niet geladen."
+    },
+    "choreops_off": {
+      "message": "In de Brainstorm-instellingen is de ChoreOps-bridge uitgeschakeld."
+    },
+    "choreops_done": {
+      "message": "De notitie is al klaar."
+    },
+    "choreops_already": {
+      "message": "Het briefje ligt al bij ChoreOps."
+    },
+    "choreops_no_user": {
+      "message": "Geen enkele ChoreOps-persoon komt overeen met “{name}”. Kies een van: {users}."
+    },
+    "choreops_failed": {
+      "message": "ChoreOps heeft het karwei niet gecreëerd."
+    },
+    "move_category_empty": {
+      "message": "De categorienaam is leeg."
+    },
+    "choreops_reward_already": {
+      "message": "Deze notitie is al een ChoreOps-beloning."
+    },
+    "local_todo_failed": {
+      "message": "Lokale taak kan de lijst {name} niet maken."
+    },
+    "battery_bring_nothing": {
+      "message": "Geen open batterijtaak met een batterijtype uit Battery Notes."
+    },
+    "recipe_not_found": {
+      "message": "Er zijn geen receptgegevens gevonden op {url}."
+    },
+    "recipe_unreachable": {
+      "message": "De receptpagina kon niet worden geladen: {error}"
+    },
+    "mealie_missing": {
+      "message": "Mealie is niet ingesteld of niet geladen, er is dus geen maaltijdplan om te lezen."
+    },
+    "mealie_empty": {
+      "message": "In het maaltijdplan van Mealie staan ​​voor deze dagen geen maaltijden."
+    },
+    "template_not_found": {
+      "message": "Er is geen sjabloon \"{name}\"."
+    },
+    "templates_full": {
+      "message": "Er zijn al {max}-sjablonen. Verwijder er eerst één."
+    },
+    "template_invalid": {
+      "message": "Deze notitie kan niet als sjabloon worden bewaard."
+    }
+  },
+  "services": {
+    "add_from_speech": {
+      "name": "Voeg notities uit de vrije meningsuiting toe",
+      "description": "Splitst vrij gesproken tekst in afzonderlijke notities met vervaldatum en persoon, met de AI-taakentiteit als die is ingesteld, anders zin voor zin. Retourneert de gemaakte notities.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Wat er gezegd is, bijvoorbeeld via een gesproken notitie."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Categorie van de nieuwe bankbiljetten; leeg detecteert het."
+        },
+        "device": {
+          "name": "Apparaat",
+          "description": "Echo of apparaat waar de tekst vandaan kwam."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "Taal van de tekst, bijvoorbeeld de of en."
+        }
+      }
+    },
+    "add_idea": {
+      "name": "Idee toevoegen",
+      "description": "Voegt een nieuw idee toe en detecteert de categorie in de tekst, zoals `Garten: Blumen pflanzen` of `#smarthome`.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "De inhoud van het idee."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Een langere tekst onder de titel van het idee. Getoond op de lijstkaart en in de takenlijsten."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Categorie. Indien leeg, wordt het uit de tekst gedetecteerd of ingesteld op `Inbox`."
+        },
+        "priority": {
+          "name": "Prioriteit",
+          "description": "Urgentie (`low`, `medium`, `high`, `urgent`). Wordt automatisch gedetecteerd als deze leeg is."
+        },
+        "source": {
+          "name": "Bron",
+          "description": "Waar het idee vandaan komt, zoals `alexa`, `assist` of `dashboard`. Zonder bron telt de tekst als getypt en behoudt de bewoording; alleen een stembron verkort gesproken zinnen."
+        },
+        "device": {
+          "name": "Apparaat",
+          "description": "Het apparaat dat de melding heeft geactiveerd, zoals `Echo Show Küche`."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "Taal van de tekst, zoals de of en. Zonder dit is de taal van Home Assistant van toepassing."
+        },
+        "tags": {
+          "name": "Labels",
+          "description": "Aanvullende trefwoorden."
+        },
+        "parent_id": {
+          "name": "Ouder-ID",
+          "description": "ID van het bovenliggende idee, om een subtaak te maken."
+        },
+        "due": {
+          "name": "Deadline",
+          "description": "Wanneer Brainstorm u aan dit idee zou moeten herinneren."
+        },
+        "parse_due": {
+          "name": "Parse verschuldigd",
+          "description": "Detecteert zinsdelen als `morgen um 8` in de tekst en gebruikt deze als tijd."
+        },
+        "verbatim": {
+          "name": "Woordelijk",
+          "description": "Houdt de tekst en categorie precies zoals gegeven: er wordt geen datum, categorie, tag of bewoording uit gehaald."
+        },
+        "assignee": {
+          "name": "Ontvanger",
+          "description": "De persoon aan wie herinnerd moet worden."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "Herinnert bij het betreden van deze zone."
+        },
+        "snoozed_until": {
+          "name": "Stel uit tot",
+          "description": "Verbergt het idee tot op de dag van vandaag: het telt niet mee, wordt niet voorgelezen en komt die dag weer bovenaan de lijst terug. Gesproken opmerkingen als \"heg snoeien vanaf maart\" stellen het zelf."
+        }
+      }
+    },
+    "update_idea": {
+      "name": "Idee bijwerken",
+      "description": "Verandert een bestaand idee.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "Unieke ID van het idee."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Nieuwe tekst."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Een langere tekst onder de titel van het idee. Getoond op de lijstkaart en in de takenlijsten. Leeg verwijdert het."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Nieuwe categorie."
+        },
+        "priority": {
+          "name": "Prioriteit",
+          "description": "Nieuwe prioriteit (`low`, `medium`, `high`, `urgent`)."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Nieuwe status (`active`, `completed`, `archived`)."
+        },
+        "device": {
+          "name": "Apparaat",
+          "description": "Nieuw apparaat."
+        },
+        "parent_id": {
+          "name": "Ouder-ID",
+          "description": "ID van het bovenliggende idee. Leeg maakt het tot een hoofdtaak."
+        },
+        "order": {
+          "name": "Bestel",
+          "description": "Aangepaste sorteerindex."
+        },
+        "due": {
+          "name": "Deadline",
+          "description": "Wanneer Brainstorm u aan dit idee zou moeten herinneren."
+        },
+        "assignee": {
+          "name": "Ontvanger",
+          "description": "De persoon aan wie herinnerd moet worden."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "Herinnert bij het betreden van deze zone."
+        },
+        "echos": {
+          "name": "Echo’s",
+          "description": "De Echo’s die spreken, herinneren aan dit idee. Leeg volgt de herinneringsinstellingen."
+        },
+        "result": {
+          "name": "Resultaat",
+          "description": "Wat er van het idee kwam, meestal geschreven bij het afvinken. Getoond op beide kaarten. Leeg verwijdert het."
+        },
+        "in_progress": {
+          "name": "In uitvoering",
+          "description": "Geeft aan dat iemand, bijvoorbeeld een coderende AI, nu aan het idee werkt. Beide kaarten tonen het met een badge. Als u het idee afvinkt, wordt de markering verwijderd."
+        },
+        "calendar": {
+          "name": "📅 Kalender",
+          "description": "Aan zet de taak zelfs zonder tijd in de kalender, uit houdt deze buiten. Laat het buiten beschouwing voor de regel van de instellingen: alleen taken met een tijd."
+        },
+        "shape": {
+          "name": "Vorm",
+          "description": "Hoe de notitie eruit ziet op de mindmap: kaart, wolk, tekstballon, gedachteballon, pil, rechthoek, ellips, zeshoek, notitiestrookje of onderstreepte tekst. Empty gebruikt het uiterlijk van de kaart, waarbij gesproken notities tekstballonnen worden."
+        },
+        "markers": {
+          "name": "Markeringen",
+          "description": "Kleine tekens op het briefje, weergegeven op beide kaarten: vraag, idee, waarschuwing, geld, ster, vlag, cheque, geblokkeerd, wachten, hart. Vervangt de markeringen van de notitie, een lege lijst verwijdert ze."
+        },
+        "progress": {
+          "name": "Vooruitgang",
+          "description": "Hoe ver een notitie zonder subtaken is, in procenten: 0, 25, 50, 75 of 100. 0 verwijdert deze. Een notitie met subtaken toont in plaats daarvan hun voortgang."
+        },
+        "links": {
+          "name": "Koppelingen",
+          "description": "Lijnen naar noten in andere takken, als een lijst met objecten met to (de notitie-ID), label (een tekst) en blokken (waar of onwaar). Een link die blokkeert, houdt het doel grijs totdat deze notitie is voltooid. Vervangt de oude links, een lege lijst verwijdert ze."
+        },
+        "frame": {
+          "name": "Kader",
+          "description": "Naam van een kader rond noten van dezelfde lijst die bij elkaar horen. Notities met dezelfde naam delen één frame. Leeg verwijdert de notitie uit het frame."
+        },
+        "callout": {
+          "name": "Bijschrift",
+          "description": "Een korte opmerking (maximaal 200 tekens) weergegeven in een ballon naast de notitie. Leeg verwijdert het."
+        },
+        "numbering": {
+          "name": "Nummering",
+          "description": "Nummert de subtaken onder de notitie en al hun subtaken: decimaal (1, 1.1), alfa (a, b) of romeins (I, II). Leeg verwijdert het."
+        },
+        "repeat": {
+          "name": "Herhaal",
+          "description": "Wanneer het idee is aangevinkt, wordt er een nieuw idee toegevoegd met dezelfde tekst, details en subtaken, die op de volgende datum van de regel moeten worden ingediend. Lege stopt met herhalen."
+        },
+        "my_day": {
+          "name": "Mijn dag",
+          "description": "Kiest het idee voor vandaag: ochtend, dag (op elk moment) of avond. Het is te zien in de kaarten onder ☀️ Mijn dag en in de dagelijkse briefing, en telt alleen vandaag. Leeg of null haalt het eruit."
+        },
+        "habit": {
+          "name": "Gewoonte",
+          "description": "Verandert het idee in een dagelijkse gewoonte (waar) of terug in een normale noot (onwaar). Een gewoonte is nooit af: het afvinken telt de dag, en de kaarten tonen de streak en een kalender."
+        },
+        "habit_done": {
+          "name": "Gewoonte gedaan",
+          "description": "Markeert een dag van de gewoonte als gedaan (waar) of niet (onwaar); vandaag tenzij habit_date is opgegeven. Een gewoonte afvinken met status: voltooid telt ook vandaag mee, status: actief neemt vandaag terug."
+        },
+        "habit_date": {
+          "name": "Gewoonte dag",
+          "description": "De dag van gewoonte_klaar, vandaag of tot 400 dagen terug."
+        },
+        "rotation": {
+          "name": "Rotatie",
+          "description": "Naar wie een herhalend idee in de volgende ronde gaat, als object met modus en mensen. modus is beurtelings (om de beurt), minst (degene die de minste van zijn aantekeningen heeft voltooid in de afgelopen 30 dagen) of willekeurig; People geeft entiteiten van 2 tot 10 personen weer. Het idee gaat meteen naar de eerste persoon als de rechthebbende er niet bij is. Leeg beëindigt de rotatie."
+        },
+        "snoozed_until": {
+          "name": "Stel uit tot",
+          "description": "Verbergt het idee tot op de dag van vandaag; het komt dan terug bovenaan de lijst. Een afgelopen dag of een lege waarde brengt het nu terug."
+        }
+      }
+    },
+    "delete_idea": {
+      "name": "Idee verwijderen",
+      "description": "Verwijdert een idee. Tot de volgende start van Home Assistant kan herstel_idea het terugbrengen.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het idee dat moet worden verwijderd."
+        }
+      }
+    },
+    "delete_done": {
+      "name": "Verwijder voltooide ideeën",
+      "description": "Verwijdert ideeën die zijn afgevinkt of gearchiveerd. Met privacy ingeschakeld, alleen de eigen ideeën van de beller. Verwijderde ideeën kunnen niet worden teruggehaald.",
+      "fields": {
+        "older_than_days": {
+          "name": "Klaar voor minstens (dagen)",
+          "description": "Alleen ideeën die minstens zoveel dagen geleden zijn gemaakt. 0 verwijdert alle voltooide ideeën."
+        }
+      }
+    },
+    "restore_idea": {
+      "name": "Idee herstellen",
+      "description": "Haalt een idee terug uit de prullenbak, met de links naar de subtaken ervan. Verwijderde ideeën blijven 30 dagen in de prullenbak staan, ook na een herstart. Iedereen die het heeft verwijderd of kan bewerken, kan dit doen.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het verwijderde idee."
+        }
+      }
+    },
+    "get_ideas": {
+      "name": "Krijg ideeën",
+      "description": "Retourneert opgeslagen ideeën als antwoord, voor sjablonen en automatiseringen.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "Alleen deze categorie."
+        },
+        "priority": {
+          "name": "Prioriteit",
+          "description": "Alleen deze prioriteit (`low`, `medium`, `high`, `urgent`)."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Statusfilter (`active`, `completed` of `all`)."
+        }
+      }
+    },
+    "get_announcement": {
+      "name": "Aankondiging genereren",
+      "description": "Geeft een gesproken tekst terug over alle categorieën of een ervan als antwoord, voor Alexa of Assist.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "Alleen deze categorie, zoals `Smarthome`. Leeg betekent alles."
+        },
+        "device": {
+          "name": "Apparaat",
+          "description": "Het apparaat dat vroeg. Als privacy is ingeschakeld, wordt bepaald welke vermeldingen een naam krijgen."
+        }
+      }
+    },
+    "add_category": {
+      "name": "Categorie toevoegen",
+      "description": "Creëert een nieuwe categorie en de bijbehorende takenlijst.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de nieuwe categorie."
+        },
+        "icon": {
+          "name": "Icoon",
+          "description": "Optioneel Home Assistant/MDI-pictogram."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Optionele accentkleur als hexadecimaal, zoals `#ff7800`."
+        }
+      }
+    },
+    "set_category_style": {
+      "name": "Categorieontwerp instellen",
+      "description": "Stelt een aangepast pictogram en accentkleur in voor een categorie.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "Naam van de categorie."
+        },
+        "icon": {
+          "name": "Icoon",
+          "description": "Home Assistant / MDI-pictogram."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Accentkleur als hexadecimaal, zoals `#06b6d4`."
+        },
+        "reset": {
+          "name": "Opnieuw instellen",
+          "description": "Verwijdert het aangepaste pictogram en de kleur."
+        }
+      }
+    },
+    "remove_category": {
+      "name": "Categorie verwijderen",
+      "description": "Verwijdert een categorie. De ideeën gaan naar `Inbox`.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de categorie."
+        }
+      }
+    },
+    "export_markdown": {
+      "name": "Exporteren naar afwaardering",
+      "description": "Schrijft alle categorieën en ideeën als Markdown-bestanden.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Doelmap. Standaard: `/config/brainstorm`. Alleen beheerders kunnen een map kiezen; het moet in de map Brainstorm of de map Markdown uit de opties liggen."
+        }
+      }
+    },
+    "export_json": {
+      "name": "Exporteren als JSON",
+      "description": "Retourneert de ideeën die u mogelijk ziet, met hun categorieën, als JSON. Gebruik hem als back-up, om naar een andere Home Assistant te gaan of om een ​​categorie te delen.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "Exporteer alleen deze categorie. Standaard: alle categorieën."
+        },
+        "path": {
+          "name": "Bestand",
+          "description": "Schrijf ook de export naar dit bestand, bijvoorbeeld `brainstorm/backup.json` (ten opzichte van `/config`). De naam moet eindigen op .json. Alleen beheerders mogen bestanden schrijven."
+        }
+      }
+    },
+    "import_json": {
+      "name": "Importeren vanuit JSON",
+      "description": "Voegt de ideeën van een JSON-export toe die er nog niet zijn. Reeds bestaande ideeën worden overgeslagen, dus tweemaal hetzelfde bestand importeren verandert niets.",
+      "fields": {
+        "data": {
+          "name": "Gegevens",
+          "description": "Het antwoord van `brainstorm.export_json`."
+        },
+        "path": {
+          "name": "Bestand",
+          "description": "Een bestand geschreven door `brainstorm.export_json`, zoals `brainstorm/backup.json` (ten opzichte van `/config`). Alleen beheerders mogen bestanden lezen."
+        }
+      }
+    },
+    "bring_message": {
+      "name": "Stuur Breng! bericht",
+      "description": "Vertelt iedereen op een Brenglijst dat je boodschappen gaat doen, klaar bent of de lijst hebt gewijzigd, of dat een item dringend is.",
+      "fields": {
+        "id": {
+          "name": "Notitie",
+          "description": "ID van een Brenglijstnotitie, of van een item op zo'n lijst voor een urgent bericht."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "What Bring moet de anderen vertellen."
+        }
+      }
+    },
+    "send_to_bring": {
+      "name": "Verzenden om te brengen!",
+      "description": "Plaatst een notitie, of een aantal van de open subtaken ervan, als items op een Bring-lijst. Wat al openstaat op die lijst, wordt niet twee keer toegevoegd.",
+      "fields": {
+        "id": {
+          "name": "Notitie",
+          "description": "ID van het biljet. Het mag niet in de categorie Brengen zelf staan."
+        },
+        "list": {
+          "name": "Lijst",
+          "description": "De Brenglijst. Zonder wordt de standaardlijst uit de instellingen gebruikt."
+        },
+        "items": {
+          "name": "Subtaken",
+          "description": "ID's van open subtaken van de notitie die moeten worden verzonden in plaats van de notitie zelf."
+        }
+      }
+    },
+    "batteries_to_bring": {
+      "name": "Batterijen om mee te nemen!",
+      "description": "Zet de batterijen van alle open batterijtaken op een Bring-lijst, met behulp van de batterijtypen van Batterijnotities, zoals *Batterijen AA* met *4×*. Typen die al in de lijst staan, worden weggelaten.",
+      "fields": {
+        "list": {
+          "name": "Lijst",
+          "description": "De Brenglijst. Zonder wordt de standaardlijst uit de instellingen gebruikt."
+        }
+      }
+    },
+    "reorder_ideas": {
+      "name": "Herschik ideeën",
+      "description": "Slaat de aangepaste volgorde van de ideeën op.",
+      "fields": {
+        "idea_ids": {
+          "name": "Idee-ID’s",
+          "description": "Lijst met idee-ID's besteld."
+        }
+      }
+    },
+    "import_outline": {
+      "name": "Omtrek importeren",
+      "description": "Voegt een boom met notities toe uit een Markdown-overzicht, ingesprongen tekst, OPML, een FreeMind/Freeplane-kaart (.mm), een Trello-bord (JSON) of een CSV-tabel (Todoist, Miro, Excel). Maximaal 300 biljetten.",
+      "fields": {
+        "text": {
+          "name": "Overzicht",
+          "description": "De inhoud van het bestand of de geplakte tekst."
+        },
+        "format": {
+          "name": "Formaat",
+          "description": "Auto onderscheidt XML-bestanden op basis van hun root-element, leest JSON als een Trello-bord en een Todoist CSV als zodanig; al het andere wordt gelezen als Markdown. Kies CSV voor andere tabellen."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Waar de notities naartoe gaan. Zonder één, de standaardcategorie."
+        },
+        "parent_id": {
+          "name": "Ouder-ID",
+          "description": "Plaatst het overzicht onder deze notitie, in zijn categorie."
+        }
+      }
+    },
+    "sort_children": {
+      "name": "Sorteer subtaken",
+      "description": "Sorteert de subtaken van een notitie, of de hoofdnotities van een categorie, op hun plaats in de volgorde.",
+      "fields": {
+        "parent_id": {
+          "name": "Ouder-ID",
+          "description": "De notitie waarvan de subtaken zijn gesorteerd."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Zonder ouder: de categorie waarvan de belangrijkste notities zijn gesorteerd."
+        },
+        "by": {
+          "name": "Sorteren op",
+          "description": "Titel, prioriteit, vervaldatum, aanmaaktijd of stemmen."
+        },
+        "ids": {
+          "name": "Vaste volgorde",
+          "description": "In plaats van een sorteersleutel: de ID's van de subtaken in de gewenste volgorde, bijvoorbeeld om een sortering ongedaan te maken."
+        },
+        "reverse": {
+          "name": "Omgekeerd",
+          "description": "Sorteert andersom. Notities zonder vervaldatum blijven als laatste staan."
+        }
+      }
+    },
+    "react": {
+      "name": "Reageer op een notitie",
+      "description": "Schakelt een snelle reactie van de bellende gebruiker op een notitie. Het zien van het briefje is voldoende.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "De notitie."
+        },
+        "reaction": {
+          "name": "Reactie",
+          "description": "zoals, hart, lach of belangrijk."
+        },
+        "active": {
+          "name": "Aan",
+          "description": "Aan of uit. Als je dit buiten beschouwing laat, verandert de reactie."
+        }
+      }
+    },
+    "track_time": {
+      "name": "Houd de tijd bij op een notitie",
+      "description": "Start of stopt de timer van de bellende gebruiker op een notitie. Als je er één start, stopt de andere lopende timer.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "De notitie."
+        },
+        "action": {
+          "name": "Actie",
+          "description": "starten, stoppen of schakelen. Als u dit buiten beschouwing laat, schakelt de timer om."
+        }
+      }
+    },
+    "vote": {
+      "name": "Stem voor een noot",
+      "description": "Geeft een noot meer of minder punten in de lopende stemronde van zijn categorie.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "De notitie."
+        },
+        "delta": {
+          "name": "Verandering",
+          "description": "Punten om toe te voegen, negatief om ze terug te nemen."
+        }
+      }
+    },
+    "start_voting": {
+      "name": "Begin met stemmen",
+      "description": "Start een stemronde in een categorie. Iedereen krijgt een aantal stemmen en mag er meerdere op één biljet zetten.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "De categorie waarvan de open notities worden gestemd."
+        },
+        "votes": {
+          "name": "Stemmen per persoon",
+          "description": "Hoeveel stemmen elke persoon mag geven, 1 tot 20."
+        },
+        "hidden": {
+          "name": "Verborgen",
+          "description": "Iedereen ziet alleen zijn eigen stemmen totdat de ronde eindigt."
+        },
+        "clear": {
+          "name": "Oude stemmen wissen",
+          "description": "Verwijdert eerst de punten van eerdere rondes in deze categorie."
+        }
+      }
+    },
+    "end_voting": {
+      "name": "Stemming beëindigen",
+      "description": "Beëindigt de stemronde van een categorie en retourneert de notities, gerangschikt op punten.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "De categorie waarvan de ronde eindigt."
+        }
+      }
+    },
+    "add_comment": {
+      "name": "Voeg commentaar toe",
+      "description": "Voegt een opmerking toe aan een notitie. Mensen met de naam @, zoals @Frida, krijgen een bericht via hun kanalen onder Herinneringen ➔ Personen.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het biljet."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "De opmerking. @Naam vertelt die persoon."
+        },
+        "notify": {
+          "name": "Informeer",
+          "description": "Vertel de mensen met de naam @. Standaard ingeschakeld."
+        }
+      }
+    },
+    "delete_comment": {
+      "name": "Reactie verwijderen",
+      "description": "Verwijdert een opmerking. De auteur mag, en wie dan ook, de notitie wijzigen.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het biljet."
+        },
+        "comment_id": {
+          "name": "Reactie-ID",
+          "description": "ID van de opmerking."
+        }
+      }
+    },
+    "share": {
+      "name": "Deel",
+      "description": "Deelt meerdere ideeën of een hele categorie. Privacy is vereist om in te schakelen.",
+      "fields": {
+        "ids": {
+          "name": "ID's",
+          "description": "ID's van de ideeën om te delen."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Deelt al uw ideeën in deze categorie, inclusief latere ideeën."
+        },
+        "shares": {
+          "name": "Aandelen",
+          "description": "Gebruikers-ID (of `all`) en niveau, zoals `all: view`. Niveaus zijn `view` en `edit`; `null` verwijdert een share."
+        }
+      }
+    },
+    "group_ideas": {
+      "name": "Groepsnotities",
+      "description": "Plaatst notities van één categorie onder een nieuwe notitie met deze titel, bijvoorbeeld een thema dat de AI heeft voorgesteld. De nieuwe noot vervangt de eerste noot.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Tekst van de nieuwe bovenliggende notitie."
+        },
+        "ids": {
+          "name": "Notitie-ID’s",
+          "description": "De noten die eronder staan, allemaal uit dezelfde categorie."
+        }
+      }
+    },
+    "start_round": {
+      "name": "Begin verborgen ronde",
+      "description": "Start een verborgen brainstormronde in een categorie: totdat deze eindigt, ziet elke persoon daar alleen zijn eigen nieuwe aantekeningen. Als er al een ronde loopt, blijft deze zoals hij is.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "De lijst waarvoor de ronde bedoeld is."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Beëindigt de ronde vanzelf na deze tijd. 0 = totdat iemand het beëindigt."
+        }
+      }
+    },
+    "end_round": {
+      "name": "Beëindig de verborgen ronde",
+      "description": "Beëindigt de verborgen ronde van een categorie en laat iedereen alle notities zien die erin zijn geschreven.",
+      "fields": {
+        "category": {
+          "name": "Categorie",
+          "description": "De lijst waarvan de ronde eindigt."
+        }
+      }
+    },
+    "send_to_choreops": {
+      "name": "Overhandigen aan ChoreOps",
+      "description": "Creëert een ChoreOps-klusje met punten voor een noot. De persoon meldt dit in ChoreOps; Zodra een ouder het daar goedkeurt, wordt de notitie hier afgevinkt. Vereist de ChoreOps-integratie.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het biljet."
+        },
+        "points": {
+          "name": "Punten",
+          "description": "Punten die het karwei waard is in ChoreOps. Zonder waarde worden de standaardpunten uit de instellingen gebruikt."
+        },
+        "user": {
+          "name": "Persoon",
+          "description": "ChoreOps-persoon; leeg neemt de persoon aan aan wie de notitie is toegewezen."
+        }
+      }
+    },
+    "move_branch": {
+      "name": "Tak verplaatsen",
+      "description": "Verplaatst een notitie met al zijn subtaken naar een andere categorie, bijvoorbeeld om een grote tak een eigen kaart te geven. Er wordt een categorie aangemaakt die nog niet bestaat. Tabbladen op de tak volgen deze. Reageert met het aantal verplaatste notities en waar de notitie eerder was.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "Het briefje bovenaan de tak."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "De categorie waarnaar het filiaal verhuist."
+        },
+        "parent_id": {
+          "name": "Opmerking van ouders",
+          "description": "Optioneel: een notitie in de nieuwe categorie waar het filiaal onder gaat; zonder dit wordt de noot een hoofdnoot."
+        }
+      }
+    },
+    "send_reward_to_choreops": {
+      "name": "Maak een ChoreOps-beloning",
+      "description": "Creëert een ChoreOps-beloning van een briefje, bijvoorbeeld de winnaar van een stem op een wenskaart. De beloning kost punten die het gezin verdient met klusjes. Vereist de ChoreOps-integratie.",
+      "fields": {
+        "id": {
+          "name": "Identiteitskaart",
+          "description": "ID van het biljet."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Punten de beloningskosten in ChoreOps."
+        },
+        "users": {
+          "name": "Mensen",
+          "description": "ChoreOps-mensen die het kunnen inwisselen; leeg betekent iedereen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de beloning; leeg neemt de tekst van de notitie."
+        }
+      }
+    },
+    "test_sentence": {
+      "name": "Test een zin",
+      "description": "Laat zien wat Brainstorm van een zin zou maken (titel, categorie en waarom, datum, prioriteit, persoon) zonder iets op te slaan.",
+      "fields": {
+        "text": {
+          "name": "Zin",
+          "description": "De zin zoals deze zou worden uitgesproken of getypt."
+        },
+        "mode": {
+          "name": "Lees het als",
+          "description": "`auto`, `voice`, `reminder` of `typed`."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "De taal van de zin is standaard die van Home Assistant."
+        }
+      }
+    },
+    "import_recipe": {
+      "name": "Recept importeren",
+      "description": "Leest een recept van een webpagina (Chefkoch, Lecker, EatSmarter en elke site met receptgegevens van schema.org) en voegt het als notitie toe: porties, tijd en stappen in de beschrijving, één subtaak per ingrediënt, getagd met \"recept\". Geen AI en geen account nodig.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Het webadres van het recept."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Waar het recept gaat. Zonder één gaat het naar de eerste categorie."
+        }
+      }
+    },
+    "import_mealplan": {
+      "name": "Importeer een Mealie-maaltijdplan",
+      "description": "Leest het maaltijdplan van de Mealie-integratie voor de komende dagen en voegt deze als notitie toe: één subtaak per maaltijd met de receptstappen in de beschrijving, en de ingrediënten als subtaken hieronder, klaar om naar Bring! te worden verzonden.",
+      "fields": {
+        "days": {
+          "name": "Dagen",
+          "description": "Hoeveel dagen vanaf vandaag, 1 tot 14. Zonder dit wordt het nummer uit de instellingen gebruikt (standaard 7)."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Waar het maaltijdplan naartoe gaat. Zonder de categorie uit de instellingen, of de standaardcategorie."
+        },
+        "config_entry_id": {
+          "name": "Mealie binnenkomst",
+          "description": "Welk Mealie-artikel moet je lezen als er meerdere zijn. Zonder één de eerste."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Opslaan als sjabloon",
+      "description": "Houdt een notitie bij met al zijn subtaken als sjabloon om steeds opnieuw te maken. Er wordt een sjabloon met dezelfde naam vervangen.",
+      "fields": {
+        "id": {
+          "name": "Idee",
+          "description": "ID van de hoofdnoot."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de sjabloon. Zonder één, de tekst van de notitie."
+        }
+      }
+    },
+    "create_from_template": {
+      "name": "Maken vanuit sjabloon",
+      "description": "Creëert een nieuwe kopie van een sjabloon, alles open. Gesproken, \"maak paklijst vakantie\" doet hetzelfde.",
+      "fields": {
+        "template": {
+          "name": "Sjabloon",
+          "description": "Naam of ID van de sjabloon."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Waar de kopie naartoe gaat. Zonder één, de categorie van de sjabloon."
+        },
+        "due": {
+          "name": "Deadline",
+          "description": "Wanneer Brainstorm herinnert aan de hoofdnoot."
+        }
+      }
+    },
+    "delete_template": {
+      "name": "Sjabloon verwijderen",
+      "description": "Verwijdert een sjabloon. Notities die daaruit zijn gemaakt, blijven staan.",
+      "fields": {
+        "template": {
+          "name": "Sjabloon",
+          "description": "Naam of ID van de sjabloon."
+        }
+      }
+    }
+  },
+  "issues": {
+    "skill_no_public_url": {
+      "title": "De Alexa-skill kan Home Assistant niet bereiken",
+      "description": "Brainstorm Hub gebruikt je eigen Alexa-skill, maar Home Assistant heeft geen openbaar HTTPS-adres. Alexa kan daardoor geen verzoeken afleveren en gesproken invoer via de skill wordt niet opgeslagen.\n\nStel een extern HTTPS-adres in via **Instellingen > Systeem > Netwerk** of gebruik Home Assistant Cloud. Open daarna **Brainstorm Hub > Configureren > Alexa-spraakinvoer en skill** en kopieer de skillcode opnieuw naar de Alexa-ontwikkelaarsconsole. Je kunt de spraakinvoer ook terugzetten op **Native**."
+    },
+    "missing_echos": {
+      "title": "Gekozen Echo’s bestaan niet meer",
+      "description": "Deze Echo’s worden gekozen in Brainstorm Hub, maar bestaan niet meer in Home Assistant: {echos}\n\nIdeeën van hen worden doorgelaten en herinneringen worden daar niet uitgesproken. Kies uw Echo’s opnieuw onder **Brainstorm Hub > Configureren**, in de Echo-keuze en in de herinneringsinstellingen."
+    }
+  }
+}

@@ -1,1011 +1,36 @@
 /**
- * Brainstorm Hub - texts of the cards.
- *
- * The German text is the key, so the cards read naturally and German needs no
- * dictionary. To add a language, add a dictionary below; a missing text shows the
- * English one.
+ * Brainstorm Hub card translations. Keep keys stable when editing the text.
+ * English is the default and supplies any missing translations.
  */
-const DICTIONARIES = {
-  en: {
-    "Stoppuhr starten": "Start stopwatch",
-    "Stoppuhr anhalten": "Stop stopwatch",
-    "Stoppuhr läuft ({name}) · bisher {time}": "Stopwatch running ({name}) · {time} so far",
-    "Stoppuhr läuft · bisher {time}": "Stopwatch running · {time} so far",
-    "Erfasste Zeit: {time}": "Tracked time: {time}",
-    "Erfasste Zeit": "Tracked time",
-    "{time} insgesamt": "{time} in total",
-    "Abgefangene Gerätebefehle": "Intercepted device commands",
-    "Diese Sätze hat der Alexa-Skill nicht gespeichert, weil sie wie ein Schaltbefehl klangen.": "The Alexa skill did not store these sentences because they sounded like a switch command.",
-    "Keine Sätze abgefangen.": "No sentences intercepted.",
-    "Als Notiz speichern": "Save as note",
-    "Entfernen": "Remove",
-    "{count} Stoppuhr läuft": "{count} stopwatch running",
-    "Noch keine Zeit erfasst. Starte die Stoppuhr im Menü einer Notiz.": "No time tracked yet. Start the stopwatch in the menu of a note.",
-    "Zeitplan": "Timeline",
-    "Keine Notizen mit Termin oder erfasster Zeit in diesem Zeitraum.": "No notes with a due date or tracked time in this period.",
-    "Das ist kein Trello-Board (JSON).": "This is not a Trello board (JSON).",
-    "Das Board ist zu groß für einen Import.": "The board is too big for one import.",
-    "Auch Trello (JSON) sowie CSV aus Todoist, Miro oder Excel.": "Also Trello (JSON) and CSV from Todoist, Miro or Excel.",
-    "{hours} Std.": "{hours} h",
-    "{days} Tage": "{days} days",
-    "Zeitraum": "Period",
-    "{weeks} Wochen": "{weeks} weeks",
-    "Nur {category}": "Only {category}",
-    "neu": "new",
-    "Pro Woche": "Per week",
-    "KW {week}: {done} erledigt, {added} neu": "Week {week}: {done} done, {added} new",
-    "KW {week}": "W{week}",
-    "Durchlaufzeit": "Lead time",
-    "Median {median} · Schnitt {average} · {count} erledigte Notizen": "Median {median} · average {average} · {count} done notes",
-    "Noch keine erledigten Notizen in diesem Zeitraum.": "No done notes in this period yet.",
-    "Abgehakt von": "Ticked off by",
-    "ohne Angabe (Sprache, Automationen, ältere Notizen)": "unknown (voice, automations, older notes)",
-    "Kategorien": "Categories",
-    "erledigt / offen": "done / open",
-    "📊 Statistik": "📊 Statistics",
-    "Erledigt pro Woche, Durchlaufzeit und wer was abgehakt hat": "Done per week, lead time and who ticked off what",
-    "Automatisch (nur mit Uhrzeit)": "Automatic (only with a time)",
-    "📅 Immer eintragen": "📅 Always add",
-    "Nicht eintragen": "Do not add",
-    "Im Kalender: {calendar}": "In the calendar: {calendar}",
-    "Kalender:": "Calendar:",
-    "🛒 Batterien auf Bring!": "🛒 Batteries to Bring!",
-    "Für die offenen Batterie-Aufgaben: {list}": "For the open battery tasks: {list}",
-    "🛒 Auf {name}: {items}": "🛒 On {name}: {items}",
-    "📋 Verbunden mit der lokalen To-do-Liste „{name}“": "📋 Linked to the local to-do list “{name}”",
-    "🔗 Verbunden mit der To-do-Liste „{name}“": "🔗 Linked to the to-do list “{name}”",
-    "✨ Vorschlagen": "✨ Suggest",
-    "✨ Punkte vorschlagen": "✨ Suggest points",
-    "Punkte nach Aufwand vorschlagen, mit KI wenn eingerichtet": "Suggest points by effort, with AI if set up",
-    "Preis nach Größe und Stimmen vorschlagen, mit KI wenn eingerichtet": "Suggest a price by size and votes, with AI if set up",
-    "Belohnung in ChoreOps: {cost} Punkte": "Reward in ChoreOps: {cost} points",
-    "Jede offene Unteraufgabe von „{name}“ wird eine eigene Aufgabe in ChoreOps.": "Every open subtask of \"{name}\" becomes a chore of its own in ChoreOps.",
-    "🏅 {count} übergeben": "🏅 Hand over {count}",
-    "🗳️ {count} Stimmen für diesen Wunsch": "🗳️ {count} votes for this wish",
-    "Name der Belohnung": "Name of the reward",
-    "Preis in Punkten": "Price in points",
-    "Wer darf sie einlösen?": "Who may redeem it?",
-    "Die Belohnung erscheint in ChoreOps und kostet dort Punkte, die sich die Familie mit Aufgaben verdient.": "The reward appears in ChoreOps and costs points there that the family earns with chores.",
-    "🎁 Anlegen": "🎁 Create",
-    "Bitte mindestens eine Person wählen.": "Please choose at least one person.",
-    "🎁 Als ChoreOps-Belohnung anlegen": "🎁 Make it a ChoreOps reward",
-    "Als ChoreOps-Belohnung anlegen": "Make it a ChoreOps reward",
-    "🏅 Projekt an ChoreOps übergeben": "🏅 Hand the project to ChoreOps",
-    "Projekt an ChoreOps übergeben": "Hand the project to ChoreOps",
-    "🎁 „{name}“ ist jetzt eine Belohnung für {cost} Punkte": "🎁 \"{name}\" is now a reward for {cost} points",
-    "🏅 {count} Aufgaben an ChoreOps übergeben": "🏅 {count} chores handed to ChoreOps",
-    "Offene Notizen als Zahl an den Tabs zeigen": "Show the number of open notes on the tabs",
-    "{count} offen": "{count} open",
-    "Fest in der Kartenkonfiguration": "Set in the card configuration",
-    "Als eigene Map auslagern": "Move into its own map",
-    "🗺️ Als eigene Map auslagern": "🗺️ Move into its own map",
-    "Name der neuen Map": "Name of the new map",
-    "{count} Notizen ziehen in die Kategorie „{name}“ um, mit allen Unteraufgaben.": "{count} notes move to the category \"{name}\", with all subtasks.",
-    "Diese Kategorie gibt es schon, der Ast kommt dort als Hauptnotiz dazu.": "This category exists already, the branch joins it as a main note.",
-    "Einen Tab für die neue Map anlegen": "Add a tab for the new map",
-    "Auslagern": "Move",
-    "„{name}“ ist jetzt eine eigene Map": "\"{name}\" is a map of its own now",
-    "Das Auslagern hat nicht geklappt.": "Moving did not work.",
-    "🔓 „{text}“ kann jetzt losgehen": "🔓 \"{text}\" can start now",
-    "🔓 {count} Notizen können jetzt losgehen": "🔓 {count} notes can start now",
-    "Notizen: kompakt (nur Titel) – tippen für normal": "Notes: compact (titles only) – tap for normal",
-    "Notizen: mit allen Angaben – tippen für automatisch": "Notes: with all details – tap for automatic",
-    "Notizen: automatisch nach Zoom – tippen für kompakt": "Notes: automatic by zoom – tap for compact",
-    "Notizen auf der Map": "Notes on the map",
-    "Automatisch nach Zoom": "Automatic by zoom",
-    "Kompakt (nur Titel, Tipp klappt auf)": "Compact (titles only, a tap opens one)",
-    "Normal (alle Angaben)": "Normal (all details)",
-    "Bring!-Tab zeigen (öffnet die Einkaufslisten)": "Show Bring! tab (opens the shopping lists)",
-    "Auf der Bring!-Liste {name}: alles gekauft": "On the Bring! list {name}: all bought",
-    "Auf der Bring!-Liste {name}: {open} von {total} noch offen": "On the Bring! list {name}: {open} of {total} still open",
-    "Was kommt auf die Liste?": "What goes on the list?",
-    "Unteraufgaben ({count})": "Subtasks ({count})",
-    "Diese Notiz als ein Artikel": "This note as one item",
-    "Liste": "List",
-    "Was auf der Liste schon offen ist, kommt nicht doppelt dazu. Gekaufte Artikel werden hier abgehakt.": "What is already open on the list is not added twice. Bought items are ticked off here.",
-    "🛒 Senden": "🛒 Send",
-    "Bitte mindestens eine Unteraufgabe auswählen.": "Please choose at least one subtask.",
-    "Steht schon alles auf {name}.": "Everything is already on {name}.",
-    "1 Artikel auf {name}": "1 item on {name}",
-    "{count} Artikel auf {name}": "{count} items on {name}",
-    "{count} war schon drauf": "{count} already there",
-    "Die Bring!-Listen als Map": "The Bring! lists as a map",
-    "An Bring! senden": "Send to Bring!",
-    "🛒 An Bring! senden": "🛒 Send to Bring!",
-    "ChoreOps-Tab zeigen (live, nur zum Ansehen)": "Show ChoreOps tab (live, view only)",
-    "erledigt": "done",
-    "gemeldet, wartet auf Freigabe": "reported, waiting for approval",
-    "offen": "open",
-    "ChoreOps zeigt noch keine Personen.": "ChoreOps shows no people yet.",
-    "{count} offen": "{count} open",
-    "{count} gemeldet": "{count} reported",
-    "{count} erledigt": "{count} done",
-    "{points} P": "{points} pts",
-    "Aus Brainstorm übergeben": "Handed over from Brainstorm",
-    "fällig {date}": "due {date}",
-    "Keine Aufgaben": "No chores",
-    "Alles erledigt 🎉": "All done 🎉",
-    "Punktestand": "Points balance",
-    "Noch offen": "Still open",
-    "+ {count} erledigt": "+ {count} done",
-    "Erledigte ausblenden": "Hide done",
-    "Erledigte zeigen": "Show done",
-    "Nur zum Ansehen: Freigeben und Punkte vergeben passiert in ChoreOps.": "View only: approving and giving points happens in ChoreOps.",
-    "Live aus ChoreOps, nur zum Ansehen": "Live from ChoreOps, view only",
-    "🏅 Übergeben": "🏅 Hand over",
-    "An ChoreOps übergeben": "Hand over to ChoreOps",
-    "🏅 An ChoreOps übergeben": "🏅 Hand over to ChoreOps",
-    "Die Person meldet in ChoreOps „erledigt“. Sobald ein Elternteil freigibt, gibt es die Punkte und die Notiz wird hier abgehakt.": "The person reports “done” in ChoreOps. As soon as a parent approves it, the points are given and the note is ticked off here.",
-    "{user} hat es als erledigt gemeldet, wartet auf Freigabe in ChoreOps": "{user} reported it done, waiting for approval in ChoreOps",
-    "Wer erledigt es?": "Who does it?",
-    "Punkte": "Points",
-    "Von ChoreOps freigegeben: {points} Punkte für {user}": "Approved in ChoreOps: {points} points for {user}",
-    "Bei ChoreOps für {user}: {points} Punkte": "At ChoreOps for {user}: {points} points",
-    "Map-Tabs": "Map tabs",
-    "Map": "Map",
-    "Nur für mich": "Only for me",
-    "Noch einmal tippen: Tab bearbeiten": "Tap again: edit tab",
-    "Ansicht als Tab speichern": "Save view as tab",
-    "Im eigenen Tab öffnen: {name}": "Open in its own tab: {name}",
-    "In eigenen Tab auslagern": "Move to its own tab",
-    "Der Zweig dieses Tabs ist nicht mehr da, die ganze Liste wird gezeigt.": "The branch of this tab is gone, the whole list is shown.",
-    "Der Tab konnte nicht gespeichert werden.": "The tab could not be saved.",
-    "Zweig": "Branch",
-    "Zweig liegt jetzt im Tab „{name}“": "Branch now lives in the tab “{name}”",
-    "📑 Tab bearbeiten": "📑 Edit tab",
-    "📑 Ansicht als Tab speichern": "📑 Save view as tab",
-    "Symbol": "Icon",
-    "Aktuelle Ansicht übernehmen": "Use the current view",
-    "Dieser Tab zeigt einen ausgelagerten Zweig. Löschst du ihn, steht der Zweig wieder ganz in der Map.": "This tab shows a branch moved out of the map. Delete it and the branch is back in the map in full.",
-    "Gespeichert werden Liste, Zweig, Filter, Ansicht und Ausschnitt. Ohne „Nur für mich“ sieht jeder im Haushalt den Tab.": "The list, branch, filter, layout and visible area are saved. Without “Only for me” everyone in the household sees the tab.",
-    "Zurück in die Map": "Back into the map",
-    "Nach links": "Move left",
-    "Nach rechts": "Move right",
-    "Tab „{name}“ gespeichert": "Tab “{name}” saved",
-    "Gespeicherte Ansichten als Tabs über der Map zeigen": "Show saved views as tabs above the map",
-    "1 Kommentar": "1 comment",
-    "{count} Kommentare": "{count} comments",
-    "Kommentar löschen": "Delete comment",
-    "Noch keine Kommentare.": "No comments yet.",
-    "🗑️ Papierkorb": "🗑️ Trash",
-    "Papierkorb: gelöschte Notizen zurückholen": "Trash: bring deleted notes back",
-    "Gelöschte Notizen bleiben {days} Tage hier, dann sind sie mit ihren Anhängen endgültig weg.": "Deleted notes stay here for {days} days, then they are gone for good with their attachments.",
-    "Der Papierkorb ist leer.": "The trash is empty.",
-    "Wiederherstellen": "Restore",
-    "Endgültig löschen": "Delete for good",
-    "Papierkorb leeren": "Empty trash",
-    "Wirklich alle {count} Notizen endgültig löschen?": "Really delete all {count} notes for good?",
-    "Ja, endgültig löschen": "Yes, delete for good",
-    "gelöscht {when}": "deleted {when}",
-    "+ {count} Unterpunkte": "+ {count} subitems",
-    "{count} Anhänge": "{count} attachments",
-    "Wiederhergestellt: {text}": "Restored: {text}",
-    "Kommentar schreiben … @Name benachrichtigt die Person": "Write a comment … @Name tells that person",
-    "Senden": "Send",
-    "Das hat nicht geklappt.": "That did not work.",
-    "Lädt …": "Loading …",
-    "💬 Kommentare": "💬 Comments",
-    "Kommentare": "Comments",
-    "Map aus Thema erzeugen": "Create map from a topic",
-    "✨ Map aus Thema erzeugen": "✨ Create map from a topic",
-    "Mit KI erzeugen": "Create with AI",
-    "Ein Thema wie „Sommerfest planen“, einen längeren Text, eine Webadresse oder ein PDF. Die KI macht daraus eine Map mit bis zu drei Ebenen, du wählst vor dem Übernehmen aus.": "A topic such as “Plan a summer party”, a longer text, a web address or a PDF. The AI turns it into a map with up to three levels, and you pick what to keep.",
-    "Thema, Text oder Webadresse": "Topic, text or web address",
-    "Home Assistant lädt die Seite und gibt ihren Text an die KI.": "Home Assistant loads the page and hands its text to the AI.",
-    "PDF wählen": "Choose PDF",
-    "Lese die Quelle, dann denkt die KI nach …": "Reading the source, then the AI thinks …",
-    "Adressen im eigenen Netz liest Brainstorm nicht.": "Brainstorm does not read addresses in your own network.",
-    "Die Seite oder Datei ließ sich nicht laden.": "The page or file could not be loaded.",
-    "Das kann Brainstorm nicht lesen. Es gehen Webseiten, Text und PDF.": "Brainstorm cannot read this. Web pages, text and PDF work.",
-    "Die Datei ist zu groß, höchstens 8 MB.": "The file is too large, 8 MB at most.",
-    "Darin steht kein lesbarer Text, etwa bei einem eingescannten PDF.": "There is no readable text in it, as in a scanned PDF.",
-    "Erzeugen": "Create",
-    "Haken weg bei allem, was du nicht willst. Unterpunkte rücken dann nach oben. Du kannst die Texte noch ändern.": "Untick whatever you do not want; its points move up. You can still change the texts.",
-    "Die KI hat keine Map geliefert.": "The AI did not return a map.",
-    "Abstimmen: Stimmen pro Person verteilen (V)": "Vote: hand out votes per person (V)",
-    "Abstimmung in {category}: noch {left} von {total} Stimmen": "Voting in {category}: {left} of {total} votes left",
-    "Abstimmung in „{category}“ beenden? Danach zeigt Brainstorm das Ergebnis, die Stimmen bleiben an den Notizen.": "End the voting in “{category}”? Brainstorm then shows the result, the votes stay on the notes.",
-    "Abstimmung läuft: {votes} Stimmen pro Person": "Voting started: {votes} votes per person",
-    "Beenden": "End",
-    "Das ging nicht.": "That did not work.",
-    "Gefällt mir": "Like",
-    "Jede Person setzt ihre Stimmen mit + an den Notizen, auch mehrere auf eine. Wer die Liste sieht, darf mitstimmen.": "Everyone places their votes with + on the notes, several on one if they like. Whoever sees the list may vote.",
-    "Liebe ich": "Love",
-    "Lustig": "Funny",
-    "Nach Stimmen sortieren": "Sort by votes",
-    "Niemand hat abgestimmt.": "Nobody voted.",
-    "Noch {left} von {total} Stimmen": "{left} of {total} votes left",
-    "Starten": "Start",
-    "Stimme geben": "Give a vote",
-    "Stimme zurücknehmen": "Take a vote back",
-    "Stimmen": "Votes",
-    "Stimmen früherer Runden löschen": "Clear the votes of earlier rounds",
-    "Stimmen pro Person": "Votes per person",
-    "Unbekannt": "Unknown",
-    "Verdeckt: jede Person sieht bis zum Ende nur ihre eigenen Stimmen": "Hidden: everyone sees only their own votes until the end",
-    "Wichtig": "Important",
-    "läuft": "running",
-    "verdeckt": "hidden",
-    "{points} Stimmen": "{points} votes",
-    "🏆 Ergebnis: {category}": "🏆 Result: {category}",
-    "🗳️ Abstimmung beenden": "🗳️ End voting",
-    "🗳️ Abstimmung starten": "🗳️ Start voting",
-    "+ Kategorie": "+ Category",
-    "Einklappen": "Fold",
-    "Kategorien ({count})": "Categories ({count})",
-    "Kategorien ein- oder ausklappen": "Fold or unfold the categories",
-    "0 Ideen": "0 ideas",
-    "0 Notizen": "0 notes",
-    "Abbrechen": "Cancel",
-    "Aktionen für Notiz": "Actions for note",
-    "Akzentfarbe:": "Accent color:",
-    "Alle": "All",
-    "Alle Benutzer": "All users",
-    "Als erledigt markieren": "Mark as done",
-    "Ansehen": "View",
-    "Aufnahme beenden": "Stop recording",
-    "Ausrücken": "Outdent",
-    "Ausrücken (zu Hauptaufgabe)": "Outdent (to main task)",
-    "Auto (Erkennen)": "Auto (detect)",
-    "Bearbeiten": "Edit",
-    "Bearbeiten von Notizen erlauben (Klick & Stift-Icon)": "Allow editing notes (click and pencil icon)",
-    "Bitte im Format {format} eingeben.": "Please use the format {format}.",
-    "Blitz-Idee tippen... (z.B. 'Garten: Baum schneiden')": "Type a quick idea... (for example 'Garden: cut the tree')",
-    "Brainstorm Hub – Visuelle Kartenkonfiguration": "Brainstorm Hub – visual card configuration",
-    "Brainstorm Logo in Toolbar anzeigen": "Show the Brainstorm logo in the toolbar",
-    "Brainstorm Mindmap – Visuelle Kartenkonfiguration": "Brainstorm Mindmap – visual card configuration",
-    "Das Mikrofon ist nicht erlaubt. Bitte im Browser freigeben.": "The microphone is not allowed. Please allow it in your browser.",
-    "Design für '{name}' anpassen": "Change the design of '{name}'",
-    "Die Spracherkennung konnte nicht starten.": "Speech recognition could not start.",
-    "Enthaltene Notizen werden automatisch in die Kategorie <em>Inbox</em> verschoben.": "Notes in it are moved to the category <em>Inbox</em> automatically.",
-    "Ergebnis": "Result",
-    "Erinnern: Zeitpunkt wählen": "Remind: choose a time",
-    "Erinnern: heute Abend": "Remind: this evening",
-    "Erinnern: morgen früh": "Remind: tomorrow morning",
-    "Erinnern: nächste Woche": "Remind: next week",
-    "Erinnert an diesem Ort": "Reminds at this place",
-    "Erinnerung": "Reminder",
-    "Erinnerung entfernen": "Remove reminder",
-    "Erledigt": "Completed",
-    "Erledigte Ideen anzeigen": "Show completed ideas",
-    "Farbmodus": "Color mode",
-    "Farbmodus-Umschalter (🎨/🌈) im Header anzeigen": "Show the color mode switch (🎨/🌈) in the header",
-    "Farbmodus-Umschalter (🎨/🌈) in Toolbar anzeigen": "Show the color mode switch (🎨/🌈) in the toolbar",
-    "Farbmodus: Bunt aktiv (Klicken für Theme-Farben)": "Color mode: multicolor on (click for theme colors)",
-    "Farbmodus: Theme-Farben aktiv (Klicken für Bunt)": "Color mode: theme colors on (click for multicolor)",
-    "Freigeben": "Share",
-    "Für andere freigegeben": "Shared with others",
-    "Für diese Person": "For this person",
-    "Gerät": "Device",
-    "Gerät: {device}": "Device: {device}",
-    "Geteilt": "Shared",
-    "Geteilt von {name}, du darfst ansehen": "Shared by {name}, you may view it",
-    "Geteilt von {name}, du darfst bearbeiten": "Shared by {name}, you may edit it",
-    "Eingetragen von {name}": "Added by {name}",
-    "Unteridee anlegen": "Add a subidea",
-    "Bring-Nachricht senden": "Send Bring! message",
-    "Anhänge:": "Attachments:",
-    "Anhänge anzeigen": "Show attachments",
-    "Anhang löschen": "Delete attachment",
-    "Keine Anhänge.": "No attachments.",
-    "Wird hochgeladen …": "Uploading …",
-    "📎 Datei anhängen": "📎 Attach file",
-    "Bilder auch per Einfügen oder Ziehen. Nach dem Erledigen bleiben Anhänge 30 Tage.": "Images can also be pasted or dropped. Attachments stay for 30 days after an idea is done.",
-    "„{name}“ löschen?": "Delete “{name}”?",
-    "Der Anhang konnte nicht gespeichert werden ({status}).": "The attachment could not be saved ({status}).",
-    "📎 Anhänge: {title}": "📎 Attachments: {title}",
-    "Schließen": "Close",
-    "In Arbeit": "In progress",
-    "In Arbeit seit {time}": "In progress since {time}",
-    "{name} arbeitet daran seit {time}": "{name} has been working on it since {time}",
-    "Als „In Arbeit“ markieren": "Mark as “in progress”",
-    "Markierung „In Arbeit“ entfernen": "Remove the “in progress” mark",
-    "Unteraufgaben einklappen": "Collapse subtasks",
-    "Batterie": "Battery",
-    "Abfallkalender": "Waste calendar",
-    "Titel:": "Title:",
-    "Beschreibung:": "Description:",
-    "Optional: Details, Links, Notizen …": "Optional: details, links, notes …",
-    "Antippen zum Auf- und Zuklappen": "Tap to expand or collapse",
-    "Unteraufgaben ausklappen": "Expand subtasks",
-    "Dringend in Bring melden": "Report as urgent in Bring!",
-    "Alle auf der Liste bekommen eine Nachricht": "Everyone on the list gets a message",
-    "Ich gehe einkaufen": "I'm going shopping",
-    "Einkauf erledigt": "Shopping done",
-    "Liste geändert": "List changed",
-    "Bring-Nachricht gesendet": "Bring! message sent",
-    "Bring-Nachricht fehlgeschlagen: {error}": "Bring! message failed: {error}",
-    "🌿 Neue Unteridee": "🌿 New subidea",
-    "Unter: {text}": "Below: {text}",
-    "Neue Unteridee …": "New subtask …",
-    "Neue Idee …": "New note …",
-    "↶ Rückgängig: {text}": "↶ Undone: {text}",
-    "↶ Rückgängig": "↶ Undone",
-    "Rückgängig ging nicht": "Could not undo",
-    "Rückgängig (Strg+Z)": "Undo (Ctrl+Z)",
-    "Gespeichert wird, was gerade auf der Map steht, ohne eingeklappte Zweige.": "The picture shows what is on the map right now, without folded branches.",
-    "SVG (Vektor)": "SVG (vector)",
-    "PNG (Bild)": "PNG (image)",
-    "Auf der Map ist nichts zum Speichern": "There is nothing on the map to save",
-    "Speichern als Bild ging nicht": "Could not save the picture",
-    "Schaltfläche zum Speichern als Bild (🖼️) anzeigen": "Show the button to save as a picture (🖼️)",
-    "Vorlage für das Aussehen": "Template for the look",
-    "Standard: Karten, Kurven, Kategoriefarben": "Standard: cards, curves, category colors",
-    "Klar: Rechtecke, eckige Linien": "Clean: rectangles, angled lines",
-    "Skizze: Kapseln, gestrichelt, Pastell": "Sketch: pills, dashed, pastel",
-    "Neon: dunkel und leuchtend": "Neon: dark and glowing",
-    "Form der Notizen": "Shape of the notes",
-    "Wie die Vorlage": "As in the template",
-    "Karte": "Card",
-    "Wolke": "Cloud",
-    "Sprechblase": "Speech bubble",
-    "Gedankenblase": "Thought bubble",
-    "Ellipse": "Ellipse",
-    "Sechseck": "Hexagon",
-    "Notizzettel": "Note slip",
-    "Unterstrichen": "Underlined",
-    "Sprachnotizen als Sprechblase zeigen": "Show voice notes as speech bubbles",
-    "Automatisch": "Automatic",
-    "Form auf der Mindmap:": "Shape on the mind map:",
-    "Automatisch: Sprachnotizen als Sprechblase, sonst die Form der Map.": "Automatic: voice notes as speech bubbles, otherwise the shape of the map.",
-    "Kapsel": "Pill",
-    "Rechteck": "Rectangle",
-    "Linien": "Lines",
-    "Kurve": "Curve",
-    "Gerade": "Straight",
-    "Eckig": "Angled",
-    "Gestrichelt": "Dashed",
-    "Farbschema": "Color scheme",
-    "Kategoriefarben": "Category colors",
-    "Pastell": "Pastel",
-    "Einfarbig": "Single color",
-    "Neon": "Neon",
-    "Zweig aufklappen": "Unfold branch",
-    "Zweig einklappen": "Fold branch",
-    "Ordnen": "Arrange",
-    "🪄 Map neu ordnen?": "🪄 Arrange the map again?",
-    "{count} von Hand verschobene Notizen kommen wieder an ihren automatischen Platz, auf allen Geräten.": "{count} notes you placed by hand go back to their automatic place, on every device.",
-    "Neu ordnen: von Hand verschobene Notizen wieder automatisch platzieren": "Arrange again: place notes you moved by hand automatically",
-    "Halten & Ziehen zum Sortieren oder Unteraufgabe zuordnen": "Hold and drag to sort or to make a subtask",
-    "Handy": "Phone",
-    "Heute {clock}": "Today {clock}",
-    "Hinzufügen": "Add",
-    "Höhe der Mindmap (z.B. 600px, 75vh, calc(100vh - 32px))": "Height of the mindmap (for example 600px, 75vh, calc(100vh - 32px))",
-    "Ich höre zu … Zum Beenden nochmal tippen.": "Listening … Tap again to stop.",
-    "Icon (Home Assistant / MDI):": "Icon (Home Assistant / MDI):",
-    "Idee": "idea",
-    "Idee / Gedanke:": "Idea / thought:",
-    "Idee erfassen": "Capture idea",
-    "Idee sprechen": "Speak an idea",
-    "Ideen": "ideas",
-    "Interaktive Mindmap-Darstellung für deine Brainstorm Hub Notizen und Ideen.": "Interactive mindmap of your Brainstorm Hub notes and ideas.",
-    "Kartentitel": "Card title",
-    "Kategorie": "Category",
-    "Kategorie '{name}' löschen": "Delete category '{name}'",
-    "Kategorie erstellen": "Create category",
-    "Kategorie wählen:": "Choose a category:",
-    "Kategorie ändern": "Change category",
-    "Kategorie-Leiste (Filter-Pills) anzeigen": "Show the category bar (filter pills)",
-    "Kategorie:": "Category:",
-    "Kategorien ohne Notizen (0) ausblenden": "Hide categories without notes (0)",
-    "Kategoriename...": "Category name...",
-    "Keine Freigabe": "Not shared",
-    "Keine Ideen in der Kategorie \"{category}\".": "No ideas in the category \"{category}\".",
-    "Keine aktiven Notizen in dieser Kategorie.<br>Klicke unten links auf \"+ Idee\", um eine hinzuzufügen.": "No active notes in this category.<br>Click \"+ Idea\" at the bottom left to add one.",
-    "Keine erledigten Ideen vorhanden.": "No completed ideas yet.",
-    "Klicken zum Bearbeiten": "Click to edit",
-    "Klicken zum Bearbeiten (Lange drücken für Kontextmenü)": "Click to edit (long press for the menu)",
-    "Kompakte Zeilenhöhe (mehr Aufgaben auf einen Blick)": "Compact rows (more tasks at a glance)",
-    "Last Alexa Entität": "Last Alexa entity",
-    "Last Alexa Entität (Echo / Sensor)": "Last Alexa entity (Echo / sensor)",
-    "Leuchtende Glühbirne im Zentrum als Wasserzeichen anzeigen": "Show the glowing bulb in the center as a watermark",
-    "Logo im Header anzeigen": "Show the logo in the header",
-    "Löschen": "Delete",
-    "Löschen von Notizen erlauben (✕-Schaltfläche)": "Allow deleting notes (✕ button)",
-    "Maximale Notizenanzahl (0 = Unbegrenzt)": "Maximum number of notes (0 = unlimited)",
-    "Meine": "Mine",
-    "Mikrofon im Schnelleingabe-Feld anzeigen (nur über HTTPS)": "Show the microphone in the quick input (HTTPS only)",
-    "Mindmap als Layer öffnen": "Open mindmap as a layer",
-    "Mindmap schließen (ESC)": "Close mindmap (ESC)",
-    "Mindmap-Schaltfläche (🧠) im Header anzeigen": "Show the mindmap button (🧠) in the header",
-    "Mindmap-Titel": "Mindmap title",
-    "Mit mir geteilt": "Shared with me",
-    "Moderne Schnellerfassung und Themen-Filter für Brainstorm Hub": "Modern quick capture and topic filters for Brainstorm Hub",
-    "Morgen {clock}": "Tomorrow {clock}",
-    "Möchtest du die Kategorie <strong>\"{name}\"</strong> wirklich löschen?": "Do you really want to delete the category <strong>\"{name}\"</strong>?",
-    "Möchtest du diese Notiz wirklich unwiderruflich aus Brainstorm entfernen?": "Do you really want to remove this note from Brainstorm for good?",
-    "Nach oben verschieben": "Move up",
-    "Nach unten verschieben": "Move down",
-    "Name der neuen Kategorie:": "Name of the new category:",
-    "Neue Idee": "New idea",
-    "Neue Kategorie erstellen": "Create a new category",
-    "Neue Notiz-Schaltfläche (+ Idee) anzeigen": "Show the new note button (+ Idea)",
-    "Nicht geändert: {items}": "Not changed: {items}",
-    "Nicht ändern": "Do not change",
-    "Notiz": "Note",
-    "Notiz bearbeiten": "Edit note",
-    "Notiz in \"{category}\" verfassen...": "Write a note in \"{category}\"...",
-    "Notiz löschen": "Delete note",
-    "Obere Werkzeugleiste (Titel & Filter-Pills) anzeigen": "Show the top toolbar (title and filter pills)",
-    "Oder neue Kategorie anlegen:": "Or create a new category:",
-    "Original gesprochen:": "Originally spoken:",
-    "Priorität festlegen": "Set priority",
-    "Priorität:": "Priority:",
-    "Priorität: 🔥 Dringend (Klicken zum Umschalten)": "Priority: 🔥 Urgent (click to change)",
-    "Priorität: 🔴 Hoch (Klicken zum Umschalten)": "Priority: 🔴 High (click to change)",
-    "Priorität: 🟡 Mittel (Klicken zum Umschalten)": "Priority: 🟡 Medium (click to change)",
-    "Priorität: 🟢 Niedrig (Klicken zum Umschalten)": "Priority: 🟢 Low (click to change)",
-    "Punktraster im Hintergrund anzeigen": "Show the dot grid in the background",
-    "Quelle": "Source",
-    "Quelle: {name}": "Source: {name}",
-    "Quelle: {name} • Gerät: {device}": "Source: {name} • Device: {device}",
-    "Quellen-Icons anzeigen (Alexa, Assist, Handy, Dashboard)": "Show source icons (Alexa, Assist, phone, dashboard)",
-    "Relative Zeitangaben anzeigen (z.B. 'vor 5 Min.')": "Show relative times (for example '5 min ago')",
-    "Schließen (ESC)": "Close (ESC)",
-    "Schnelleingabe-Feld für neue Notizen anzeigen": "Show the quick input for new notes",
-    "Sensor-Entität": "Sensor entity",
-    "Speichern": "Save",
-    "Sprache": "Voice",
-    "Standard-Farbmodus": "Default color mode",
-    "Standard-Filterkategorie beim Öffnen": "Category selected when opening",
-    "Standard-Kategorie im Fokus": "Category in focus by default",
-    "Titel": "Title",
-    "Unter vorherige Aufgabe einrücken": "Indent under the previous task",
-    "Unteraufgabe": "Subtask",
-    "Unteraufgabe einrücken": "Indent as a subtask",
-    "Vergrößern": "Zoom in",
-    "Verkleinern": "Zoom out",
-    "Verschieben": "Move",
-    "Vollbild beenden": "Leave full screen",
-    "Vollbild umschalten (ESC zum Beenden)": "Toggle full screen (ESC to leave)",
-    "Vollbild-Schaltfläche (⛶) anzeigen": "Show the full screen button (⛶)",
-    "Wann soll Brainstorm erinnern? ({format})": "When should Brainstorm remind you? ({format})",
-    "Was möchtest du festhalten?...": "What do you want to keep?...",
-    "Wieder als aktiv markieren": "Mark as active again",
-    "Wieder zur Hauptaufgabe machen": "Make it a main task again",
-    "Zentrieren / Anordnen": "Center / arrange",
-    "Ziel-Kategorie auswählen": "Choose a target category",
-    "Zoom- & Zentrieren-Schaltflächen anzeigen": "Show the zoom and center buttons",
-    "Zuhause": "Home",
-    "Zuletzt aktive Alexa (Last Alexa) anzeigen": "Show last active Alexa",
-    "Zuletzt aktive Alexa: {name} (Klicken für Details)": "Last active Alexa: {name} (click for details)",
-    "Zurücksetzen": "Reset",
-    "Zähler-Badge im Header anzeigen": "Show the counter badge in the header",
-    "gerade eben": "just now",
-    "vor {count} Min.": "{count} min ago",
-    "vor {count} Std.": "{count} h ago",
-    "vor {count}h": "{count}h ago",
-    "vor {count}m": "{count}m ago",
-    "z. B. Smart Home, Finanzen, Einkaufen...": "For example Smart Home, Finances, Shopping...",
-    "z. B. mdi:home-automation": "For example mdi:home-automation",
-    "{count} Ideen": "Ideas: {count}",
-    "{active} aktiv • {done} erledigt": "{active} active • {done} completed",
-    "{count} ausgewählt": "{count} selected",
-    "{count} fremde Einträge bleiben erhalten.": "Entries of other people that stay: {count}",
-    "{count} fremde Einträge werden ausgelassen.": "Entries of other people that are skipped: {count}",
-    "Überfällig": "Overdue",
-    "Übergeordnete Aufgabe:": "Parent task:",
-    "Erinnern auf:": "Remind on:",
-    "Ohne Auswahl gelten die Einstellungen der Erinnerungen.": "Without a choice, the reminder settings apply.",
-    "Ohne Uhrzeit erinnert Brainstorm um 9:00.": "Without a time, Brainstorm reminds you at 9:00.",
-    "Termin:": "Due:",
-    "Wie in den Einstellungen": "As in the settings",
-    "Termin entfernen": "Remove due date",
-    "Übernehmen": "Use it",
-    "— Keine (Hauptaufgabe) —": "— None (main task) —",
-    "☑️ Auswählen": "☑️ Select",
-    "⚠️ Bitte gib einen Kategorienamen ein.": "⚠️ Please enter a category name.",
-    "⚠️ Der Text darf nicht leer sein.": "⚠️ The text must not be empty.",
-    "⚠️ Die Kategorie \"{name}\" existiert bereits.": "⚠️ The category \"{name}\" already exists.",
-    "✏️ Notiz bearbeiten": "✏️ Edit note",
-    "✓ Erledigen": "✓ Complete",
-    "✨ Noch keine aktiven Ideen. Tippe oben eine Idee ein oder sprich mit Alexa!": "✨ No active ideas yet. Type one above or talk to Alexa!",
-    "➕ Erstellen": "➕ Create",
-    "➕ Neue Kategorie": "➕ New category",
-    "🌈 Bunt (Multicolor)": "🌈 Multicolor",
-    "🌈 Bunt (Multicolor-Kategoriefarben)": "🌈 Multicolor (category colors)",
-    "🌟 Alle Kategorien (Gesamtübersicht)": "🌟 All categories (overview)",
-    "🌟 Alle Kategorien (Standard)": "🌟 All categories (default)",
-    "🎨 Design für „{name}“": "🎨 Design of “{name}”",
-    "🎨 Theme-Farben": "🎨 Theme colors",
-    "🎨 Theme-Farben (Dynamisch nach Home Assistant Theme)": "🎨 Theme colors (follow the Home Assistant theme)",
-    "🏷️ Kategorie auswählen": "🏷️ Choose a category",
-    "🏷️ Verschieben": "🏷️ Move",
-    "🏷️ {count} Einträge verschieben": "🏷️ Move entries: {count}",
-    "👥 Freigeben": "👥 Share",
-    "👥 {category} freigeben": "👥 Share {category}",
-    "👥 {count} Einträge freigeben": "👥 Share entries: {count}",
-    "💡 Neue Idee erfassen": "💡 Capture a new idea",
-    "🔥 Dringend": "🔥 Urgent",
-    "🔴 Hoch": "🔴 High",
-    "🗑️ Kategorie löschen?": "🗑️ Delete category?",
-    "🗑️ Löschen": "🗑️ Delete",
-    "🗑️ Notiz löschen?": "🗑️ Delete note?",
-    "🗑️ {count} Einträge löschen?": "🗑️ Delete entries: {count}?",
-    "🟡 Mittel": "🟡 Medium",
-    "🟢 Niedrig": "🟢 Low",
-    "Abhaken": "Done",
-    "Alle abhaken": "Mark all as done",
-    "Auswahl": "Selection",
-    "Auswahl aufheben (ESC)": "Clear selection (ESC)",
-    "Auswählen: Rahmen um mehrere Notizen ziehen (oder Umschalt+Ziehen)": "Select: drag a frame around several notes (or Shift+drag)",
-    "Möchtest du diese Notizen wirklich aus Brainstorm entfernen?": "Do you really want to remove these notes from Brainstorm?",
-    "Rahmen ziehen oder Notizen antippen": "Drag a frame or tap notes",
-    "{count} Notizen": "{count} notes",
-    "{count} Notizen erledigt": "{count} notes done",
-    "{count} Notizen gelöscht": "{count} notes deleted",
-    "🗑️ {count} Notizen löschen?": "🗑️ Delete {count} notes?",
-    "… und {count} weitere": "… and {count} more",
-    "Unteraufgaben von der KI vorschlagen lassen": "Let the AI suggest subtasks",
-    "✨ Unteraufgaben vorschlagen": "✨ Suggest subtasks",
-    "Die KI denkt nach …": "The AI is thinking …",
-    "Nochmal versuchen": "Try again",
-    "Haken weg bei allem, was du nicht willst. Du kannst die Texte noch ändern.": "Untick what you do not want. You can still change the texts.",
-    "Neue Vorschläge": "New suggestions",
-    "{count} übernehmen": "Add {count}",
-    "{count} Unteraufgaben angelegt": "{count} subtasks added",
-    "{count} Unteraufgaben": "{count} subtasks",
-    "Die KI hat keine Unteraufgaben geliefert.": "The AI gave no subtasks.",
-    "Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal.": "The AI cannot be reached right now. Try again in a moment.",
-    "Wähle zuerst eine KI-Aufgaben-Entität unter Brainstorm Hub ➔ Konfigurieren ➔ KI.": "First choose an AI task entity under Brainstorm Hub ➔ Configure ➔ AI.",
-    "Du darfst diese Notiz nicht ändern.": "You may not change this note.",
-    "Suchen und filtern (/)": "Search and filter (/)",
-    "Suchen … (#tag)": "Search … (#tag)",
-    "Suchen": "Search",
-    "Filter zurücksetzen und schließen (ESC)": "Clear the filter and close (ESC)",
-    "Überfällig": "Overdue",
-    "Termin ist vorbei": "The due date has passed",
-    "7 Tage": "7 days",
-    "Termin in den nächsten 7 Tagen": "Due in the next 7 days",
-    "Als „In Arbeit“ markiert": "Marked as “in progress”",
-    "Nur Notizen mit #{tag}": "Only notes with #{tag}",
-    "{hits} von {total}": "{hits} of {total}",
-    "{index}/{hits} von {total}": "{index}/{hits} of {total}",
-    "Suche und Filter (🔍) anzeigen": "Show search and filter (🔍)",
-    "Frage": "Question",
-    "Achtung": "Warning",
-    "Geld": "Money",
-    "Stern": "Star",
-    "Flagge": "Flag",
-    "Haken": "Check",
-    "Blockiert": "Blocked",
-    "Wartet": "Waiting",
-    "Herz": "Heart",
-    "{done} von {total} Unteraufgaben erledigt, {percent} % geschafft": "{done} of {total} subtasks done, {percent} % complete",
-    "Fortschritt {percent} % (antippen für den nächsten Schritt)": "Progress {percent} % (tap for the next step)",
-    "Nur Notizen mit {marker}": "Only notes with {marker}",
-    "Marker:": "Markers:",
-    "Fortschritt:": "Progress:",
-    "Kommt aus den Unteraufgaben: {done} von {total} erledigt, {percent} %.": "Comes from the subtasks: {done} of {total} done, {percent} %.",
-    "Alle Ebenen": "All levels",
-    "Ebenen bis {level}": "Levels up to {level}",
-    "Ganze Map zeigen (Umschalt+F4)": "Show the whole map (Shift+F4)",
-    "Eine Ebene zurück (Umschalt+F4)": "One level up (Shift+F4)",
-    "Nur diesen Zweig zeigen (F4)": "Show only this branch (F4)",
-    "Ebenen zeigen: 1, 2, 3 oder alle (Tasten 1–9, 0 = alle)": "Show levels: 1, 2, 3 or all (keys 1–9, 0 = all)",
-    "Fokus": "Focus",
-    "Beschriftung:": "Label:",
-    "Callout": "Callout",
-    "Callout:": "Callout:",
-    "Die Verbindung konnte nicht gespeichert werden.": "The link could not be saved.",
-    "Die zwei ausgewählten Notizen verbinden": "Link the two selected notes",
-    "Höchstens 20 Verbindungen pro Notiz.": "At most 20 links per note.",
-    "Mit einer anderen Notiz verbinden (L)": "Link to another note (L)",
-    "Name des Rahmens:": "Frame name:",
-    "Notizen mit demselben Namen teilen sich einen Rahmen.": "Notes with the same name share one frame.",
-    "Optional: Name eines Rahmens": "Optional: name of a frame",
-    "Optional: kurze Anmerkung in einer Sprechblase": "Optional: short remark in a speech bubble",
-    "Rahmen": "Frame",
-    "Rahmen bearbeiten": "Edit frame",
-    "Rahmen entfernen": "Remove frame",
-    "Rahmen um die Auswahl legen": "Put a frame around the selection",
-    "Rahmen:": "Frame:",
-    "Verbinden": "Link",
-    "Verbindung bearbeiten": "Edit link",
-    "Verbindung löschen": "Delete link",
-    "Verbunden. Die Linie antippen, um sie zu beschriften.": "Linked. Tap the line to label it.",
-    "Wartet auf: {names}": "Waiting for: {names}",
-    "Ziel-Notiz antippen … (Esc bricht ab)": "Tap the target note … (Esc cancels)",
-    "z. B. Phase 1, Später, Erdgeschoss": "e.g. Phase 1, Later, Ground floor",
-    "z. B. gehört zu, braucht, siehe auch": "e.g. belongs to, needs, see also",
-    "„{from}“ blockiert „{to}“: das Ziel wartet, bis die erste Notiz erledigt ist": "“{from}” blocks “{to}”: the target waits until the first note is done",
-    "▢ Rahmen bearbeiten": "▢ Edit frame",
-    "▢ Rahmen um {count} Notizen": "▢ Frame around {count} notes",
-    "🔗 Verbindung": "🔗 Link",
-    "1, 1.1, 1.2": "1, 1.1, 1.2",
-    "A → Z": "A → Z",
-    "Die Reihenfolge gilt in beiden Karten. ↶ macht es rückgängig.": "The order applies to both cards. ↶ undoes it.",
-    "Fälligkeit": "Due date",
-    "I, II, III": "I, II, III",
-    "Keine": "None",
-    "Liste sortieren": "Sort list",
-    "Manuell": "Manual",
-    "Neueste zuerst": "Newest first",
-    "Nichts zu sortieren.": "Nothing to sort.",
-    "Priorität": "Priority",
-    "Sortieren hat nicht geklappt.": "Sorting did not work.",
-    "Sortiert sofort, ↶ macht es rückgängig.": "Sorts right away, ↶ undoes it.",
-    "Sortiert.": "Sorted.",
-    "Sortiert. 🪄 ordnet die Map passend neu.": "Sorted. 🪄 arranges the map to match.",
-    "Unterpunkte nummerieren:": "Number the subtasks:",
-    "Unterpunkte sortieren:": "Sort the subtasks:",
-    "Z → A": "Z → A",
-    "a, b, c": "a, b, c",
-    "Älteste zuerst": "Oldest first",
-    "↕ Hauptnotizen sortieren": "↕ Sort the main notes",
-    "↕ Unterpunkte von „{text}“ sortieren": "↕ Sort the subtasks of “{text}”",
-    "Alle Notizen dieser Map, auch eingeklappte, für andere Mindmap- und Gliederungsprogramme.": "All notes of this map, folded ones too, for other mind map and outline apps.",
-    "Als Bild:": "As a picture:",
-    "Als Gliederung:": "As an outline:",
-    "Datei wählen": "Choose a file",
-    "Die Datei ist zu groß (höchstens 200 KB).": "The file is too big (200 KB at most).",
-    "Eine Zeile pro Notiz, Unterpunkte eingerückt oder als Markdown-Liste. Oder eine Datei wählen.": "One line per note, subtasks indented or as a Markdown list. Or choose a file.",
-    "Einfügen": "Insert",
-    "Einfügen hat nicht geklappt.": "Inserting did not work.",
-    "FreeMind (.mm)": "FreeMind (.mm)",
-    "Gliederung einfügen:": "Insert an outline:",
-    "Landet als Hauptnotizen in „{category}“.": "Goes in as main notes of “{category}”.",
-    "Landet in der Standardkategorie.": "Goes into the default category.",
-    "Landet unter „{text}“.": "Goes below “{text}”.",
-    "Map speichern oder Gliederung einfügen": "Save the map or insert an outline",
-    "Markdown": "Markdown",
-    "OPML": "OPML",
-    "{count} Notizen eingefügt.": "{count} notes inserted.",
-    "🖼️ Map speichern und einfügen": "🖼️ Save and insert",
-    "Brainstorm: schnell viele Ideen sammeln (B)": "Brainstorm: collect many ideas fast (B)",
-    "Die Idee konnte nicht gespeichert werden.": "The idea could not be saved.",
-    "Fertig": "Done",
-    "Einsteiger": "Beginner",
-    "Normal": "Normal",
-    "Profi": "Pro",
-    "Mehr Felder …": "More fields …",
-    "Bedienstufe dieser Karte": "Operating level of this card",
-    "Knöpfe in den Zeilen": "Buttons in the rows",
-    "Automatisch: Handy ⋯, Maus beim Darüberfahren": "Automatic: ⋯ on phones, on hover with a mouse",
-    "Immer alle Knöpfe zeigen": "Always show all buttons",
-    "Immer nur ⋯": "Always only ⋯",
-    "Aktionen": "Actions",
-    "Idee eintippen und Enter …": "Type an idea and press Enter …",
-    "Ideen landen in der passenden Kategorie.": "Ideas go into the matching category.",
-    "Ideen landen in „{category}“.": "Ideas go into “{category}”.",
-    "Ideen landen unter „{text}“.": "Ideas go below “{text}”.",
-    "Nicht bewerten, nur sammeln: Enter speichert und das Feld ist sofort wieder frei.": "Do not judge, just collect: Enter saves and the field is free again at once.",
-    "Sammeln": "Collect",
-    "Wieder löschen": "Delete again",
-    "Zeit!": "Time!",
-    "{count} Ideen gesammelt": "{count} ideas collected",
-    "{count} Ideen gesammelt. 🪄 ordnet die Map neu, ↶ nimmt alle heraus.": "{count} ideas collected. 🪄 arranges the map, ↶ takes them all out.",
-    "{minutes} Min.": "{minutes} min",
-    "⚡ Brainstorm": "⚡ Brainstorm",
-    "Ansicht wählen": "Choose a view",
-    "Übersicht ein- oder ausblenden (M)": "Show or hide the overview (M)",
-    "Übersicht: tippen oder ziehen, um dorthin zu springen": "Overview: tap or drag to jump there",
-    "Übersicht (Minimap) anzeigen": "Show the overview (minimap)",
-    "Diese Woche": "This week",
-    "Eisenhower-Matrix": "Eisenhower matrix",
-    "Fällig in den nächsten drei Tagen bleibt dringend, ändere dafür das Datum": "Due within three days stays urgent, change the date for that",
-    "Heute": "Today",
-    "Hierher ziehen zum Abhaken": "Drag here to tick off",
-    "In Kanban, Zeitleiste und Matrix ändert das Ziehen in eine andere Spalte Status, Fälligkeit oder Priorität.": "On Kanban, timeline and matrix, dragging a note to another column changes its state, due date or priority.",
-    "Kanban nach Status": "Kanban by state",
-    "Morgen": "Tomorrow",
-    "Ohne Datum": "No date",
-    "Später": "Later",
-    "Zeitleiste nach Fälligkeit": "Timeline by due date",
-    "Überfällig ergibt sich aus dem Datum": "Overdue follows from the date",
-    "„Wartet“ ergibt sich aus blockierenden Verbindungen": "“Waiting” follows from blocking links",
-    "⚠️ Überfällig": "⚠️ Overdue",
-    "⛔ Wartet": "⛔ Waiting",
-    "✅ Erledigt": "✅ Done",
-    "👥 Abgeben": "👥 Delegate",
-    "📅 Einplanen": "📅 Schedule",
-    "📝 Offen": "📝 Open",
-    "🔥 Sofort erledigen": "🔥 Do now",
-    "🔧 In Arbeit": "🔧 In progress",
-    "🗑️ Später oder gar nicht": "🗑️ Later or never",
-    "Gliederung": "Outline",
-    "↶ Sortieren rückgängig": "↶ Undo sorting",
-    "Jeden Tag": "Every day",
-    "Jeden Werktag (Mo–Fr)": "Every weekday (Mon–Fri)",
-    "Jede Woche": "Every week",
-    "Alle 2 Wochen": "Every 2 weeks",
-    "Jeden Monat": "Every month",
-    "Jedes Jahr": "Every year",
-    "Nicht wiederholen": "Do not repeat",
-    "Zuständig: {mode}": "Assigned: {mode}",
-    "Morgens": "Morning",
-    "Tagsüber": "During the day",
-    "Abends": "Evening",
-    "Nicht für heute": "Not for today",
-    "Mein Tag: {part}": "My day: {part}",
-    "Mein Tag:": "My day:",
-    "Gewohnheit: {streak} Tage in Folge, beste Serie {best}. Antippen zeigt den Kalender.": "Habit: {streak} days in a row, best streak {best}. Tap to see the calendar.",
-    "🔥 Gewohnheit: jeden Tag abhaken, mit Serie": "🔥 Habit: tick off every day, with a streak",
-    "Serie: {count}": "Streak: {count}",
-    "Beste Serie: {count}": "Best streak: {count}",
-    "Erledigt gesamt: {count}": "Done in total: {count}",
-    "Tippe auf einen Tag, um ihn nachzutragen oder zu entfernen.": "Tap a day to add or remove it.",
-    "Heute erledigt – nochmal tippen nimmt es zurück": "Done today – tap again to take it back",
-    "Für heute abhaken, die Gewohnheit bleibt": "Tick off for today, the habit stays",
-    "🔥 Kalender": "🔥 Calendar",
-    "Einfach drauflos reden oder tippen, auch mehrere Aufgaben auf einmal, mit Termin und wer sie übernimmt. Die KI macht daraus einzelne Notizen, die du vor dem Anlegen prüfst.": "Just talk or type away, several tasks at once too, with a date and who takes them. The AI turns it into single notes that you check before they are created.",
-    "z. B. Morgen um zehn den Klempner anrufen, Anna kauft am Freitag Milch und dann noch den Keller aufräumen": "e.g. Call the plumber tomorrow at ten, Anna buys milk on Friday and then tidy up the basement",
-    "✨ Zerlegen": "✨ Split",
-    "Zerlege …": "Splitting …",
-    "Darin habe ich keine Aufgabe gefunden.": "I found no task in it.",
-    "Niemand": "Nobody",
-    "So hat die KI es verstanden. Ändere, was nicht passt, und wähle ab, was nicht angelegt werden soll.": "This is how the AI understood it. Change what does not fit and untick what should not be created.",
-    "Ohne KI Satz für Satz zerlegt. Ändere, was nicht passt, und wähle ab, was nicht angelegt werden soll.": "Split sentence by sentence without the AI. Change what does not fit and untick what should not be created.",
-    "Anlegen": "Create",
-    "Aufgabe": "Task",
-    "Datum": "Date",
-    "Uhrzeit": "Time",
-    "Zuständig": "Assignee",
-    "{count} anlegen": "Create {count}",
-    "🗣️ Frei reden": "🗣️ Talk freely",
-    "Frei reden": "Talk freely",
-    "Frei reden: mehrere Aufgaben auf einmal sagen oder tippen, die KI zerlegt sie": "Talk freely: say or type several tasks at once, the AI splits them",
-    "Aus „Mein Tag“ nehmen": "Take out of My day",
-    "Für heute vornehmen": "Pick for today",
-    "☀️ Mein Tag": "☀️ My day",
-    "Nur Notizen, die du dir für heute vorgenommen hast": "Only notes you picked for today",
-    "Für heute vornehmen: morgens, tagsüber oder abends. Gilt nur heute und kommt ins Briefing.": "Pick it for today: morning, during the day or evening. Counts only today and goes into the briefing.",
-    "Nächste Woche": "Next week",
-    "Nur für dich": "Only for you",
-    "{count} Notizen · kommt nach {category}": "{count} notes · goes to {category}",
-    "Frische Kopie anlegen, alles offen": "Create a fresh copy, everything open",
-    "Vorlage löschen": "Delete template",
-    "Eine Notiz mit Unteraufgaben, die immer wieder gebraucht wird, z. B. eine Packliste. Speichern geht im Menü einer Notiz mit „Als Vorlage speichern“, gesprochen legt „Packliste Urlaub anlegen“ sie an.": "A note with subtasks you need again and again, such as a packing list. Save one from the menu of a note with \"Save as template\"; spoken, \"create packing list holiday\" creates it.",
-    "Noch keine Vorlagen.": "No templates yet.",
-    "„{name}“ angelegt.": "\"{name}\" created.",
-    "Vorlage „{name}“ löschen? Daraus angelegte Notizen bleiben.": "Delete the template \"{name}\"? Notes created from it stay.",
-    "Name der Vorlage:": "Name of the template:",
-    "Als Vorlage „{name}“ gespeichert. Anlegen geht über 📋 Vorlagen.": "Saved as the template \"{name}\". Create it from 📋 Templates.",
-    "📋 Als Vorlage speichern": "📋 Save as template",
-    "📋 Vorlagen": "📋 Templates",
-    "Eigene Vorlagen: Notizen mit Unteraufgaben immer wieder anlegen": "Your templates: create notes with subtasks again and again",
-    "Zurückholen": "Bring back now",
-    "Zurückstellen: {when}": "Put off: {when}",
-    "Zurückstellen: Tag wählen": "Put off: pick a day",
-    "Bis wann zurückstellen? ({format})": "Put off until when? ({format})",
-    "TT.MM.JJJJ": "YYYY-MM-DD",
-    "Bitte einen Tag in der Zukunft eingeben, z. B. {example}.": "Please enter a day ahead, for example {example}.",
-    "1.3.": "2027-03-01",
-    "💤 Zurückgestellte ausblenden": "💤 Hide put-off notes",
-    "💤 {count} zurückgestellt": "💤 {count} put off",
-    "Notizen, die erst später dran sind. Sie zählen nicht und kommen an ihrem Tag wieder nach oben.": "Notes that are due later. They do not count and come back to the top on their day.",
-    "Nächsten Monat": "Next month",
-    "Bis zum Frühling": "Until spring",
-    "Zurückgestellt bis {day}: zählt nicht und kommt dann wieder nach oben": "Put off until {day}: does not count and comes back to the top then",
-    "💤 Zurückstellen bis": "💤 Put off until",
-    "Bis zu diesem Tag ausgeblendet, zählt nicht und wird nicht vorgelesen. Leer holt die Notiz zurück.": "Hidden until this day, not counted and not read out. Empty brings the note back.",
-    "Reihum": "Taking turns",
-    "Wer am wenigsten erledigt hat": "Whoever did the least",
-    "Zufällig": "At random",
-    "Zuständig im Wechsel:": "Changing assignee:",
-    "Nicht wechseln": "Do not change",
-    "Abgehakt geht die nächste Runde an die nächste Person. Wähle mindestens zwei.": "Once ticked off, the next round goes to the next person. Choose at least two.",
-    "⚠️ Für den Wechsel mindestens zwei Personen wählen oder „Nicht wechseln“ einstellen.": "⚠️ Choose at least two people for the rotation, or set it to “Do not change”.",
-    "Wiederholt sich: {rule}": "Repeats: {rule}",
-    "Wiederholen:": "Repeat:",
-    "Abgehakt kommt die Notiz mit ihren Unteraufgaben zum nächsten Termin wieder.": "When ticked off, the note comes back with its subtasks at the next date.",
-    "Als PDF:": "As PDF:",
-    "Zum Drucken oder Weitergeben: das Bild der Map und danach alle Notizen als Gliederung mit Beschreibung.": "For printing or passing on: the picture of the map, then all notes as an outline with their descriptions.",
-    "PDF (Map und Gliederung)": "PDF (map and outline)",
-    "PDF (nur Gliederung)": "PDF (outline only)",
-    "Speichern als PDF ging nicht": "Saving as PDF did not work",
-    "Bild öffnen": "Open picture",
-    "Bilder aus den Anhängen in den Notizen zeigen": "Show pictures from the attachments in the notes",
-    "Zurück": "Back",
-    "Name": "Name",
-    "Regeln: passende Notizen färben (R)": "Rules: color fitting notes (R)",
-    "Die Regeln konnten nicht gespeichert werden.": "The rules could not be saved.",
-    "🎨 Regeln": "🎨 Rules",
-    "Regeln färben jede Notiz, die zu einem gespeicherten Filter passt, und setzen ein Zeichen daran. Die erste passende Regel gilt. Sie gelten für dich auf allen Geräten.": "Rules color every note that fits a saved filter and put a sign on it. The first rule that fits wins. They apply to you on every device.",
-    "Regel an oder aus": "Rule on or off",
-    "Regel {number}": "Rule {number}",
-    "Nach oben": "Move up",
-    "Noch keine Regeln.": "No rules yet.",
-    "Für eine neue Regel stelle zuerst in der Suche 🔍 einen Filter ein, z. B. 🔥 Dringend oder #garten, und tippe dann hier auf ＋.": "For a new rule, first set a filter in the search 🔍, e.g. 🔥 Urgent or #garden, then tap ＋ here.",
-    "Aktuellen Filter als Regel": "Current filter as a rule",
-    "🎨 Neue Regel": "🎨 New rule",
-    "🎨 Regel bearbeiten": "🎨 Edit rule",
-    "Wenn": "When",
-    "z. B. Brennt": "e.g. On fire",
-    "Farbe": "Color",
-    "Keine Farbe": "No color",
-    "Zeichen": "Sign",
-    "Kein Zeichen": "No sign",
-    "Wähle eine Farbe oder ein Zeichen.": "Pick a color or a sign.",
-    " oder ": " or ",
-    "überfällig oder in 7 Tagen fällig": "overdue or due within 7 days",
-    "überfällig": "overdue",
-    "in 7 Tagen fällig": "due within 7 days",
-    "in Arbeit": "in progress",
-    "Suchen … (#tag möglich)": "Search … (#tag works)",
-    "Notizen durchsuchen": "Search notes",
-    "Suche leeren": "Clear search",
-    "Nichts gefunden für „{query}“.": "Nothing found for “{query}”.",
-    "Suchfeld über der Liste anzeigen": "Show the search field above the list",
-    "Keine Notizen zum Präsentieren.": "No notes to present.",
-    "Präsentation beenden (Esc)": "End the presentation (Esc)",
-    "Präsentieren (P)": "Present (P)",
-    "Weiter (→ oder Leertaste)": "Next (→ or space)",
-    "Zurück (←)": "Back (←)",
-    "Überblick · {total} Notizen": "Overview · {total} notes",
-    "→ oder Leertaste: weiter · Esc: beenden": "→ or space: next · Esc: end",
-    "Als Beschreibung übernehmen": "Use as description",
-    "Ast zusammenfassen": "Summarize the branch",
-    "Die KI hat für keine lose Notiz einen passenden Platz gefunden.": "The AI found no fitting place for any loose note.",
-    "Die KI hat keine Zuordnung geliefert.": "The AI gave no suggestions.",
-    "Die KI hat keine Zusammenfassung geliefert.": "The AI gave no summary.",
-    "Du kannst den Text noch ändern.": "You can still change the text.",
-    "Haken weg bei allem, was bleiben soll, wo es ist.": "Untick everything that should stay where it is.",
-    "In dieser Kategorie gibt es keine losen Notizen.": "This category has no loose notes.",
-    "Kopieren": "Copy",
-    "Kopiert": "Copied",
-    "Neu schreiben": "Write again",
-    "Unteraufgaben vorschlagen": "Suggest subtasks",
-    "Wähle zuerst eine Kategorie.": "Pick a category first.",
-    "Zusammenfassung gespeichert": "Summary saved",
-    "{count} Notizen zugeordnet": "{count} notes sorted in",
-    "✨ KI-Hilfe": "✨ AI help",
-    "✨ Lose Ideen zuordnen": "✨ Sort in loose ideas",
-    "{name} bearbeitet „{text}“": "{name} is editing “{text}”",
-    "{name} schaut sich die Map an": "{name} is looking at the map",
-    "{name} bearbeitet diese Notiz gerade": "{name} is editing this note right now",
-    "Zeichnen": "Draw",
-    "Stift": "Pen",
-    "Pfeil": "Arrow",
-    "Kreis": "Circle",
-    "Radierer: Striche antippen": "Eraser: tap strokes",
-    "Strichstärke": "Line width",
-    "Rückgängig": "Undo",
-    "Alles löschen": "Delete all",
-    "Fertig (Esc)": "Done (Esc)",
-    "Zeichnen: Pfeile, Kreise und Skizzen auf der Map (D)": "Draw: arrows, circles and sketches on the map (D)",
-    "Zeichnen geht auf der runden Map einer einzelnen Kategorie.": "Drawing works on the round map of a single category.",
-    "Zeichnung": "Drawing",
-    "Die Map hat schon sehr viele Zeichnungen. Lösche zuerst welche.": "The map already has a lot of drawings. Delete some first.",
-    "Die Zeichnung konnte nicht gespeichert werden.": "The drawing could not be saved.",
-    "Zeichnung gelöscht. ↶ holt sie zurück.": "Drawing deleted. ↶ brings it back.",
-    "Pinnwand mit Haftzetteln": "Pinboard with sticky notes",
-    "Auf der Pinnwand bleibt jeder Zettel, wo du ihn hinziehst. Die Farbe wählst du unter ⋯, Gruppen bekommen einen Rahmen.": "On the pinboard every sticky note stays where you drag it. Pick its colour under ⋯; groups get a frame.",
-    "Der Zettel konnte nicht gespeichert werden.": "The sticky note could not be saved.",
-    "Gelb": "Yellow",
-    "Rosa": "Pink",
-    "Grün": "Green",
-    "Blau": "Blue",
-    "Lila": "Purple",
-    "Orange": "Orange",
-    "✨ Zuordnen": "✨ Sort in",
-    "✨ Themen": "✨ Themes",
-    "Aufgedeckt: {count} Ideen": "Revealed: {count} ideas",
-    "bis {time}": "until {time}",
-    "{count} Ideen anderer verdeckt": "{count} ideas of others hidden",
-    "Verdeckte Runde in {category}": "Hidden round in {category}",
-    "Mitmachen": "Join",
-    "Aufdecken": "Reveal",
-    "Verdeckte Runde läuft: Deine Ideen sieht bis zum Aufdecken nur du.": "Hidden round running: only you see your ideas until they are revealed.",
-    "Verdeckt: Jeder sieht bis zum Ende nur die eigenen Ideen": "Hidden: everyone sees only their own ideas until the end",
-    "✨ Nach Themen gruppieren": "✨ Group into themes",
-    "Zum Gruppieren braucht es mindestens vier lose Notizen ohne Unterpunkte.": "Grouping needs at least four loose notes without subtasks.",
-    "Die KI hat keine Themen geliefert.": "The AI gave no themes.",
-    "Die KI hat keine Themen gefunden, in die mehrere Notizen passen.": "The AI found no themes that several notes fit into.",
-    "Jedes Thema wird ein Oberpunkt, die Notizen kommen darunter. Haken weg bei allem, was bleiben soll, wo es ist. Die Titel kannst du ändern.": "Each theme becomes a parent note with the notes below it. Untick whatever should stay where it is. You can change the titles.",
-    "{count} Themen anlegen": "Create {count} themes",
-    "Gruppieren hat nicht geklappt.": "Grouping did not work.",
-    "{count} Themen angelegt": "{count} themes created",
-    "{count} Themen": "{count} themes",
-    "🧾 Ast zusammenfassen": "🧾 Summarize the branch",
-    "Ablauf": "Schedule",
-    "Anreise": "Getting there",
-    "Aufgaben": "Tasks",
-    "Ausflüge": "Trips",
-    "Ausmessen": "Measure",
-    "Budget": "Budget",
-    "Chancen": "Opportunities",
-    "Contra": "Con",
-    "Deko": "Decoration",
-    "Dienstag": "Tuesday",
-    "Dokumente": "Documents",
-    "Donnerstag": "Thursday",
-    "Einkauf": "Shopping",
-    "Entscheidung": "Decision",
-    "Essen und Getränke": "Food and drinks",
-    "Feier": "Party",
-    "Feier planen": "Plan a party",
-    "Freitag": "Friday",
-    "Gäste": "Guests",
-    "Handwerker": "Tradespeople",
-    "Kleidung": "Clothes",
-    "Material": "Material",
-    "Mittwoch": "Wednesday",
-    "Montag": "Monday",
-    "Musik": "Music",
-    "Offene Fragen": "Open questions",
-    "Packliste": "Packing list",
-    "Planung": "Planning",
-    "Pro": "Pro",
-    "Pro und Contra": "Pros and cons",
-    "Projekt": "Project",
-    "Projektplan": "Project plan",
-    "Raum renovieren": "Renovate a room",
-    "Reihenfolge": "Order of work",
-    "Reise": "Trip",
-    "Reise planen": "Plan a trip",
-    "Renovierung": "Renovation",
-    "Risiken": "Threats",
-    "Rückblick": "Retrospective",
-    "SWOT-Analyse": "SWOT analysis",
-    "Schwächen": "Weaknesses",
-    "Stärken": "Strengths",
-    "Technik": "Gadgets",
-    "Termine": "Dates",
-    "Test": "Testing",
-    "Umsetzung": "Doing",
-    "Unterkunft": "Accommodation",
-    "Vorlage wählen, anpassen und einfügen:": "Pick a template, adjust it and insert it:",
-    "Was lief gut": "What went well",
-    "Was lief nicht gut": "What went badly",
-    "Was wir ändern": "What we change",
-    "Werkzeug": "Tools",
-    "Woche": "Week",
-    "Wochenende": "Weekend",
-    "Wochenplan": "Week plan",
-    "Ziel": "Goal",
-    "Anordnung der Notizen": "Arrangement of the notes",
-    "Rund um die Mitte": "Around the center",
-    "Baum nach rechts": "Tree to the right",
-    "Organigramm nach unten": "Org chart downwards",
-    "Beispiele angelegt. Mit „Kurze Tour“ zeigt dir die Karte, wie es geht.": "Examples added. “Quick tour” shows you how the card works.",
-    "Beispiele anlegen": "Add examples",
-    "Beispiele entfernen": "Remove examples",
-    "Bestellen": "Order it",
-    "Die Kategorien filtern die Liste. Eine neue legst du mit ➕ an.": "The categories filter the list. Add a new one with ➕.",
-    "Die Mindmap zeigt alles als Karte, mit Baum, Kanban, Zeitleiste und Pinnwand.": "The mind map shows everything as a map, with tree, Kanban, timeline and pinboard.",
-    "Fahrradreifen aufpumpen": "Pump up the bike tyres",
-    "Geburtstagsgeschenk für Oma besorgen": "Get a birthday present for Grandma",
-    "Hier tippst du eine Idee ein. Mit „Garten: Baum schneiden“ landet sie gleich in der Kategorie Garten.": "Type an idea here. With “Garden: prune the tree” it goes straight into the Garden category.",
-    "Ideen sammeln": "Collect ideas",
-    "Kurze Tour": "Quick tour",
-    "Milch und Brot kaufen": "Buy milk and bread",
-    "Noch ist die Liste leer. Tippe oben eine Idee ein, sprich mit Alexa oder schau dir zuerst an, wie es geht.": "The list is still empty. Type an idea above, talk to Alexa, or first see how it works.",
-    "Packliste schreiben": "Write a packing list",
-    "Per Sprache geht es auch: mit Alexa, Assist oder Siri. Die Anleitungen stehen im Wiki unter Sprachsteuerung.": "You can use your voice too: with Alexa, Assist or Siri. The guides are in the wiki under Voice Control.",
-    "Tippe auf eine Notiz, um sie zu bearbeiten. Im ⋯-Menü rechts findest du Unteraufgaben, Termin und Erinnerung.": "Tap a note to edit it. The ⋯ menu on the right has subtasks, due date and reminder.",
-    "Unterkunft buchen": "Book a place to stay",
-    "Urlaub planen": "Plan the holiday",
-    "Weiter": "Next",
-    "Willkommen bei Brainstorm": "Welcome to Brainstorm",
-    "Willkommen! Tippe auf eine Notiz, um sie zu bearbeiten": "Welcome! Tap a note to edit it",
-    "Ziel aussuchen": "Pick a destination",
-    "beispiel": "example",
-    "{count} Beispiele entfernt.": "{count} examples removed.",
-    "{count} Beispiele in der Liste.": "{count} examples in the list.",
-    "Überspringen": "Skip",
-    "Dieser Teil der Karte konnte nicht geladen werden. Bitte lade die Seite neu.": "This part of the card did not load. Please reload the page.",
-    "🍳 Rezept „{title}“ mit {count} Zutaten angelegt.": "🍳 Recipe “{title}” added with {count} ingredients.",
-    "„{text}“ steht schon in {category} und wurde nach oben geholt.": "“{text}” is already in {category} and was moved to the top.",
-  },
-};
+async function loadDictionary(locale) {
+  const url = new URL(`./translations/${locale}.json`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not load Brainstorm card translations for ${locale}: ${response.status}`);
+  return response.json();
+}
 
-let language = (document.documentElement.lang || navigator.language || "en").toLowerCase();
+const [en, de, nl] = await Promise.all([
+  loadDictionary("en"),
+  loadDictionary("de").catch(() => null),
+  loadDictionary("nl").catch(() => null),
+]);
+const DICTIONARIES = { en, de, nl };
+
+let language = "en";
 
 const code = () => language.split(/[-_]/)[0];
 
 /** Follow the language of the person's Home Assistant profile. */
 export function setLanguage(hass) {
-  const next = hass && (hass.locale?.language || hass.language);
-  if (next) language = next.toLowerCase();
+  language = (hass?.locale?.language || hass?.language || "en").toLowerCase();
 }
 
-/** Return a text in the current language with its values filled in. */
-export function t(text, values) {
-  let result = text;
-  if (code() !== "de") {
-    result = DICTIONARIES[code()]?.[text] ?? DICTIONARIES.en[text] ?? text;
-  }
+/** Return a translated message with its values filled in. */
+export function t(key, values) {
+  const dictionary = DICTIONARIES[code()];
+  const fallback = Object.hasOwn(en, key) ? en[key] : key;
+  let result = dictionary && Object.hasOwn(dictionary, key) ? dictionary[key] : fallback;
   if (values) {
     for (const [name, value] of Object.entries(values)) {
       result = result.split(`{${name}}`).join(String(value));
@@ -1252,29 +277,29 @@ export const NODE_SHAPES = ["card", "cloud", "bubble", "thought", "pill", "rect"
 /** Return the name of a shape in the language of the user. */
 export function shapeLabel(shape) {
   return {
-    card: t("Karte"),
-    cloud: t("Wolke"),
-    bubble: t("Sprechblase"),
-    thought: t("Gedankenblase"),
-    pill: t("Kapsel"),
-    rect: t("Rechteck"),
-    ellipse: t("Ellipse"),
-    hexagon: t("Sechseck"),
-    note: t("Notizzettel"),
-    underline: t("Unterstrichen"),
+    card: t("card"),
+    cloud: t("cloud"),
+    bubble: t("speech_bubble"),
+    thought: t("thought_bubble"),
+    pill: t("pill"),
+    rect: t("rectangle"),
+    ellipse: t("ellipse"),
+    hexagon: t("hexagon"),
+    note: t("note_slip"),
+    underline: t("underlined"),
   }[shape];
 }
 
 /** The ways the subtasks of a note can be sorted: field, reversed, label. */
 export function sortChoices() {
   return [
-    ["text", false, t("A → Z")],
-    ["text", true, t("Z → A")],
-    ["priority", false, t("Priorität")],
-    ["due", false, t("Fälligkeit")],
-    ["created", false, t("Älteste zuerst")],
-    ["created", true, t("Neueste zuerst")],
-    ["votes", false, t("Stimmen")],
+    ["text", false, t("a_z")],
+    ["text", true, t("z_a")],
+    ["priority", false, t("sort_priority")],
+    ["due", false, t("sort_due_date")],
+    ["created", false, t("oldest_first")],
+    ["created", true, t("newest_first")],
+    ["votes", false, t("votes")],
   ];
 }
 
@@ -1303,7 +328,7 @@ export function parentOptions(ideas, id, currentParentId, category) {
     const plain = String(text || "");
     return escapeHtml(plain.length > 50 ? `${plain.slice(0, 50)}…` : plain);
   };
-  return [`<option value="">${t("— Keine (Hauptaufgabe) —")}</option>`]
+  return [`<option value="">${t("none_main_task")}</option>`]
     .concat(
       candidates.map(
         (idea) =>
@@ -1319,19 +344,19 @@ export const REPEATS = ["daily", "weekdays", "weekly", "biweekly", "monthly", "y
 /** Return the name of a repeat rule in the language of the user. */
 export function repeatLabel(rule) {
   const labels = {
-    daily: t("Jeden Tag"),
-    weekdays: t("Jeden Werktag (Mo–Fr)"),
-    weekly: t("Jede Woche"),
-    biweekly: t("Alle 2 Wochen"),
-    monthly: t("Jeden Monat"),
-    yearly: t("Jedes Jahr"),
+    daily: t("every_day"),
+    weekdays: t("every_weekday_monfri"),
+    weekly: t("every_week"),
+    biweekly: t("every_2_weeks"),
+    monthly: t("every_month"),
+    yearly: t("every_year"),
   };
   return labels[rule] || "";
 }
 
 /** The options of the repeat field in the edit dialogs. */
 export function repeatOptions(current) {
-  return [`<option value="">${t("Nicht wiederholen")}</option>`]
+  return [`<option value="">${t("do_not_repeat")}</option>`]
     .concat(REPEATS.map((rule) => `<option value="${rule}"${rule === current ? " selected" : ""}>🔁 ${repeatLabel(rule)}</option>`))
     .join("");
 }
@@ -1340,9 +365,9 @@ export function repeatOptions(current) {
 export function repeatBadge(idea) {
   const label = repeatLabel(idea && idea.repeat);
   if (!label) return "";
-  let title = t("Wiederholt sich: {rule}", { rule: label });
+  let title = t("repeats_rule", { rule: label });
   const mode = rotationLabel(idea.rotation && idea.rotation.mode);
-  if (mode) title += ` · ${t("Zuständig: {mode}", { mode })}`;
+  if (mode) title += ` · ${t("assigned_mode", { mode })}`;
   return `<span class="repeat-badge" title="${escapeHtml(title)}">🔁</span>`;
 }
 
@@ -1352,12 +377,12 @@ const MY_DAY_ICONS = { morning: "🌅", day: "☀️", evening: "🌙" };
 
 /** Return the name of a part of the day in the language of the user. */
 export function myDayLabel(part) {
-  return { morning: t("Morgens"), day: t("Tagsüber"), evening: t("Abends") }[part] || "";
+  return { morning: t("morning"), day: t("during_the_day"), evening: t("evening") }[part] || "";
 }
 
 /** The options of the "My day" field in the edit dialogs. */
 export function myDayOptions(current) {
-  return [`<option value="">${t("Nicht für heute")}</option>`]
+  return [`<option value="">${t("not_for_today")}</option>`]
     .concat(MY_DAY_PARTS.map((part) => `<option value="${part}"${part === current ? " selected" : ""}>${MY_DAY_ICONS[part]} ${myDayLabel(part)}</option>`))
     .join("");
 }
@@ -1366,9 +391,9 @@ export function myDayOptions(current) {
 export function calendarOptions(current) {
   const value = current === true ? "on" : current === false ? "off" : "";
   return [
-    ["", t("Automatisch (nur mit Uhrzeit)")],
-    ["on", t("📅 Immer eintragen")],
-    ["off", t("Nicht eintragen")],
+    ["", t("automatic_only_with_a_time")],
+    ["on", t("always_add")],
+    ["off", t("do_not_add")],
   ].map(([key, label]) => `<option value="${key}"${key === value ? " selected" : ""}>${label}</option>`).join("");
 }
 
@@ -1382,14 +407,14 @@ export function readCalendar(value, current) {
 /** A small calendar for notes that have an event in a calendar. */
 export function calendarBadge(idea) {
   if (!idea || !idea.calendar_event) return "";
-  return `<span class="repeat-badge calendar-badge" title="${escapeHtml(t("Im Kalender: {calendar}", { calendar: idea.calendar_event }))}">📅</span>`;
+  return `<span class="repeat-badge calendar-badge" title="${escapeHtml(t("in_the_calendar_calendar", { calendar: idea.calendar_event }))}">📅</span>`;
 }
 
 /** A small sun, sunrise or moon for notes picked for today. */
 export function myDayBadge(idea) {
   const part = idea && idea.my_day;
   if (!MY_DAY_ICONS[part]) return "";
-  return `<span class="repeat-badge my-day-badge" title="${escapeHtml(t("Mein Tag: {part}", { part: myDayLabel(part) }))}">${MY_DAY_ICONS[part]}</span>`;
+  return `<span class="repeat-badge my-day-badge" title="${escapeHtml(t("my_day_part", { part: myDayLabel(part) }))}">${MY_DAY_ICONS[part]}</span>`;
 }
 
 /** Sort key for "My day": morning first, evening last, the rest after. */
@@ -1404,9 +429,9 @@ export const ROTATIONS = ["turn", "fewest", "random"];
 /** Return the name of a rotation mode in the language of the user. */
 export function rotationLabel(mode) {
   const labels = {
-    turn: t("Reihum"),
-    fewest: t("Wer am wenigsten erledigt hat"),
-    random: t("Zufällig"),
+    turn: t("taking_turns"),
+    fewest: t("whoever_did_the_least"),
+    random: t("at_random"),
   };
   return labels[mode] || "";
 }
@@ -1432,9 +457,9 @@ export function rotationFields(hass, idea, prefix = "dialog") {
     .map((id) => people.find((person) => person.id === id) || { id, name: id.slice(7) })
     .concat(people.filter((person) => !chosen.has(person.id)));
   return `<div class="lvl bs-rotation" data-lvl="normal" id="bsRotation">
-    <div class="${prefix}-label">${t("Zuständig im Wechsel:")}</div>
+    <div class="${prefix}-label">${t("changing_assignee")}</div>
     <select class="${prefix}-input" id="bsRotationMode">
-      <option value="">${t("Nicht wechseln")}</option>
+      <option value="">${t("keep_current_value")}</option>
       ${ROTATIONS.map((mode) => `<option value="${mode}"${mode === current.mode ? " selected" : ""}>🔄 ${rotationLabel(mode)}</option>`).join("")}
     </select>
     <div class="bs-rotation-people" id="bsRotationPeople">
@@ -1444,7 +469,7 @@ export function rotationFields(hass, idea, prefix = "dialog") {
   </div>`;
 }
 
-const ROTATION_HINT = () => t("Abgehakt geht die nächste Runde an die nächste Person. Wähle mindestens zwei.");
+const ROTATION_HINT = () => t("once_ticked_off_the_next_round_goes_to");
 
 /**
  * Return true and point at the field when a rotation has too few people, so
@@ -1460,7 +485,7 @@ export function rotationInvalid(body) {
   const hint = box.querySelector("#bsRotationHint");
   hint.hidden = false;
   hint.classList.add("bs-rotation-warn");
-  hint.textContent = t("⚠️ Für den Wechsel mindestens zwei Personen wählen oder „Nicht wechseln“ einstellen.");
+  hint.textContent = t("choose_at_least_two_people_for_the_rotation");
   if (box.scrollIntoView) box.scrollIntoView({ block: "center", behavior: "smooth" });
   const first = box.querySelector("#bsRotationPeople input:not(:checked)");
   if (first) first.focus();
@@ -1565,22 +590,22 @@ export function mapTabBar(tabs, active, { chores = false, choreView = false, bri
   const activeId = active && !choreView ? active.id : null;
   const count = (tab) => {
     const value = counts && counts[tab.id];
-    return value ? `<span class="map-tab-count" title="${escapeHtml(t("{count} offen", { count: value }))}">${value > 99 ? "99+" : value}</span>` : "";
+    return value ? `<span class="map-tab-count" title="${escapeHtml(t("count_open", { count: value }))}">${value > 99 ? "99+" : value}</span>` : "";
   };
   const items = tabs.map((tab) => {
     const icon = tab.icon || (tab.fixed ? "📌" : tab.branch ? "↗" : "📑");
-    const lock = tab.private ? `<span class="map-tab-lock" title="${escapeHtml(t("Nur für mich"))}">🔒</span>` : "";
-    const hint = tab.fixed ? t("Fest in der Kartenkonfiguration") : t("Noch einmal tippen: Tab bearbeiten");
+    const lock = tab.private ? `<span class="map-tab-lock" title="${escapeHtml(t("only_for_me"))}">🔒</span>` : "";
+    const hint = tab.fixed ? t("set_in_the_card_configuration") : t("tap_again_edit_tab");
     return `<button class="map-tab${tab.fixed ? " map-tab-fixed" : ""}${tab.id === activeId ? " active" : ""}" data-tab="${escapeHtml(tab.id)}" role="tab" aria-selected="${tab.id === activeId}" title="${escapeHtml(hint)}"><span class="map-tab-icon">${escapeHtml(icon)}</span><span class="map-tab-name">${escapeHtml(tab.name)}</span>${lock}${count(tab)}</button>`;
   });
   const main = !activeId && !choreView;
   const shop = bring
-    ? `<button class="map-tab map-tab-bring${bring.id === activeId ? " active" : ""}" data-tab="${escapeHtml(bring.id)}" role="tab" aria-selected="${bring.id === activeId}" title="${escapeHtml(t("Die Bring!-Listen als Map"))}"><span class="map-tab-icon">🛒</span><span class="map-tab-name">Bring!</span>${count(bring)}</button>`
+    ? `<button class="map-tab map-tab-bring${bring.id === activeId ? " active" : ""}" data-tab="${escapeHtml(bring.id)}" role="tab" aria-selected="${bring.id === activeId}" title="${escapeHtml(t("the_bring_lists_as_a_map"))}"><span class="map-tab-icon">🛒</span><span class="map-tab-name">Bring!</span>${count(bring)}</button>`
     : "";
   const chore = chores
-    ? `<button class="map-tab map-tab-chores${choreView ? " active" : ""}" data-chore-tab="1" role="tab" aria-selected="${choreView}" title="${escapeHtml(t("Live aus ChoreOps, nur zum Ansehen"))}"><span class="map-tab-icon">🏅</span><span class="map-tab-name">ChoreOps</span></button>`
+    ? `<button class="map-tab map-tab-chores${choreView ? " active" : ""}" data-chore-tab="1" role="tab" aria-selected="${choreView}" title="${escapeHtml(t("live_from_choreops_view_only"))}"><span class="map-tab-icon">🏅</span><span class="map-tab-name">ChoreOps</span></button>`
     : "";
-  return `<button class="map-tab map-tab-main${main ? " active" : ""}" data-tab="" role="tab" aria-selected="${main}"><span class="map-tab-icon">🗺️</span><span class="map-tab-name">${escapeHtml(t("Map"))}</span></button>${items.join("")}${shop}${chore}<button class="map-tab map-tab-add" data-tab-add="1" data-lvl="normal" title="${escapeHtml(t("Ansicht als Tab speichern"))}" aria-label="${escapeHtml(t("Ansicht als Tab speichern"))}">＋</button>`;
+  return `<button class="map-tab map-tab-main${main ? " active" : ""}" data-tab="" role="tab" aria-selected="${main}"><span class="map-tab-icon">🗺️</span><span class="map-tab-name">${escapeHtml(t("map"))}</span></button>${items.join("")}${shop}${chore}<button class="map-tab map-tab-add" data-tab-add="1" data-lvl="normal" title="${escapeHtml(t("save_view_as_tab"))}" aria-label="${escapeHtml(t("save_view_as_tab"))}">＋</button>`;
 }
 
 export const MAP_TAB_CSS = `
@@ -1721,14 +746,14 @@ export async function saveRules(hass, rules) {
 /** Describe the condition of a rule in a few words. */
 export function ruleSummary(rule) {
   const when = (rule && rule.when) || {};
-  const prioNames = { urgent: t("🔥 Dringend"), high: t("🔴 Hoch"), medium: t("🟡 Mittel"), low: t("🟢 Niedrig") };
+  const prioNames = { urgent: t("urgent"), high: t("high"), medium: t("medium"), low: t("low") };
   const parts = [];
   if (when.query) parts.push(`„${when.query}“`);
-  if ((when.prios || []).length) parts.push(when.prios.map((prio) => prioNames[prio] || prio).join(t(" oder ")));
-  if (when.overdue && when.soon) parts.push(t("überfällig oder in 7 Tagen fällig"));
-  else if (when.overdue) parts.push(t("überfällig"));
-  else if (when.soon) parts.push(t("in 7 Tagen fällig"));
-  if (when.working) parts.push(t("in Arbeit"));
+  if ((when.prios || []).length) parts.push(when.prios.map((prio) => prioNames[prio] || prio).join(t("or")));
+  if (when.overdue && when.soon) parts.push(t("overdue_or_due_within_7_days"));
+  else if (when.overdue) parts.push(t("overdue_status"));
+  else if (when.soon) parts.push(t("due_within_7_days"));
+  if (when.working) parts.push(t("work_in_progress"));
   (when.markers || []).forEach((marker) => parts.push(markerIcon(marker)));
   (when.tags || []).forEach((tag) => parts.push(`#${tag}`));
   return parts.join(" · ");
@@ -1757,16 +782,16 @@ export function markerIcon(marker) {
 /** Return the name of a marker in the language of the user. */
 export function markerLabel(marker) {
   const labels = {
-    question: t("Frage"),
-    idea: t("Idee"),
-    warning: t("Achtung"),
-    money: t("Geld"),
-    star: t("Stern"),
-    flag: t("Flagge"),
-    check: t("Haken"),
-    blocked: t("Blockiert"),
-    waiting: t("Wartet"),
-    heart: t("Herz"),
+    question: t("question"),
+    idea: t("idea"),
+    warning: t("warning"),
+    money: t("money"),
+    star: t("star"),
+    flag: t("flag"),
+    check: t("check"),
+    blocked: t("blocked"),
+    waiting: t("waiting"),
+    heart: t("heart"),
   };
   return labels[marker] || marker;
 }
@@ -1796,7 +821,7 @@ export const REACTIONS = [
 
 /** The name of a reaction. */
 export function reactionLabel(key) {
-  return { like: t("Gefällt mir"), heart: t("Liebe ich"), laugh: t("Lustig"), important: t("Wichtig") }[key] || key;
+  return { like: t("like"), heart: t("love"), laugh: t("funny"), important: t("important") }[key] || key;
 }
 
 /** Whether a card needs the ideas as the signed-in user sees them. */
@@ -1814,7 +839,7 @@ export function voteTotal(idea) {
 
 function peopleList(idea, ids) {
   const people = (idea && idea.people) || {};
-  return ids.map((id) => people[id] || t("Unbekannt")).join(", ");
+  return ids.map((id) => people[id] || t("unknown")).join(", ");
 }
 
 /**
@@ -1852,14 +877,14 @@ export function voteBadge(idea, voting, me) {
   if (round) {
     const left = Math.max(0, (round.votes || 0) - (round.used || 0));
     const shown = idea.votes_hidden ? mine : total;
-    const title = `${t("Noch {left} von {total} Stimmen", { left, total: round.votes || 0 })}${who ? ` · ${who}` : ""}`;
+    const title = `${t("left_of_total_votes_left", { left, total: round.votes || 0 })}${who ? ` · ${who}` : ""}`;
     return `<span class="bs-social bs-vote live${mine ? " mine" : ""}" title="${escapeHtml(title)}">`
-      + `<button type="button" class="bs-vote-btn" data-vote="-1" data-id="${id}" ${mine ? "" : "disabled"} aria-label="${escapeHtml(t("Stimme zurücknehmen"))}">−</button>`
+      + `<button type="button" class="bs-vote-btn" data-vote="-1" data-id="${id}" ${mine ? "" : "disabled"} aria-label="${escapeHtml(t("take_a_vote_back"))}">−</button>`
       + `<span class="bs-vote-count">● ${shown}${idea.votes_hidden ? "🙈" : ""}</span>`
-      + `<button type="button" class="bs-vote-btn" data-vote="1" data-id="${id}" ${left ? "" : "disabled"} aria-label="${escapeHtml(t("Stimme geben"))}">+</button></span>`;
+      + `<button type="button" class="bs-vote-btn" data-vote="1" data-id="${id}" ${left ? "" : "disabled"} aria-label="${escapeHtml(t("give_a_vote"))}">+</button></span>`;
   }
   if (!total) return "";
-  return `<span class="bs-social bs-vote${mine ? " mine" : ""}" title="${escapeHtml(`${t("{points} Stimmen", { points: total })}${who ? ` · ${who}` : ""}`)}"><span class="bs-vote-count">● ${total}</span></span>`;
+  return `<span class="bs-social bs-vote${mine ? " mine" : ""}" title="${escapeHtml(`${t("points_votes", { points: total })}${who ? ` · ${who}` : ""}`)}"><span class="bs-vote-count">● ${total}</span></span>`;
 }
 
 /** Styles of reactions and points, the same in both cards. */
@@ -2091,7 +1116,7 @@ export const SOCIAL_CSS = `
 export function habitBadge(idea) {
   const habit = idea && idea.habit;
   if (!habit) return "";
-  const title = t("Gewohnheit: {streak} Tage in Folge, beste Serie {best}. Antippen zeigt den Kalender.", { streak: habit.streak, best: habit.best });
+  const title = t("habit_streak_days_in_a_row_best_streak", { streak: habit.streak, best: habit.best });
   return `<span class="due-badge habit-badge${habit.today ? " habit-done" : ""}" data-habit="${escapeHtml(idea.id)}" role="button" tabindex="0" title="${escapeHtml(title)}">🔥 ${Number(habit.streak) || 0}</span>`;
 }
 
@@ -2113,12 +1138,12 @@ export function choreopsBadge(idea) {
   const user = chore.done_by || chore.user || "";
   if (chore.status === "approved") {
     const points = chore.points_earned ?? chore.points ?? 0;
-    return `<span class="due-badge chore-badge chore-done" title="${escapeHtml(t("Von ChoreOps freigegeben: {points} Punkte für {user}", { points, user }))}">🏅 +${escapeHtml(points)}</span>`;
+    return `<span class="due-badge chore-badge chore-done" title="${escapeHtml(t("approved_in_choreops_points_points_for_user", { points, user }))}">🏅 +${escapeHtml(points)}</span>`;
   }
   if (chore.status === "claimed") {
-    return `<span class="due-badge chore-badge chore-claimed" title="${escapeHtml(t("{user} hat es als erledigt gemeldet, wartet auf Freigabe in ChoreOps", { user }))}">🏅 ✋ ${escapeHtml(chore.points ?? 0)}</span>`;
+    return `<span class="due-badge chore-badge chore-claimed" title="${escapeHtml(t("user_reported_it_done_waiting_for_approval_in", { user }))}">🏅 ✋ ${escapeHtml(chore.points ?? 0)}</span>`;
   }
-  return `<span class="due-badge chore-badge" title="${escapeHtml(t("Bei ChoreOps für {user}: {points} Punkte", { user, points: chore.points ?? 0 }))}">🏅 ${escapeHtml(chore.points ?? 0)}</span>`;
+  return `<span class="due-badge chore-badge" title="${escapeHtml(t("at_choreops_for_user_points_points", { user, points: chore.points ?? 0 }))}">🏅 ${escapeHtml(chore.points ?? 0)}</span>`;
 }
 
 /** The to-do list a category is kept in step with, from the sensor attribute linked_lists. */
@@ -2133,8 +1158,8 @@ export function linkedListText(link) {
   if (!link) return "";
   const name = link.name || link.entity;
   return link.local
-    ? t("📋 Verbunden mit der lokalen To-do-Liste „{name}“", { name })
-    : t("🔗 Verbunden mit der To-do-Liste „{name}“", { name });
+    ? t("linked_to_the_local_to_do_list_name", { name })
+    : t("linked_to_the_to_do_list_name", { name });
 }
 
 /** The small sign next to a linked category name, the list in the tooltip. */
@@ -2165,8 +1190,8 @@ export function batteriesBringText(response, bring) {
   const item = ((bring && bring.lists) || []).find((entry) => entry.entity === (response && response.entity_id));
   const name = (item && item.name) || "Bring!";
   const added = (response && Array.isArray(response.added)) ? response.added : [];
-  if (!added.length) return t("Steht schon alles auf {name}.", { name });
-  return t("🛒 Auf {name}: {items}", { name, items: added.join(", ") });
+  if (!added.length) return t("everything_is_already_on_name", { name });
+  return t("on_name_items", { name, items: added.join(", ") });
 }
 
 /** The badge of a note that was sent to a Bring list: how much is still to buy. */
@@ -2175,9 +1200,9 @@ export function bringBadge(idea) {
   if (!sent || !sent.total) return "";
   const name = sent.name || "Bring!";
   if (!sent.open) {
-    return `<span class="due-badge bring-badge bring-done" title="${escapeHtml(t("Auf der Bring!-Liste {name}: alles gekauft", { name }))}">🛒 ✓</span>`;
+    return `<span class="due-badge bring-badge bring-done" title="${escapeHtml(t("on_the_bring_list_name_all_bought", { name }))}">🛒 ✓</span>`;
   }
-  return `<span class="due-badge bring-badge" title="${escapeHtml(t("Auf der Bring!-Liste {name}: {open} von {total} noch offen", { name, open: sent.open, total: sent.total }))}">🛒 ${escapeHtml(sent.open)}/${escapeHtml(sent.total)}</span>`;
+  return `<span class="due-badge bring-badge" title="${escapeHtml(t("on_the_bring_list_name_open_of_total", { name, open: sent.open, total: sent.total }))}">🛒 ${escapeHtml(sent.open)}/${escapeHtml(sent.total)}</span>`;
 }
 
 /** Whether the menu offers sending a note to Bring: any open note outside the Bring category. */
@@ -2209,10 +1234,10 @@ export function renderBringSend(body, { hass, idea, bring, children = [], close,
   const draw = (error = "") => {
     if (!body.isConnected) return;
     const choice = open.length
-      ? `<div class="${c("label")}">${t("Was kommt auf die Liste?")}</div>
+      ? `<div class="${c("label")}">${t("what_goes_on_the_list")}</div>
         <div class="bs-bring-modes" role="radiogroup">
-          <label class="bs-bring-mode"><input type="radio" name="bsBringMode" value="items"${mode === "items" ? " checked" : ""}> ${t("Unteraufgaben ({count})", { count: open.length })}</label>
-          <label class="bs-bring-mode"><input type="radio" name="bsBringMode" value="note"${mode === "note" ? " checked" : ""}> ${t("Diese Notiz als ein Artikel")}</label>
+          <label class="bs-bring-mode"><input type="radio" name="bsBringMode" value="items"${mode === "items" ? " checked" : ""}> ${t("subtasks_count", { count: open.length })}</label>
+          <label class="bs-bring-mode"><input type="radio" name="bsBringMode" value="note"${mode === "note" ? " checked" : ""}> ${t("this_note_as_one_item")}</label>
         </div>
         <div class="bs-bring-items" style="display: ${mode === "items" ? "flex" : "none"};">
           ${open.map((child) => `<label class="bs-bring-item"><input type="checkbox" data-bring-item="${escapeHtml(child.id)}"${picked.has(child.id) ? " checked" : ""}> <span>${formatText(child.text || "")}</span></label>`).join("")}
@@ -2220,14 +1245,14 @@ export function renderBringSend(body, { hass, idea, bring, children = [], close,
       : "";
     body.innerHTML = `
       <div class="${c("hint")}">${formatText(idea.text || "")}</div>
-      <div class="${c("label")}">${t("Liste")}</div>
+      <div class="${c("label")}">${t("list")}</div>
       <select class="${c("input")}" id="bsBringList">${lists.map((item) => `<option value="${escapeHtml(item.entity)}"${item.entity === list ? " selected" : ""}>${escapeHtml(item.name || item.entity)}</option>`).join("")}</select>
       ${choice}
-      <div class="${c("hint")}">${t("Was auf der Liste schon offen ist, kommt nicht doppelt dazu. Gekaufte Artikel werden hier abgehakt.")}</div>
+      <div class="${c("hint")}">${t("what_is_already_open_on_the_list_is")}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsBringCancel">${t("Abbrechen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsBringSend"${busy ? " disabled" : ""}>${t("🛒 Senden")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsBringCancel">${t("cancel")}</button>
+        <button class="${c("btn btn-primary")}" id="bsBringSend"${busy ? " disabled" : ""}>${t("send")}</button>
       </div>`;
     body.querySelector("#bsBringList").addEventListener("change", (e) => {
       list = e.target.value;
@@ -2252,7 +1277,7 @@ export function renderBringSend(body, { hass, idea, bring, children = [], close,
       if (mode === "items") {
         data.items = open.map((child) => child.id).filter((id) => picked.has(id));
         if (!data.items.length) {
-          draw(t("Bitte mindestens eine Unteraufgabe auswählen."));
+          draw(t("please_choose_at_least_one_subtask"));
           return;
         }
       }
@@ -2263,7 +1288,7 @@ export function renderBringSend(body, { hass, idea, bring, children = [], close,
         if (done) done((result && result.response) || {});
       } catch (err) {
         busy = false;
-        draw((err && err.message) || t("Das ging nicht."));
+        draw((err && err.message) || t("action_failed"));
       }
     });
   };
@@ -2276,9 +1301,9 @@ export function bringSentText(response, bring) {
   const name = (item && item.name) || "Bring!";
   const added = Number(response.added) || 0;
   const skipped = Array.isArray(response.skipped) ? response.skipped.length : 0;
-  if (!added) return t("Steht schon alles auf {name}.", { name });
-  const text = added === 1 ? t("1 Artikel auf {name}", { name }) : t("{count} Artikel auf {name}", { count: added, name });
-  return skipped ? `${text} · ${t("{count} war schon drauf", { count: skipped })}` : text;
+  if (!added) return t("everything_is_already_on_name", { name });
+  const text = added === 1 ? t("label_1_item_on_name", { name }) : t("count_items_on_name", { count: added, name });
+  return skipped ? `${text} · ${t("count_already_there", { count: skipped })}` : text;
 }
 
 export const BRING_SEND_CSS = `
@@ -2382,24 +1407,24 @@ function formatPoints(value) {
 }
 
 function choreState(chore) {
-  if (chore.done) return ["✅", t("erledigt"), "done"];
-  if (chore.overdue) return ["⏰", t("überfällig"), "overdue"];
-  if (chore.claimed) return ["✋", t("gemeldet, wartet auf Freigabe"), "claimed"];
-  return ["○", t("offen"), "open"];
+  if (chore.done) return ["✅", t("done"), "done"];
+  if (chore.overdue) return ["⏰", t("overdue_status"), "overdue"];
+  if (chore.claimed) return ["✋", t("reported_waiting_for_approval"), "claimed"];
+  return ["○", t("open"), "open"];
 }
 
 /** The read-only map of ChoreOps: a branch per person with the chores and points. */
 export function renderChoreMap(people, { showDone = false } = {}) {
   if (!people || !people.length) {
-    return `<div class="chore-map-empty">🏅 ${escapeHtml(t("ChoreOps zeigt noch keine Personen."))}</div>`;
+    return `<div class="chore-map-empty">🏅 ${escapeHtml(t("choreops_shows_no_people_yet"))}</div>`;
   }
   const all = people.flatMap((item) => item.chores);
   const count = (test) => all.filter(test).length;
   const doneCount = count((c) => c.done);
   const summary = [
-    t("{count} offen", { count: count((c) => !c.done && !c.claimed) }),
-    t("{count} gemeldet", { count: count((c) => c.claimed) }),
-    t("{count} erledigt", { count: doneCount }),
+    t("count_open", { count: count((c) => !c.done && !c.claimed) }),
+    t("count_reported", { count: count((c) => c.claimed) }),
+    t("count_done", { count: doneCount }),
   ].join(" · ");
   const branches = people.map((item, index) => {
     const chores = item.chores.filter((c) => showDone || !c.done);
@@ -2408,24 +1433,24 @@ export function renderChoreMap(people, { showDone = false } = {}) {
       const due = chore.due && !chore.done ? new Date(chore.due) : null;
       const date = due && !Number.isNaN(due.getTime()) ? shortDate(due) : "";
       const points = chore.done && chore.earned ? `+${formatPoints(chore.earned)}` : formatPoints(chore.points);
-      const meta = [t("{points} P", { points }), date].filter(Boolean).join(" · ");
-      const from = chore.brainstorm ? `<span class="chore-from" title="${escapeHtml(t("Aus Brainstorm übergeben"))}">💡</span>` : "";
-      const title = [chore.name, label, date && t("fällig {date}", { date })].filter(Boolean).join(" – ");
+      const meta = [t("points_pts", { points }), date].filter(Boolean).join(" · ");
+      const from = chore.brainstorm ? `<span class="chore-from" title="${escapeHtml(t("handed_over_from_brainstorm"))}">💡</span>` : "";
+      const title = [chore.name, label, date && t("due_date", { date })].filter(Boolean).join(" – ");
       return `<li class="chore-item chore-is-${cls}" title="${escapeHtml(title)}"><span class="chore-state" aria-label="${escapeHtml(label)}">${icon}</span><span class="chore-name">${escapeHtml(chore.name)}</span>${from}<span class="chore-meta">${escapeHtml(meta)}</span></li>`;
     });
     const hidden = item.chores.length - chores.length;
     let empty = "";
-    if (!item.chores.length) empty = `<li class="chore-none">${escapeHtml(t("Keine Aufgaben"))}</li>`;
-    else if (!chores.length) empty = `<li class="chore-none">${escapeHtml(t("Alles erledigt 🎉"))}</li>`;
-    const points = item.points === null ? "" : `<span class="chore-points" title="${escapeHtml(t("Punktestand"))}">⭐ ${escapeHtml(formatPoints(item.points))}</span>`;
+    if (!item.chores.length) empty = `<li class="chore-none">${escapeHtml(t("no_chores"))}</li>`;
+    else if (!chores.length) empty = `<li class="chore-none">${escapeHtml(t("all_done"))}</li>`;
+    const points = item.points === null ? "" : `<span class="chore-points" title="${escapeHtml(t("points_balance"))}">⭐ ${escapeHtml(formatPoints(item.points))}</span>`;
     const open = item.chores.filter((c) => !c.done).length;
-    const more = hidden ? `<div class="chore-hidden">${escapeHtml(t("+ {count} erledigt", { count: hidden }))}</div>` : "";
-    return `<section class="chore-person" style="--chore-hue: ${(index * 137 + 200) % 360}"><header class="chore-person-head"><span class="chore-avatar" aria-hidden="true">${escapeHtml(item.name.charAt(0).toUpperCase())}</span><span class="chore-person-name">${escapeHtml(item.name)}</span>${points}<span class="chore-open" title="${escapeHtml(t("Noch offen"))}">${open}</span></header><ul class="chore-list">${rows.join("")}${empty}</ul>${more}</section>`;
+    const more = hidden ? `<div class="chore-hidden">${escapeHtml(t("count_completed_chores", { count: hidden }))}</div>` : "";
+    return `<section class="chore-person" style="--chore-hue: ${(index * 137 + 200) % 360}"><header class="chore-person-head"><span class="chore-avatar" aria-hidden="true">${escapeHtml(item.name.charAt(0).toUpperCase())}</span><span class="chore-person-name">${escapeHtml(item.name)}</span>${points}<span class="chore-open" title="${escapeHtml(t("still_open"))}">${open}</span></header><ul class="chore-list">${rows.join("")}${empty}</ul>${more}</section>`;
   });
   const toggle = doneCount
-    ? `<button class="chore-toggle" data-chore-done aria-pressed="${showDone}">${escapeHtml(showDone ? t("Erledigte ausblenden") : t("Erledigte zeigen"))}</button>`
+    ? `<button class="chore-toggle" data-chore-done aria-pressed="${showDone}">${escapeHtml(showDone ? t("hide_done") : t("show_done"))}</button>`
     : "";
-  return `<div class="chore-root"><span class="chore-root-icon" aria-hidden="true">🏅</span><span class="chore-root-name">ChoreOps</span><span class="chore-root-sum">${escapeHtml(summary)}</span>${toggle}</div><div class="chore-branches">${branches.join("")}</div><p class="chore-note">${escapeHtml(t("Nur zum Ansehen: Freigeben und Punkte vergeben passiert in ChoreOps."))}</p>`;
+  return `<div class="chore-root"><span class="chore-root-icon" aria-hidden="true">🏅</span><span class="chore-root-name">ChoreOps</span><span class="chore-root-sum">${escapeHtml(summary)}</span>${toggle}</div><div class="chore-branches">${branches.join("")}</div><p class="chore-note">${escapeHtml(t("view_only_approving_and_giving_points_happens_in"))}</p>`;
 }
 
 export const CHORE_MAP_CSS = `
@@ -2606,19 +1631,19 @@ export function renderChoreHandover(body, { hass, idea, users, points: preset = 
     if (!body.isConnected) return;
     body.innerHTML = `
       <div class="${c("hint")}">${formatText(idea.text || "")}</div>
-      <div class="${c("label")}">${t("Wer erledigt es?")}</div>
+      <div class="${c("label")}">${t("who_does_it")}</div>
       <select class="${c("input")}" id="bsChoreUser">${users.map((name) => `<option value="${escapeHtml(name)}"${name === user ? " selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select>
-      <div class="${c("label")}">${t("Punkte")}</div>
+      <div class="${c("label")}">${t("points")}</div>
       <div class="bs-chore-points">
         ${CHORE_POINTS.map((n) => `<button type="button" class="bs-chore-chip${n === points ? " selected" : ""}" data-points="${n}">${n}</button>`).join("")}
-        <input type="number" class="${c("input")} bs-chore-custom" id="bsChorePoints" min="0" max="10000" inputmode="numeric" value="${points}" aria-label="${escapeHtml(t("Punkte"))}">
-        <button type="button" class="bs-chore-suggest" id="bsChoreSuggest" title="${escapeHtml(t("Punkte nach Aufwand vorschlagen, mit KI wenn eingerichtet"))}">${t("✨ Vorschlagen")}</button>
+        <input type="number" class="${c("input")} bs-chore-custom" id="bsChorePoints" min="0" max="10000" inputmode="numeric" value="${points}" aria-label="${escapeHtml(t("points"))}">
+        <button type="button" class="bs-chore-suggest" id="bsChoreSuggest" title="${escapeHtml(t("suggest_points_by_effort_with_ai_if_set"))}">${t("suggest")}</button>
       </div>
-      <div class="${c("hint")}">${t("Die Person meldet in ChoreOps „erledigt“. Sobald ein Elternteil freigibt, gibt es die Punkte und die Notiz wird hier abgehakt.")}</div>
+      <div class="${c("hint")}">${t("the_person_reports_done_in_choreops_as_soon")}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsChoreCancel">${t("Abbrechen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsChoreSend"${busy ? " disabled" : ""}>${t("🏅 Übergeben")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsChoreCancel">${t("cancel")}</button>
+        <button class="${c("btn btn-primary")}" id="bsChoreSend"${busy ? " disabled" : ""}>${t("hand_over")}</button>
       </div>`;
     const input = body.querySelector("#bsChorePoints");
     body.querySelector("#bsChoreUser").addEventListener("change", (e) => {
@@ -2657,7 +1682,7 @@ export function renderChoreHandover(body, { hass, idea, users, points: preset = 
         if (done) done(user, points);
       } catch (err) {
         busy = false;
-        draw((err && err.message) || t("Das ging nicht."));
+        draw((err && err.message) || t("action_failed"));
       }
     });
   };
@@ -2679,7 +1704,7 @@ export async function suggestPoints(hass, ids, kind = "chore") {
 export function choreopsRewardBadge(idea) {
   const reward = idea && idea.choreops_reward;
   if (!reward) return "";
-  return `<span class="due-badge reward-badge" title="${escapeHtml(t("Belohnung in ChoreOps: {cost} Punkte", { cost: reward.cost ?? 0 }))}">🎁 ${escapeHtml(reward.cost ?? 0)}</span>`;
+  return `<span class="due-badge reward-badge" title="${escapeHtml(t("reward_in_choreops_cost_points", { cost: reward.cost ?? 0 }))}">🎁 ${escapeHtml(reward.cost ?? 0)}</span>`;
 }
 
 /** Whether the menu offers making a note a ChoreOps reward. */
@@ -2735,31 +1760,31 @@ export function renderChoreProject(body, { hass, idea, ideas, users, points: pre
     if (!body.isConnected) return;
     const count = rows.filter((row) => row.on).length;
     body.innerHTML = `
-      <div class="${c("hint")}">${t("Jede offene Unteraufgabe von „{name}“ wird eine eigene Aufgabe in ChoreOps.", { name: escapeHtml(idea.text || "") })}</div>
+      <div class="${c("hint")}">${t("every_open_subtask_of_name_becomes_a_chore", { name: escapeHtml(idea.text || "") })}</div>
       <div class="bs-chore-rows">
         ${rows.map((row, index) => `
           <div class="bs-chore-row">
             <input type="checkbox" data-row-on="${index}"${row.on ? " checked" : ""} aria-label="${escapeHtml(row.item.text || "")}">
             <div class="bs-chore-row-text">${formatText(row.item.text || "")}${row.error ? `<div class="${c("error")}" style="display: flex;">${escapeHtml(row.error)}</div>` : ""}</div>
             <div class="bs-chore-row-fields">
-              <select class="${c("input")}" data-row-user="${index}" aria-label="${escapeHtml(t("Wer erledigt es?"))}">${users.map((name) => `<option value="${escapeHtml(name)}"${name === row.user ? " selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select>
-              <input type="number" class="${c("input")}" data-row-points="${index}" min="0" max="10000" inputmode="numeric" value="${row.points}" aria-label="${escapeHtml(t("Punkte"))}">
+              <select class="${c("input")}" data-row-user="${index}" aria-label="${escapeHtml(t("who_does_it"))}">${users.map((name) => `<option value="${escapeHtml(name)}"${name === row.user ? " selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select>
+              <input type="number" class="${c("input")}" data-row-points="${index}" min="0" max="10000" inputmode="numeric" value="${row.points}" aria-label="${escapeHtml(t("points"))}">
             </div>
           </div>`).join("")}
       </div>
       <div class="bs-chore-points">
-        <button type="button" class="bs-chore-suggest" id="bsProjectSuggest"${suggesting ? " disabled" : ""}>${t("✨ Punkte vorschlagen")}</button>
+        <button type="button" class="bs-chore-suggest" id="bsProjectSuggest"${suggesting ? " disabled" : ""}>${t("suggest_points")}</button>
       </div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsProjectCancel">${t("Abbrechen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsProjectSend"${busy || !count ? " disabled" : ""}>${t("🏅 {count} übergeben", { count })}</button>
+        <button class="${c("btn btn-secondary")}" id="bsProjectCancel">${t("cancel")}</button>
+        <button class="${c("btn btn-primary")}" id="bsProjectSend"${busy || !count ? " disabled" : ""}>${t("hand_over_count", { count })}</button>
       </div>`;
     body.querySelectorAll("[data-row-on]").forEach((box) => box.addEventListener("change", () => {
       rows[Number(box.dataset.rowOn)].on = box.checked;
       const send = body.querySelector("#bsProjectSend");
       const count = rows.filter((row) => row.on).length;
-      send.textContent = t("🏅 {count} übergeben", { count });
+      send.textContent = t("hand_over_count", { count });
       send.disabled = !count;
     }));
     body.querySelectorAll("[data-row-user]").forEach((select) => select.addEventListener("change", () => {
@@ -2776,7 +1801,7 @@ export function renderChoreProject(body, { hass, idea, ideas, users, points: pre
       if (result) rows.forEach((row) => {
         if (typeof result.points[row.item.id] === "number") row.points = result.points[row.item.id];
       });
-      draw(result ? "" : t("Das ging nicht."));
+      draw(result ? "" : t("action_failed"));
     });
     body.querySelector("#bsProjectCancel").addEventListener("click", () => close());
     body.querySelector("#bsProjectSend").addEventListener("click", async () => {
@@ -2792,7 +1817,7 @@ export function renderChoreProject(body, { hass, idea, ideas, users, points: pre
           row.error = "";
           sent += 1;
         } catch (err) {
-          row.error = (err && err.message) || t("Das ging nicht.");
+          row.error = (err && err.message) || t("action_failed");
         }
       }
       busy = false;
@@ -2825,23 +1850,23 @@ export function renderChoreReward(body, { hass, idea, users, points: preset = 10
   const draw = (error = "") => {
     if (!body.isConnected) return;
     body.innerHTML = `
-      ${votes ? `<div class="${c("hint")}">${t("🗳️ {count} Stimmen für diesen Wunsch", { count: votes })}</div>` : ""}
-      <div class="${c("label")}">${t("Name der Belohnung")}</div>
+      ${votes ? `<div class="${c("hint")}">${t("count_votes_for_this_wish", { count: votes })}</div>` : ""}
+      <div class="${c("label")}">${t("name_of_the_reward")}</div>
       <input type="text" class="${c("input")}" id="bsRewardName" maxlength="80" value="${escapeHtml(name)}">
-      <div class="${c("label")}">${t("Preis in Punkten")}</div>
+      <div class="${c("label")}">${t("price_in_points")}</div>
       <div class="bs-chore-points">
-        <input type="number" class="${c("input")} bs-chore-custom" id="bsRewardCost" min="0" max="100000" inputmode="numeric" value="${cost}" aria-label="${escapeHtml(t("Preis in Punkten"))}">
-        <button type="button" class="bs-chore-suggest" id="bsRewardSuggest"${suggesting ? " disabled" : ""} title="${escapeHtml(t("Preis nach Größe und Stimmen vorschlagen, mit KI wenn eingerichtet"))}">${t("✨ Vorschlagen")}</button>
+        <input type="number" class="${c("input")} bs-chore-custom" id="bsRewardCost" min="0" max="100000" inputmode="numeric" value="${cost}" aria-label="${escapeHtml(t("price_in_points"))}">
+        <button type="button" class="bs-chore-suggest" id="bsRewardSuggest"${suggesting ? " disabled" : ""} title="${escapeHtml(t("suggest_a_price_by_size_and_votes_with"))}">${t("suggest")}</button>
       </div>
-      <div class="${c("label")}">${t("Wer darf sie einlösen?")}</div>
+      <div class="${c("label")}">${t("who_may_redeem_it")}</div>
       <div class="bs-chore-users">
         ${users.map((user) => `<label class="bs-chore-user"><input type="checkbox" data-reward-user="${escapeHtml(user)}"${chosen.has(user) ? " checked" : ""}> ${escapeHtml(user)}</label>`).join("")}
       </div>
-      <div class="${c("hint")}">${t("Die Belohnung erscheint in ChoreOps und kostet dort Punkte, die sich die Familie mit Aufgaben verdient.")}</div>
+      <div class="${c("hint")}">${t("the_reward_appears_in_choreops_and_costs_points")}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsRewardCancel">${t("Abbrechen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsRewardSend"${busy ? " disabled" : ""}>${t("🎁 Anlegen")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsRewardCancel">${t("cancel")}</button>
+        <button class="${c("btn btn-primary")}" id="bsRewardSend"${busy ? " disabled" : ""}>${t("create")}</button>
       </div>`;
     const nameInput = body.querySelector("#bsRewardName");
     nameInput.addEventListener("input", () => {
@@ -2861,7 +1886,7 @@ export function renderChoreReward(body, { hass, idea, users, points: preset = 10
       const result = await suggestPoints(hass, [idea.id], "reward");
       suggesting = false;
       if (result && typeof result.points[idea.id] === "number") cost = result.points[idea.id];
-      draw(result ? "" : t("Das ging nicht."));
+      draw(result ? "" : t("action_failed"));
     });
     body.querySelector("#bsRewardCancel").addEventListener("click", () => close());
     body.querySelector("#bsRewardSend").addEventListener("click", async () => {
@@ -2872,7 +1897,7 @@ export function renderChoreReward(body, { hass, idea, users, points: preset = 10
         return;
       }
       if (!chosen.size) {
-        draw(t("Bitte mindestens eine Person wählen."));
+        draw(t("please_choose_at_least_one_person"));
         return;
       }
       busy = true;
@@ -2885,7 +1910,7 @@ export function renderChoreReward(body, { hass, idea, users, points: preset = 10
         if (done) done(clean, cost);
       } catch (err) {
         busy = false;
-        draw((err && err.message) || t("Das ging nicht."));
+        draw((err && err.message) || t("action_failed"));
       }
     });
   };
@@ -2895,7 +1920,7 @@ export function renderChoreReward(body, { hass, idea, users, points: preset = 10
 /** The switch in the edit dialogs that turns a note into a daily habit. */
 export function habitField(idea, prefix = "dialog") {
   return `<label class="${prefix}-label bs-habit-switch" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-    <input type="checkbox" id="editHabit"${idea && idea.habit ? " checked" : ""}> ${t("🔥 Gewohnheit: jeden Tag abhaken, mit Serie")}
+    <input type="checkbox" id="editHabit"${idea && idea.habit ? " checked" : ""}> ${t("habit_tick_off_every_day_with_a_streak")}
   </label>`;
 }
 
@@ -2929,7 +1954,7 @@ export function snoozeDay(choice, now = new Date()) {
 
 /** Return the label of a quick choice. */
 export function snoozeLabel(choice) {
-  return { week: t("Nächste Woche"), month: t("Nächsten Monat"), spring: t("Bis zum Frühling") }[choice] || choice;
+  return { week: t("next_week"), month: t("next_month"), spring: t("until_spring") }[choice] || choice;
 }
 
 /**
@@ -2963,14 +1988,14 @@ export function snoozeBadge(idea) {
   const until = idea && idea.snoozed_until;
   if (!until) return "";
   const day = shortDate(new Date(`${until}T12:00`));
-  return `<span class="repeat-badge snooze-badge" title="${escapeHtml(t("Zurückgestellt bis {day}: zählt nicht und kommt dann wieder nach oben", { day }))}">💤 ${escapeHtml(day)}</span>`;
+  return `<span class="repeat-badge snooze-badge" title="${escapeHtml(t("put_off_until_day_does_not_count_and", { day }))}">💤 ${escapeHtml(day)}</span>`;
 }
 
 /** The field in the edit dialogs that puts a note off until a day. */
 export function snoozeField(idea, prefix = "dialog") {
   const until = (idea && idea.snoozed_until) || "";
-  return `<label class="${prefix}-label" for="editSnooze">${t("💤 Zurückstellen bis")}</label>
-    <input type="date" class="${prefix}-input" id="editSnooze" value="${escapeHtml(until)}" min="${isoDay(new Date(Date.now() + 86400000))}" title="${escapeHtml(t("Bis zu diesem Tag ausgeblendet, zählt nicht und wird nicht vorgelesen. Leer holt die Notiz zurück."))}">`;
+  return `<label class="${prefix}-label" for="editSnooze">${t("put_off_until")}</label>
+    <input type="date" class="${prefix}-input" id="editSnooze" value="${escapeHtml(until)}" min="${isoDay(new Date(Date.now() + 86400000))}" title="${escapeHtml(t("hidden_until_this_day_not_counted_and_not"))}">`;
 }
 
 /** Return the new snooze day or null when the field changed, undefined if not. */
@@ -3008,14 +2033,14 @@ export function renderHabit(body, { hass, idea, close, prefix = "dialog", today 
     body.innerHTML = `
       <div class="${c("hint")}">${formatText(idea.text || "")}</div>
       <div class="bs-habit-stats">
-        <span>🔥 ${escapeHtml(t("Serie: {count}", { count: data.streak }))}</span>
-        <span>🏆 ${escapeHtml(t("Beste Serie: {count}", { count: data.best }))}</span>
-        <span>✅ ${escapeHtml(t("Erledigt gesamt: {count}", { count: data.total }))}</span>
+        <span>🔥 ${escapeHtml(t("streak_count", { count: data.streak }))}</span>
+        <span>🏆 ${escapeHtml(t("best_streak_count", { count: data.best }))}</span>
+        <span>✅ ${escapeHtml(t("done_in_total_count", { count: data.total }))}</span>
       </div>
       <div class="bs-habit-grid">${cells.join("")}</div>
-      <div class="${c("hint")}">${t("Tippe auf einen Tag, um ihn nachzutragen oder zu entfernen.")}</div>
+      <div class="${c("hint")}">${t("tap_a_day_to_add_or_remove_it")}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
-      <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsHabitClose">${t("Schließen")}</button></div>
+      <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsHabitClose">${t("close")}</button></div>
     `;
     body.querySelector("#bsHabitClose").addEventListener("click", close);
     body.querySelectorAll(".bs-habit-cell").forEach((cell) =>
@@ -3030,7 +2055,7 @@ export function renderHabit(body, { hass, idea, close, prefix = "dialog", today 
           draw();
         } catch (err) {
           busy = false;
-          draw((err && err.message) || t("Das hat nicht geklappt."));
+          draw((err && err.message) || t("that_did_not_work"));
         }
       })
     );
@@ -3050,19 +2075,19 @@ export function renderTemplates(body, { hass, category = null, close, created = 
     const rows = (templates || []).map((tpl) => `
       <div class="bs-trash-item bs-template-row" data-id="${escapeHtml(tpl.id)}">
         <div class="bs-trash-main">
-          <div class="bs-trash-text">📋 ${escapeHtml(tpl.name)}${tpl.private ? ` <span title="${escapeHtml(t("Nur für dich"))}">🔒</span>` : ""}</div>
-          <div class="bs-trash-meta">${escapeHtml(t("{count} Notizen · kommt nach {category}", { count: tpl.count, category: category || tpl.category }))}</div>
+          <div class="bs-trash-text">📋 ${escapeHtml(tpl.name)}${tpl.private ? ` <span title="${escapeHtml(t("only_for_you"))}">🔒</span>` : ""}</div>
+          <div class="bs-trash-meta">${escapeHtml(t("count_notes_goes_to_category", { count: tpl.count, category: category || tpl.category }))}</div>
         </div>
-        <button class="bs-trash-btn bs-template-use" data-id="${escapeHtml(tpl.id)}" title="${escapeHtml(t("Frische Kopie anlegen, alles offen"))}">${t("Anlegen")}</button>
-        <button class="bs-trash-btn bs-trash-del bs-template-del" data-id="${escapeHtml(tpl.id)}" title="${escapeHtml(t("Vorlage löschen"))}" aria-label="${escapeHtml(t("Vorlage löschen"))}">🗑</button>
+        <button class="bs-trash-btn bs-template-use" data-id="${escapeHtml(tpl.id)}" title="${escapeHtml(t("create_a_fresh_copy_everything_open"))}">${t("create_note")}</button>
+        <button class="bs-trash-btn bs-trash-del bs-template-del" data-id="${escapeHtml(tpl.id)}" title="${escapeHtml(t("delete_template"))}" aria-label="${escapeHtml(t("delete_template"))}">🗑</button>
       </div>`).join("");
     body.innerHTML = `
-      <div class="${c("hint")}">${t("Eine Notiz mit Unteraufgaben, die immer wieder gebraucht wird, z. B. eine Packliste. Speichern geht im Menü einer Notiz mit „Als Vorlage speichern“, gesprochen legt „Packliste Urlaub anlegen“ sie an.")}</div>
-      ${templates === null ? `<div class="${c("hint")}">${t("Lädt …")}</div>` : templates.length ? `<div class="bs-trash">${rows}</div>` : `<div class="${c("hint")}">${t("Noch keine Vorlagen.")}</div>`}
+      <div class="${c("hint")}">${t("a_note_with_subtasks_you_need_again_and")}</div>
+      ${templates === null ? `<div class="${c("hint")}">${t("loading")}</div>` : templates.length ? `<div class="bs-trash">${rows}</div>` : `<div class="${c("hint")}">${t("no_templates_yet")}</div>`}
       <div class="bs-trash-notice" style="display: ${notice ? "block" : "none"};">${escapeHtml(notice)}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsTemplatesClose">${t("Schließen")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsTemplatesClose">${t("close")}</button>
       </div>`;
     body.querySelector("#bsTemplatesClose").addEventListener("click", close);
     body.querySelectorAll(".bs-template-use").forEach((btn) => btn.addEventListener("click", async () => {
@@ -3073,39 +2098,39 @@ export function renderTemplates(body, { hass, category = null, close, created = 
         if (category) data.category = category;
         await hass.callService("brainstorm", "create_from_template", data);
         created(tpl);
-        draw("", t("„{name}“ angelegt.", { name: tpl.name }));
+        draw("", t("name_created", { name: tpl.name }));
       } catch (err) {
-        draw((err && err.message) || t("Das hat nicht geklappt."));
+        draw((err && err.message) || t("that_did_not_work"));
       }
     }));
     body.querySelectorAll(".bs-template-del").forEach((btn) => btn.addEventListener("click", async () => {
       const tpl = templates.find((item) => item.id === btn.dataset.id);
-      if (!window.confirm(t("Vorlage „{name}“ löschen? Daraus angelegte Notizen bleiben.", { name: tpl.name }))) return;
+      if (!window.confirm(t("delete_the_template_name_notes_created_from_it", { name: tpl.name }))) return;
       try {
         await hass.callService("brainstorm", "delete_template", { template: tpl.id });
         templates = templates.filter((item) => item.id !== tpl.id);
         draw();
       } catch (err) {
-        draw((err && err.message) || t("Das hat nicht geklappt."));
+        draw((err && err.message) || t("that_did_not_work"));
       }
     }));
   };
   draw();
   hass.callWS({ type: "brainstorm/templates" }).then(
     (result) => { templates = result.templates || []; draw(); },
-    (err) => { templates = []; draw((err && err.message) || t("Das hat nicht geklappt.")); }
+    (err) => { templates = []; draw((err && err.message) || t("that_did_not_work")); }
   );
 }
 
 /** Ask for a name and keep a note with its subtasks as a template. */
 export async function saveAsTemplate(hass, idea, notify = () => {}) {
-  const name = window.prompt(t("Name der Vorlage:"), idea.text || "");
+  const name = window.prompt(t("name_of_the_template"), idea.text || "");
   if (name === null || !name.trim()) return;
   try {
     await hass.callService("brainstorm", "save_template", { id: idea.id, name: name.trim().slice(0, 60) });
-    notify(t("Als Vorlage „{name}“ gespeichert. Anlegen geht über 📋 Vorlagen.", { name: name.trim() }));
+    notify(t("saved_as_the_template_name_create_it_from", { name: name.trim() }));
   } catch (err) {
-    notify((err && err.message) || t("Das hat nicht geklappt."));
+    notify((err && err.message) || t("that_did_not_work"));
   }
 }
 
@@ -3120,12 +2145,12 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
   let draft = text;
   const ask = (error = "") => {
     body.innerHTML = `
-      <div class="${c("hint")}">${t("Einfach drauflos reden oder tippen, auch mehrere Aufgaben auf einmal, mit Termin und wer sie übernimmt. Die KI macht daraus einzelne Notizen, die du vor dem Anlegen prüfst.")}</div>
-      <textarea class="${c("input")} bs-speech-text" id="bsSpeechText" placeholder="${escapeHtml(t("z. B. Morgen um zehn den Klempner anrufen, Anna kauft am Freitag Milch und dann noch den Keller aufräumen"))}">${escapeHtml(draft)}</textarea>
+      <div class="${c("hint")}">${t("just_talk_or_type_away_several_tasks_at")}</div>
+      <textarea class="${c("input")} bs-speech-text" id="bsSpeechText" placeholder="${escapeHtml(t("e_g_call_the_plumber_tomorrow_at_ten"))}">${escapeHtml(draft)}</textarea>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsSpeechCancel">${t("Abbrechen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsSpeechSplit">${t("✨ Zerlegen")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsSpeechCancel">${t("cancel")}</button>
+        <button class="${c("btn btn-primary")}" id="bsSpeechSplit">${t("split")}</button>
       </div>`;
     const area = body.querySelector("#bsSpeechText");
     area.focus();
@@ -3134,48 +2159,48 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
       draft = area.value.trim();
       if (!draft) return;
       event.currentTarget.disabled = true;
-      event.currentTarget.textContent = t("Zerlege …");
+      event.currentTarget.textContent = t("splitting");
       try {
         const result = await hass.callWS({ type: "brainstorm/split_speech", text: draft, language: language || code() });
         if (!body.isConnected) return;
         if (!result.tasks || !result.tasks.length) {
-          ask(t("Darin habe ich keine Aufgabe gefunden."));
+          ask(t("i_found_no_task_in_it"));
           return;
         }
         review(result.tasks, result.ai);
       } catch (err) {
-        if (body.isConnected) ask((err && err.message) || t("Das hat nicht geklappt."));
+        if (body.isConnected) ask((err && err.message) || t("that_did_not_work"));
       }
     });
   };
   const review = (tasks, ai, error = "") => {
     const personOptions = (selected) =>
-      `<option value="">${t("Niemand")}</option>` +
+      `<option value="">${t("nobody")}</option>` +
       people.map((p) => `<option value="${escapeHtml(p.id)}"${p.id === selected ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
     body.innerHTML = `
-      <div class="${c("hint")}">${ai ? t("So hat die KI es verstanden. Ändere, was nicht passt, und wähle ab, was nicht angelegt werden soll.") : t("Ohne KI Satz für Satz zerlegt. Ändere, was nicht passt, und wähle ab, was nicht angelegt werden soll.")}</div>
+      <div class="${c("hint")}">${ai ? t("this_is_how_the_ai_understood_it_change") : t("split_sentence_by_sentence_without_the_ai_change")}</div>
       <div class="bs-speech-list">${tasks.map((task, index) => {
         const due = dueInputValues(task.due);
         return `<div class="bs-speech-row" data-index="${index}">
-          <input type="checkbox" class="bs-speech-on" checked aria-label="${escapeHtml(t("Anlegen"))}">
-          <input type="text" class="${c("input")} bs-speech-task" value="${escapeHtml(task.text)}" aria-label="${escapeHtml(t("Aufgabe"))}">
+          <input type="checkbox" class="bs-speech-on" checked aria-label="${escapeHtml(t("create_note"))}">
+          <input type="text" class="${c("input")} bs-speech-task" value="${escapeHtml(task.text)}" aria-label="${escapeHtml(t("task"))}">
           <div class="bs-speech-meta">
-            <input type="date" class="${c("input")} bs-speech-date" value="${due.date}" aria-label="${escapeHtml(t("Datum"))}">
-            <input type="time" class="${c("input")} bs-speech-time" value="${due.time}" aria-label="${escapeHtml(t("Uhrzeit"))}">
-            ${people.length ? `<select class="${c("input")} bs-speech-person" aria-label="${escapeHtml(t("Zuständig"))}">${personOptions(task.assignee)}</select>` : ""}
+            <input type="date" class="${c("input")} bs-speech-date" value="${due.date}" aria-label="${escapeHtml(t("date"))}">
+            <input type="time" class="${c("input")} bs-speech-time" value="${due.time}" aria-label="${escapeHtml(t("time_of_day"))}">
+            ${people.length ? `<select class="${c("input")} bs-speech-person" aria-label="${escapeHtml(t("assignee"))}">${personOptions(task.assignee)}</select>` : ""}
           </div>
         </div>`;
       }).join("")}</div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-secondary")}" id="bsSpeechBack">${t("Zurück")}</button>
+        <button class="${c("btn btn-secondary")}" id="bsSpeechBack">${t("back")}</button>
         <button class="${c("btn btn-primary")}" id="bsSpeechCreate"></button>
       </div>`;
     const rows = [...body.querySelectorAll(".bs-speech-row")];
     const create = body.querySelector("#bsSpeechCreate");
     const count = () => {
       const n = rows.filter((row) => row.querySelector(".bs-speech-on").checked).length;
-      create.textContent = t("{count} anlegen", { count: n });
+      create.textContent = t("create_count", { count: n });
       create.disabled = n === 0;
       rows.forEach((row) => row.classList.toggle("off", !row.querySelector(".bs-speech-on").checked));
     };
@@ -3203,7 +2228,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
       }
       if (!body.isConnected) return;
       if (left.length) {
-        review(left, ai, left[0].error || t("Das hat nicht geklappt."));
+        review(left, ai, left[0].error || t("that_did_not_work"));
         return;
       }
       created();
@@ -3231,7 +2256,7 @@ export function renderTrash(body, { hass, close, prefix = "dialog" }) {
   const draw = (error = "") => {
     if (!body.isConnected) return;
     body.innerHTML = `
-      <div class="${c("hint")}">${t("Gelöschte Notizen bleiben {days} Tage hier, dann sind sie mit ihren Anhängen endgültig weg.", { days })}</div>
+      <div class="${c("hint")}">${t("deleted_notes_stay_here_for_days_days_then", { days })}</div>
       ${notice ? `<div class="bs-trash-notice">${escapeHtml(notice)}</div>` : ""}
       <div class="bs-trash">
         ${
@@ -3242,31 +2267,31 @@ export function renderTrash(body, { hass, close, prefix = "dialog" }) {
           <div class="bs-trash-item">
             <div class="bs-trash-main">
               <div class="bs-trash-text">${formatText(item.text || "")}</div>
-              <div class="bs-trash-meta">${escapeHtml(item.category || "")} · ${escapeHtml(t("gelöscht {when}", { when: when(item.deleted_at) }))}${
-                item.subtasks ? ` · ${escapeHtml(t("+ {count} Unterpunkte", { count: item.subtasks }))}` : ""
-              }${item.attachments ? ` · 📎 ${escapeHtml(t("{count} Anhänge", { count: item.attachments }))}` : ""}</div>
+              <div class="bs-trash-meta">${escapeHtml(item.category || "")} · ${escapeHtml(t("deleted_when", { when: when(item.deleted_at) }))}${
+                item.subtasks ? ` · ${escapeHtml(t("count_subitems", { count: item.subtasks }))}` : ""
+              }${item.attachments ? ` · 📎 ${escapeHtml(t("count_attachments", { count: item.attachments }))}` : ""}</div>
             </div>
-            <button type="button" class="bs-trash-btn" data-restore="${escapeHtml(item.id)}" title="${t("Wiederherstellen")}" aria-label="${t("Wiederherstellen")}">↩️</button>
-            <button type="button" class="bs-trash-btn bs-trash-del" data-purge="${escapeHtml(item.id)}" title="${t("Endgültig löschen")}" aria-label="${t("Endgültig löschen")}">✕</button>
+            <button type="button" class="bs-trash-btn" data-restore="${escapeHtml(item.id)}" title="${t("restore")}" aria-label="${t("restore")}">↩️</button>
+            <button type="button" class="bs-trash-btn bs-trash-del" data-purge="${escapeHtml(item.id)}" title="${t("delete_for_good")}" aria-label="${t("delete_for_good")}">✕</button>
           </div>`
                 )
                 .join("")
-            : `<div class="bs-comments-empty">${t("Der Papierkorb ist leer.")}</div>`
+            : `<div class="bs-comments-empty">${t("the_trash_is_empty")}</div>`
         }
       </div>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       ${
         confirming
-          ? `<div class="${c("hint")}">${t("Wirklich alle {count} Notizen endgültig löschen?", { count: items.length })}</div>`
+          ? `<div class="${c("hint")}">${t("really_delete_all_count_notes_for_good", { count: items.length })}</div>`
           : ""
       }
       <div class="${c("footer")}">
         ${
           confirming
-            ? `<button class="${c("btn btn-cancel")}" id="bsTrashNo">${t("Abbrechen")}</button>
-               <button class="${c("btn btn-primary")}" id="bsTrashYes" style="background: var(--error-color, #db4437);">${t("Ja, endgültig löschen")}</button>`
-            : `${items.length ? `<button class="${c("btn btn-cancel")}" id="bsTrashEmpty" style="color: var(--error-color, #db4437);">${t("Papierkorb leeren")}</button>` : ""}
-               <button class="${c("btn btn-primary")}" id="bsTrashClose">${t("Schließen")}</button>`
+            ? `<button class="${c("btn btn-cancel")}" id="bsTrashNo">${t("cancel")}</button>
+               <button class="${c("btn btn-primary")}" id="bsTrashYes" style="background: var(--error-color, #db4437);">${t("yes_delete_for_good")}</button>`
+            : `${items.length ? `<button class="${c("btn btn-cancel")}" id="bsTrashEmpty" style="color: var(--error-color, #db4437);">${t("empty_trash")}</button>` : ""}
+               <button class="${c("btn btn-primary")}" id="bsTrashClose">${t("close")}</button>`
         }
       </div>
     `;
@@ -3287,7 +2312,7 @@ export function renderTrash(body, { hass, close, prefix = "dialog" }) {
     body.querySelectorAll("[data-restore]").forEach((btn) =>
       btn.addEventListener("click", () => {
         const item = items.find((entry) => entry.id === btn.dataset.restore);
-        run({ type: "brainstorm/trash/restore", ids: [btn.dataset.restore] }, item ? t("Wiederhergestellt: {text}", { text: item.text || "" }) : "");
+        run({ type: "brainstorm/trash/restore", ids: [btn.dataset.restore] }, item ? t("restored_text", { text: item.text || "" }) : "");
       })
     );
     body.querySelectorAll("[data-purge]").forEach((btn) =>
@@ -3301,7 +2326,7 @@ export function renderTrash(body, { hass, close, prefix = "dialog" }) {
       days = (result && result.days) || days;
       draw();
     } catch (err) {
-      draw((err && err.message) || t("Das hat nicht geklappt."));
+      draw((err && err.message) || t("that_did_not_work"));
     }
   };
   const run = async (message, done = "") => {
@@ -3312,10 +2337,10 @@ export function renderTrash(body, { hass, close, prefix = "dialog" }) {
       confirming = false;
       await load();
     } catch (err) {
-      draw((err && err.message) || t("Das hat nicht geklappt."));
+      draw((err && err.message) || t("that_did_not_work"));
     }
   };
-  body.innerHTML = `<div class="${c("label")}">${t("Lädt …")}</div>`;
+  body.innerHTML = `<div class="${c("label")}">${t("loading")}</div>`;
   load();
 }
 
@@ -3324,8 +2349,8 @@ export function leadTimeText(hours) {
   if (hours === null || hours === undefined || Number.isNaN(Number(hours))) return "–";
   const value = Number(hours);
   const number = (n) => n.toLocaleString(dateLocale(), { maximumFractionDigits: 1 });
-  if (value < 24) return t("{hours} Std.", { hours: number(value) });
-  return t("{days} Tage", { days: number(value / 24) });
+  if (value < 24) return t("hours_h", { hours: number(value) });
+  return t("days_days", { days: number(value / 24) });
 }
 
 /** Return a duration in seconds as "1 h 20 min", "45 min" or "< 1 min". */
@@ -3346,14 +2371,14 @@ export function timeBadge(idea) {
   if (!running && !seconds) return "";
   const name = running && idea.timer.name ? escapeHtml(idea.timer.name) : "";
   const title = running
-    ? (name ? t("Stoppuhr läuft ({name}) · bisher {time}", { name, time: durationText(seconds) }) : t("Stoppuhr läuft · bisher {time}", { time: durationText(seconds) }))
-    : t("Erfasste Zeit: {time}", { time: durationText(seconds) });
-  return `<span class="time-badge${running ? " running" : ""}" title="${title}">⏱️ ${durationText(seconds)}${running ? ` · ${t("läuft")}` : ""}</span>`;
+    ? (name ? t("stopwatch_running_name_time_so_far", { name, time: durationText(seconds) }) : t("stopwatch_running_time_so_far", { time: durationText(seconds) }))
+    : t("tracked_time_time", { time: durationText(seconds) });
+  return `<span class="time-badge${running ? " running" : ""}" title="${title}">⏱️ ${durationText(seconds)}${running ? ` · ${t("running")}` : ""}</span>`;
 }
 
 /** Return the Gantt chart of the statistics: bars from start to due over a date axis. */
 export function ganttHtml(rows, weeks) {
-  if (!rows || !rows.length) return `<div class="bs-stats-line">${t("Keine Notizen mit Termin oder erfasster Zeit in diesem Zeitraum.")}</div>`;
+  if (!rows || !rows.length) return `<div class="bs-stats-line">${t("no_notes_with_a_due_date_or_tracked")}</div>`;
   const now = Date.now();
   const day = 86400000;
   const parse = (iso) => new Date(iso).getTime();
@@ -3373,7 +2398,7 @@ export function ganttHtml(rows, weeks) {
       const title = [
         row.text || "",
         `${when(row.start)} – ${when(row.end)}`,
-        row.seconds ? t("Erfasste Zeit: {time}", { time: durationText(row.seconds) }) : "",
+        row.seconds ? t("tracked_time_time", { time: durationText(row.seconds) }) : "",
       ].filter(Boolean).join(" · ");
       return `<div class="bs-gantt-row" title="${escapeHtml(title)}">
         <span class="bs-gantt-name">${row.done ? "✓ " : ""}${escapeHtml(row.text || "")}</span>
@@ -3399,8 +2424,8 @@ export function renderStatistics(body, { hass, close, category = null, prefix = 
   const draw = (stats, error = "") => {
     if (!body.isConnected) return;
     if (error || !stats) {
-      body.innerHTML = `<div class="${c("error")}" style="display: flex;">${escapeHtml(error || t("Das hat nicht geklappt."))}</div>
-        <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsStatsClose">${t("Schließen")}</button></div>`;
+      body.innerHTML = `<div class="${c("error")}" style="display: flex;">${escapeHtml(error || t("that_did_not_work"))}</div>
+        <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsStatsClose">${t("close")}</button></div>`;
       body.querySelector("#bsStatsClose").addEventListener("click", close);
       return;
     }
@@ -3410,59 +2435,59 @@ export function renderStatistics(body, { hass, close, category = null, prefix = 
     const time = stats.time || { total_seconds: 0, categories: [], notes: [] };
     body.innerHTML = `
       <div class="bs-stats-tools">
-        <select class="${c("input")} bs-stats-weeks" id="bsStatsWeeks" aria-label="${t("Zeitraum")}">
-          ${[4, 8, 12, 26, 52].map((n) => `<option value="${n}"${n === weeks ? " selected" : ""}>${t("{weeks} Wochen", { weeks: n })}</option>`).join("")}
+        <select class="${c("input")} bs-stats-weeks" id="bsStatsWeeks" aria-label="${t("period")}">
+          ${[4, 8, 12, 26, 52].map((n) => `<option value="${n}"${n === weeks ? " selected" : ""}>${t("weeks_weeks", { weeks: n })}</option>`).join("")}
         </select>
-        ${category ? `<label class="bs-stats-only"><input type="checkbox" id="bsStatsOnly"${onlyCategory ? " checked" : ""}> ${t("Nur {category}", { category: escapeHtml(category) })}</label>` : ""}
+        ${category ? `<label class="bs-stats-only"><input type="checkbox" id="bsStatsOnly"${onlyCategory ? " checked" : ""}> ${t("only_category", { category: escapeHtml(category) })}</label>` : ""}
       </div>
       <div class="bs-stats-tiles">
-        <div class="bs-stats-tile"><b>${stats.completed}</b><span>${t("erledigt")}</span></div>
-        <div class="bs-stats-tile"><b>${stats.added}</b><span>${t("neu")}</span></div>
-        <div class="bs-stats-tile"><b>${stats.open}</b><span>${t("offen")}</span></div>
-        <div class="bs-stats-tile${stats.overdue ? " warn" : ""}"><b>${stats.overdue}</b><span>${t("überfällig")}</span></div>
+        <div class="bs-stats-tile"><b>${stats.completed}</b><span>${t("done")}</span></div>
+        <div class="bs-stats-tile"><b>${stats.added}</b><span>${t("new")}</span></div>
+        <div class="bs-stats-tile"><b>${stats.open}</b><span>${t("open")}</span></div>
+        <div class="bs-stats-tile${stats.overdue ? " warn" : ""}"><b>${stats.overdue}</b><span>${t("overdue_status")}</span></div>
       </div>
-      ${Array.isArray(stats.intercepted) ? `<div class="${c("label")}">🔌 ${t("Abgefangene Gerätebefehle")}</div>
-      <div class="bs-stats-line">${stats.intercepted.length ? t("Diese Sätze hat der Alexa-Skill nicht gespeichert, weil sie wie ein Schaltbefehl klangen.") : t("Keine Sätze abgefangen.")}</div>
+      ${Array.isArray(stats.intercepted) ? `<div class="${c("label")}">🔌 ${t("intercepted_device_commands")}</div>
+      <div class="bs-stats-line">${stats.intercepted.length ? t("the_alexa_skill_did_not_store_these_sentences") : t("no_sentences_intercepted")}</div>
       ${stats.intercepted.length ? `<div class="bs-stats-list">
         ${stats.intercepted.map((item) => `<div class="bs-stats-row caught"><span>„${escapeHtml(item.text || "")}“ <small>${escapeHtml(caughtWhen(item))}</small></span>
-          <span class="bs-caught-actions"><button type="button" data-caught-keep="${escapeHtml(item.id)}" title="${escapeHtml(t("Als Notiz speichern"))}" aria-label="${escapeHtml(t("Als Notiz speichern"))}">📝</button><button type="button" data-caught-drop="${escapeHtml(item.id)}" title="${escapeHtml(t("Entfernen"))}" aria-label="${escapeHtml(t("Entfernen"))}">✕</button></span></div>`).join("")}
+          <span class="bs-caught-actions"><button type="button" data-caught-keep="${escapeHtml(item.id)}" title="${escapeHtml(t("save_as_note"))}" aria-label="${escapeHtml(t("save_as_note"))}">📝</button><button type="button" data-caught-drop="${escapeHtml(item.id)}" title="${escapeHtml(t("remove"))}" aria-label="${escapeHtml(t("remove"))}">✕</button></span></div>`).join("")}
       </div>` : ""}` : ""}
-      <div class="${c("label")}">${t("Pro Woche")} <span class="bs-stats-legend"><i class="done"></i>${t("erledigt")} <i class="added"></i>${t("neu")}</span></div>
+      <div class="${c("label")}">${t("per_week")} <span class="bs-stats-legend"><i class="done"></i>${t("done")} <i class="added"></i>${t("new")}</span></div>
       <div class="bs-stats-weekrows">
         ${stats.weeks.map((w) => `
-          <div class="bs-stats-week" title="${escapeHtml(t("KW {week}: {done} erledigt, {added} neu", { week: w.week, done: w.completed, added: w.added }))}">
-            <span class="bs-stats-kw">${t("KW {week}", { week: w.week })}</span>
+          <div class="bs-stats-week" title="${escapeHtml(t("week_week_done_done_added_new", { week: w.week, done: w.completed, added: w.added }))}">
+            <span class="bs-stats-kw">${t("w_week", { week: w.week })}</span>
             <span class="bs-stats-bars">${bar(w.completed, "done")}${bar(w.added, "added")}</span>
             <span class="bs-stats-num">${w.completed}</span>
           </div>`).join("")}
       </div>
-      <div class="${c("label")}">${t("Durchlaufzeit")}</div>
+      <div class="${c("label")}">${t("lead_time")}</div>
       <div class="bs-stats-line">${lead.count
-        ? t("Median {median} · Schnitt {average} · {count} erledigte Notizen", { median: leadTimeText(lead.median_hours), average: leadTimeText(lead.average_hours), count: lead.count })
-        : t("Noch keine erledigten Notizen in diesem Zeitraum.")}</div>
-      <div class="${c("label")}">${t("Abgehakt von")}</div>
+        ? t("median_median_average_average_count_done_notes", { median: leadTimeText(lead.median_hours), average: leadTimeText(lead.average_hours), count: lead.count })
+        : t("no_done_notes_in_this_period_yet")}</div>
+      <div class="${c("label")}">${t("ticked_off_by")}</div>
       <div class="bs-stats-list">
         ${stats.people.map((p) => `<div class="bs-stats-row"><span>${escapeHtml(p.name)}</span><b>${p.completed}</b></div>`).join("")}
-        ${stats.unknown ? `<div class="bs-stats-row muted"><span>${t("ohne Angabe (Sprache, Automationen, ältere Notizen)")}</span><b>${stats.unknown}</b></div>` : ""}
+        ${stats.unknown ? `<div class="bs-stats-row muted"><span>${t("unknown_voice_automations_older_notes")}</span><b>${stats.unknown}</b></div>` : ""}
         ${!stats.people.length && !stats.unknown ? `<div class="bs-stats-row muted"><span>–</span></div>` : ""}
       </div>
-      <div class="${c("label")}">⏱️ ${t("Erfasste Zeit")}</div>
+      <div class="${c("label")}">⏱️ ${t("tracked_time")}</div>
       ${time.total_seconds
-        ? `<div class="bs-stats-line">${t("{time} insgesamt", { time: durationText(time.total_seconds) })}${time.running ? ` · ${t("{count} Stoppuhr läuft", { count: time.running })}` : ""}</div>
+        ? `<div class="bs-stats-line">${t("time_in_total", { time: durationText(time.total_seconds) })}${time.running ? ` · ${t("count_stopwatch_running", { count: time.running })}` : ""}</div>
       ${onlyCategory ? "" : `<div class="bs-stats-list">
         ${time.categories.map((cat) => `<div class="bs-stats-row"><span>${escapeHtml(cat.category)}</span><b>${durationText(cat.seconds)}</b></div>`).join("")}
       </div>`}
       <div class="bs-stats-list">
         ${time.notes.map((note) => `<div class="bs-stats-row${note.running ? " running" : ""}"><span>${note.running ? "▶ " : ""}${escapeHtml(note.text || "")}</span><b>${durationText(note.seconds)}</b></div>`).join("")}
       </div>`
-        : `<div class="bs-stats-line">${t("Noch keine Zeit erfasst. Starte die Stoppuhr im Menü einer Notiz.")}</div>`}
-      <div class="${c("label")}">📊 ${t("Zeitplan")}</div>
+        : `<div class="bs-stats-line">${t("no_time_tracked_yet_start_the_stopwatch_in")}</div>`}
+      <div class="${c("label")}">📊 ${t("timeline")}</div>
       ${ganttHtml(stats.gantt, weeks)}
-      ${onlyCategory ? "" : `<div class="${c("label")}">${t("Kategorien")}</div>
+      ${onlyCategory ? "" : `<div class="${c("label")}">${t("categories")}</div>
       <div class="bs-stats-list">
-        ${stats.categories.map((cat) => `<div class="bs-stats-row"><span>${escapeHtml(cat.category)}</span><b title="${escapeHtml(t("erledigt / offen"))}">${cat.completed} / ${cat.open}</b></div>`).join("")}
+        ${stats.categories.map((cat) => `<div class="bs-stats-row"><span>${escapeHtml(cat.category)}</span><b title="${escapeHtml(t("done_open"))}">${cat.completed} / ${cat.open}</b></div>`).join("")}
       </div>`}
-      <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsStatsClose">${t("Schließen")}</button></div>
+      <div class="${c("footer")}"><button class="${c("btn btn-primary")}" id="bsStatsClose">${t("close")}</button></div>
     `;
     body.querySelectorAll("[data-caught-keep], [data-caught-drop]").forEach((btn) =>
       btn.addEventListener("click", async () => {
@@ -3472,7 +2497,7 @@ export function renderStatistics(body, { hass, close, category = null, prefix = 
           await hass.callWS({ type: "brainstorm/intercepted", entry_id: keep ? btn.dataset.caughtKeep : btn.dataset.caughtDrop, keep });
           await load();
         } catch (err) {
-          draw(null, (err && err.message) || t("Das hat nicht geklappt."));
+          draw(null, (err && err.message) || t("that_did_not_work"));
         }
       })
     );
@@ -3493,10 +2518,10 @@ export function renderStatistics(body, { hass, close, category = null, prefix = 
       if (onlyCategory && category) message.category = category;
       draw(await hass.callWS(message));
     } catch (err) {
-      draw(null, (err && err.message) || t("Das hat nicht geklappt."));
+      draw(null, (err && err.message) || t("that_did_not_work"));
     }
   };
-  body.innerHTML = `<div class="${c("label")}">${t("Lädt …")}</div>`;
+  body.innerHTML = `<div class="${c("label")}">${t("loading")}</div>`;
   load();
 }
 
@@ -3504,7 +2529,7 @@ export function renderStatistics(body, { hass, close, category = null, prefix = 
 export function commentBadge(idea) {
   const count = Number(idea && idea.comment_count) || 0;
   if (!count) return "";
-  const label = count === 1 ? t("1 Kommentar") : t("{count} Kommentare", { count });
+  const label = count === 1 ? t("label_1_comment") : t("count_comments", { count });
   return `<button type="button" class="bs-comment" data-comment="${escapeHtml(idea.id)}" title="${escapeHtml(label)}">💬 ${count}</button>`;
 }
 
@@ -3535,22 +2560,22 @@ export function renderComments(body, { hass, idea, close, prefix = "dialog" }) {
           <div class="bs-c${item.mine ? " mine" : ""}">
             <div class="bs-c-avatar"${item.picture ? ` style="background-image: url('${escapeHtml(item.picture)}'); color: transparent;"` : ""}>${escapeHtml(initials(item.name))}</div>
             <div class="bs-c-body">
-              <div class="bs-c-head"><b>${escapeHtml(item.name || t("Unbekannt"))}</b><span>${escapeHtml(when(item.at))}</span>
-                ${item.can_delete ? `<button type="button" class="bs-c-del" data-del="${escapeHtml(item.id)}" title="${t("Kommentar löschen")}" aria-label="${t("Kommentar löschen")}">✕</button>` : ""}
+              <div class="bs-c-head"><b>${escapeHtml(item.name || t("unknown"))}</b><span>${escapeHtml(when(item.at))}</span>
+                ${item.can_delete ? `<button type="button" class="bs-c-del" data-del="${escapeHtml(item.id)}" title="${t("delete_comment")}" aria-label="${t("delete_comment")}">✕</button>` : ""}
               </div>
               <div class="bs-c-text">${mention(formatText(item.text))}</div>
             </div>
           </div>`
                 )
                 .join("")
-            : `<div class="bs-comments-empty">${t("Noch keine Kommentare.")}</div>`
+            : `<div class="bs-comments-empty">${t("no_comments_yet")}</div>`
         }
       </div>
-      <textarea class="${c("input textarea")}" id="bsCommentText" rows="3" maxlength="2000" placeholder="${t("Kommentar schreiben … @Name benachrichtigt die Person")}"></textarea>
+      <textarea class="${c("input textarea")}" id="bsCommentText" rows="3" maxlength="2000" placeholder="${t("write_a_comment_name_tells_that_person")}"></textarea>
       <div class="${c("error")}" style="display: ${error ? "flex" : "none"};">${escapeHtml(error)}</div>
       <div class="${c("footer")}">
-        <button class="${c("btn btn-cancel")}" id="bsCommentClose">${t("Schließen")}</button>
-        <button class="${c("btn btn-primary")}" id="bsCommentSend">${t("Senden")}</button>
+        <button class="${c("btn btn-cancel")}" id="bsCommentClose">${t("close")}</button>
+        <button class="${c("btn btn-primary")}" id="bsCommentSend">${t("send_comment")}</button>
       </div>
     `;
     const area = body.querySelector("#bsCommentText");
@@ -3578,7 +2603,7 @@ export function renderComments(body, { hass, idea, close, prefix = "dialog" }) {
           await hass.callService("brainstorm", "delete_comment", { id: idea.id, comment_id: btn.dataset.del });
           await load();
         } catch (err) {
-          draw(comments, (err && err.message) || t("Das hat nicht geklappt."));
+          draw(comments, (err && err.message) || t("that_did_not_work"));
         }
       })
     );
@@ -3591,7 +2616,7 @@ export function renderComments(body, { hass, idea, close, prefix = "dialog" }) {
       current = (result && result.comments) || [];
       draw(current);
     } catch (err) {
-      draw(current, (err && err.message) || t("Das hat nicht geklappt."));
+      draw(current, (err && err.message) || t("that_did_not_work"));
     }
   };
   const submit = async () => {
@@ -3610,10 +2635,10 @@ export function renderComments(body, { hass, idea, close, prefix = "dialog" }) {
       draft = "";
       await load();
     } catch (err) {
-      draw(current, (err && err.message) || t("Das hat nicht geklappt."));
+      draw(current, (err && err.message) || t("that_did_not_work"));
     }
   };
-  body.innerHTML = `<div class="${c("label")}">${t("Lädt …")}</div>`;
+  body.innerHTML = `<div class="${c("label")}">${t("loading")}</div>`;
   load();
 }
 
@@ -3730,19 +2755,19 @@ export function importFileText(name, raw) {
   const lower = String(name || "").toLowerCase();
   const text = String(raw || "");
   if (lower.endsWith(".csv") || lower.endsWith(".tsv")) {
-    return text.length > IMPORT_TEXT_MAX ? { error: t("Die Datei ist zu groß (höchstens 200 KB).") } : { text, format: "csv" };
+    return text.length > IMPORT_TEXT_MAX ? { error: t("the_file_is_too_big_200_kb_at") } : { text, format: "csv" };
   }
   if (!lower.endsWith(".json")) {
-    return text.length > IMPORT_TEXT_MAX ? { error: t("Die Datei ist zu groß (höchstens 200 KB).") } : { text, format: null };
+    return text.length > IMPORT_TEXT_MAX ? { error: t("the_file_is_too_big_200_kb_at") } : { text, format: null };
   }
   let board;
   try {
     board = JSON.parse(text);
   } catch (err) {
-    return { error: t("Das ist kein Trello-Board (JSON).") };
+    return { error: t("this_is_not_a_trello_board_json") };
   }
   if (!board || typeof board !== "object" || !Array.isArray(board.cards)) {
-    return { error: t("Das ist kein Trello-Board (JSON).") };
+    return { error: t("this_is_not_a_trello_board_json") };
   }
   const pick = (item, keys) => Object.fromEntries(keys.filter((key) => item[key] !== undefined && item[key] !== null).map((key) => [key, item[key]]));
   const open = (item) => item && typeof item === "object" && !item.closed;
@@ -3755,7 +2780,7 @@ export function importFileText(name, raw) {
       .map((item) => ({ ...pick(item, ["id", "idCard", "pos"]), checkItems: (item.checkItems || []).map((check) => pick(check, ["name", "state", "pos"])) })),
   };
   const result = JSON.stringify(slim);
-  return result.length > IMPORT_TEXT_MAX ? { error: t("Das Board ist zu groß für einen Import.") } : { text: result, format: "trello" };
+  return result.length > IMPORT_TEXT_MAX ? { error: t("the_board_is_too_big_for_one_import") } : { text: result, format: "trello" };
 }
 
 /** The notes as a Markdown outline: the title as heading, the notes as a nested list. */
@@ -3873,7 +2898,7 @@ export function outlinePdf(ideas, title, map = null, date = new Date()) {
     y = A4[1] - margin;
   };
   newPage();
-  ops.push(text(margin, y - 16, 16, pages.length ? `${heading} – ${pdfPlain(t("Gliederung"))}` : heading, true));
+  ops.push(text(margin, y - 16, 16, pages.length ? `${heading} – ${pdfPlain(t("outline"))}` : heading, true));
   if (!pages.length) ops.push(text(A4[0] - margin - pdfWidth(stamp, 9), y - 14, 9, stamp, false, 0.45));
   y -= 40;
   const ensure = (needed) => {
@@ -3991,10 +3016,10 @@ export function outlineFreemind(ideas, title) {
 
 /** Return the label of a numbering style for chips and menus. */
 export function numberingLabel(style) {
-  if (style === "decimal") return t("1, 1.1, 1.2");
-  if (style === "alpha") return t("a, b, c");
-  if (style === "roman") return t("I, II, III");
-  return t("Keine");
+  if (style === "decimal") return t("label_1_1_1_1_2");
+  if (style === "alpha") return t("a_b_c");
+  if (style === "roman") return t("i_ii_iii");
+  return t("none");
 }
 
 export function nextProgress(percent) {
@@ -4012,8 +3037,8 @@ export function progressBadge(idea, { always = false } = {}) {
   const filled = (circumference * percent) / 100;
   const label = progress && progress.auto ? `${progress.done}/${progress.total}` : `${percent} %`;
   const title = progress && progress.auto
-    ? t("{done} von {total} Unteraufgaben erledigt, {percent} % geschafft", { done: progress.done, total: progress.total, percent })
-    : t("Fortschritt {percent} % (antippen für den nächsten Schritt)", { percent });
+    ? t("done_of_total_subtasks_done_percent_complete", { done: progress.done, total: progress.total, percent })
+    : t("progress_percent_tap_for_the_next_step", { percent });
   return `<span class="progress-badge${percent >= 100 ? " progress-full" : ""}${progress && progress.auto ? " progress-auto" : ""}" data-id="${escapeHtml(idea.id)}" title="${title}">`
     + `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" class="progress-track"/>`
     + `<circle cx="8" cy="8" r="6" class="progress-fill" stroke-dasharray="${filled.toFixed(2)} ${circumference.toFixed(2)}" transform="rotate(-90 8 8)"/></svg>`
@@ -4054,7 +3079,7 @@ async function attachmentRequest(hass, path, init) {
     body = {};
   }
   if (!response.ok) {
-    throw new Error(body.message || t("Der Anhang konnte nicht gespeichert werden ({status}).", { status: response.status }));
+    throw new Error(body.message || t("the_attachment_could_not_be_saved_status", { status: response.status }));
   }
   return body;
 }
@@ -4073,8 +3098,8 @@ export function inProgressBadge(idea) {
     ? since.toLocaleString(dateLocale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
     : "";
   const name = mark.name ? escapeHtml(mark.name) : "";
-  const title = name ? t("{name} arbeitet daran seit {time}", { name, time: when }) : t("In Arbeit seit {time}", { time: when });
-  return `<span class="in-progress-badge" title="${title}">🔧 ${t("In Arbeit")}${name ? ` · ${name}` : ""}</span>`;
+  const title = name ? t("name_has_been_working_on_it_since_time", { name, time: when }) : t("in_progress_since_time", { time: when });
+  return `<span class="in-progress-badge" title="${title}">🔧 ${t("in_progress")}${name ? ` · ${name}` : ""}</span>`;
 }
 
 /** Return the ⛔ badge of a note that waits for other open notes, or nothing. */
@@ -4082,7 +3107,7 @@ export function blockedBadge(idea) {
   const waits = (idea && idea.blocked_by) || [];
   if (!waits.length) return "";
   const names = waits.map((w) => escapeHtml(w.text || "")).join(", ");
-  return `<span class="blocked-badge" title="${t("Wartet auf: {names}", { names })}">⛔ ${t("Wartet")}${waits.length > 1 ? ` · ${waits.length}` : ""}</span>`;
+  return `<span class="blocked-badge" title="${t("waiting_for_names", { names })}">⛔ ${t("waiting")}${waits.length > 1 ? ` · ${waits.length}` : ""}</span>`;
 }
 
 // Operating levels: beginners see the basics, pros see everything. Hiding
@@ -4106,7 +3131,7 @@ export function levelAllows(level, needed) {
 
 /** Return the label of a level. */
 export function levelLabel(level) {
-  return { beginner: t("Einsteiger"), normal: t("Normal"), pro: t("Profi") }[level] || t("Wie in den Einstellungen");
+  return { beginner: t("beginner"), normal: t("normal"), pro: t("pro") }[level] || t("as_in_the_settings");
 }
 
 /** CSS that hides what needs a higher level; the card sets data-level on itself. */
@@ -4129,7 +3154,7 @@ export function addMoreFields(body, level, className) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = `${className} lvl-more`;
-  button.textContent = t("Mehr Felder …");
+  button.textContent = t("more_fields");
   button.addEventListener("click", () => {
     body.querySelectorAll("[data-lvl]").forEach((el) => el.removeAttribute("data-lvl"));
     button.remove();
@@ -4173,20 +3198,20 @@ function boardColumnKeys(kind) {
 
 export function boardColumnLabel(kind, key) {
   const labels = {
-    open: t("📝 Offen"),
-    doing: t("🔧 In Arbeit"),
-    waiting: t("⛔ Wartet"),
-    done: t("✅ Erledigt"),
-    overdue: t("⚠️ Überfällig"),
-    today: t("Heute"),
-    tomorrow: t("Morgen"),
-    week: t("Diese Woche"),
-    later: t("Später"),
-    none: t("Ohne Datum"),
-    do: t("🔥 Sofort erledigen"),
-    plan: t("📅 Einplanen"),
-    delegate: t("👥 Abgeben"),
-    drop: t("🗑️ Später oder gar nicht"),
+    open: t("open_with_icon"),
+    doing: t("in_progress_with_icon"),
+    waiting: t("waiting_with_icon"),
+    done: t("done_with_icon"),
+    overdue: t("overdue_with_icon"),
+    today: t("today"),
+    tomorrow: t("tomorrow"),
+    week: t("this_week"),
+    later: t("later"),
+    none: t("no_date"),
+    do: t("do_now"),
+    plan: t("schedule"),
+    delegate: t("delegate"),
+    drop: t("later_or_never"),
   };
   return labels[key] || key;
 }
@@ -4317,50 +3342,50 @@ export function contentTemplates() {
     return `${lines.join("\n")}\n`;
   };
   return [
-    { key: "swot", icon: "🧭", name: t("SWOT-Analyse"), outline: outline(t("SWOT-Analyse"), [t("Stärken"), t("Schwächen"), t("Chancen"), t("Risiken")]) },
-    { key: "procon", icon: "⚖️", name: t("Pro und Contra"), outline: outline(t("Entscheidung"), [t("Pro"), t("Contra"), t("Offene Fragen"), t("Ergebnis")]) },
+    { key: "swot", icon: "🧭", name: t("swot_analysis"), outline: outline(t("swot_analysis"), [t("strengths"), t("weaknesses"), t("opportunities"), t("threats")]) },
+    { key: "procon", icon: "⚖️", name: t("pros_and_cons"), outline: outline(t("decision"), [t("pro_argument"), t("con"), t("open_questions"), t("result")]) },
     {
       key: "project",
       icon: "🚀",
-      name: t("Projektplan"),
-      outline: outline(t("Projekt"), [
-        t("Ziel"),
-        [t("Aufgaben"), [t("Planung"), t("Umsetzung"), t("Test")]],
-        t("Termine"),
-        t("Budget"),
-        t("Risiken"),
-        t("Offene Fragen"),
+      name: t("project_plan"),
+      outline: outline(t("project"), [
+        t("goal"),
+        [t("tasks"), [t("planning"), t("doing"), t("testing")]],
+        t("dates"),
+        t("budget"),
+        t("threats"),
+        t("open_questions"),
       ]),
     },
     {
       key: "week",
       icon: "🗓️",
-      name: t("Wochenplan"),
-      outline: outline(t("Woche"), [t("Montag"), t("Dienstag"), t("Mittwoch"), t("Donnerstag"), t("Freitag"), t("Wochenende")]),
+      name: t("week_plan"),
+      outline: outline(t("week"), [t("monday"), t("tuesday"), t("wednesday"), t("thursday"), t("friday"), t("weekend")]),
     },
     {
       key: "party",
       icon: "🎉",
-      name: t("Feier planen"),
-      outline: outline(t("Feier"), [t("Gäste"), t("Essen und Getränke"), t("Einkauf"), t("Deko"), t("Musik"), t("Ablauf")]),
+      name: t("plan_a_party"),
+      outline: outline(t("party"), [t("guests"), t("food_and_drinks"), t("shopping"), t("decoration"), t("music"), t("party_schedule")]),
     },
     {
       key: "trip",
       icon: "🧳",
-      name: t("Reise planen"),
-      outline: outline(t("Reise"), [t("Anreise"), t("Unterkunft"), [t("Packliste"), [t("Kleidung"), t("Dokumente"), t("Technik")]], t("Ausflüge"), t("Budget")]),
+      name: t("plan_a_trip"),
+      outline: outline(t("trip"), [t("getting_there"), t("accommodation"), [t("packing_list"), [t("clothes"), t("documents"), t("gadgets")]], t("trips"), t("budget")]),
     },
     {
       key: "retro",
       icon: "🔁",
-      name: t("Rückblick"),
-      outline: outline(t("Rückblick"), [t("Was lief gut"), t("Was lief nicht gut"), t("Was wir ändern")]),
+      name: t("retrospective"),
+      outline: outline(t("retrospective"), [t("what_went_well"), t("what_went_badly"), t("what_we_change")]),
     },
     {
       key: "room",
       icon: "🏠",
-      name: t("Raum renovieren"),
-      outline: outline(t("Renovierung"), [t("Ausmessen"), t("Material"), t("Werkzeug"), t("Handwerker"), t("Reihenfolge"), t("Budget")]),
+      name: t("renovate_a_room"),
+      outline: outline(t("renovation"), [t("measure"), t("material"), t("tools"), t("tradespeople"), t("order_of_work"), t("budget")]),
     },
   ];
 }
@@ -4369,7 +3394,7 @@ export function contentTemplates() {
 export function attachmentBadge(idea) {
   const count = (idea && idea.attachments && idea.attachments.length) || 0;
   if (!count) return "";
-  return `<span class="attachment-badge" data-id="${escapeHtml(idea.id)}" title="${t("Anhänge anzeigen")}">📎 ${count}</span>`;
+  return `<span class="attachment-badge" data-id="${escapeHtml(idea.id)}" title="${t("show_attachments")}">📎 ${count}</span>`;
 }
 
 /**
@@ -4408,12 +3433,12 @@ export function renderAttachments(container, { hass, idea, canEdit, dropTarget, 
             ${String(a.type || "").startsWith("image/") && a.type !== "image/heic"
               ? `<img alt="${escapeHtml(a.name)}" data-img="${escapeHtml(a.id)}">`
               : `<div class="bs-att-file"><span>${a.type === "application/pdf" ? "📕" : a.type === "application/zip" ? "🗜️" : "📄"}</span><span>${escapeHtml(a.name.length > 24 ? `${a.name.slice(0, 21)}…` : a.name)}</span></div>`}
-            ${canEdit ? `<button class="bs-att-del" data-del="${escapeHtml(a.id)}" title="${t("Anhang löschen")}" aria-label="${t("Anhang löschen")}">✕</button>` : ""}
-          </div>`).join("")}</div>` : canEdit ? "" : `<div class="bs-att-empty">${t("Keine Anhänge.")}</div>`}
+            ${canEdit ? `<button class="bs-att-del" data-del="${escapeHtml(a.id)}" title="${t("delete_attachment")}" aria-label="${t("delete_attachment")}">✕</button>` : ""}
+          </div>`).join("")}</div>` : canEdit ? "" : `<div class="bs-att-empty">${t("no_attachments")}</div>`}
         ${canEdit ? `
           <div class="bs-att-actions">
-            <button type="button" class="bs-att-add" ${busy ? "disabled" : ""}>${busy ? t("Wird hochgeladen …") : t("📎 Datei anhängen")}</button>
-            <span class="bs-att-hint">${t("Bilder auch per Einfügen oder Ziehen. Nach dem Erledigen bleiben Anhänge 30 Tage.")}</span>
+            <button type="button" class="bs-att-add" ${busy ? "disabled" : ""}>${busy ? t("uploading") : t("attach_file")}</button>
+            <span class="bs-att-hint">${t("images_can_also_be_pasted_or_dropped_attachments")}</span>
             <input type="file" multiple accept="${ATTACHMENT_ACCEPT}" style="display: none;">
           </div>` : ""}
         <div class="bs-att-error" style="display: none;"></div>
@@ -4445,7 +3470,7 @@ export function renderAttachments(container, { hass, idea, canEdit, dropTarget, 
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const att = attachments.find((a) => a.id === btn.dataset.del);
-        if (!att || !window.confirm(t("„{name}“ löschen?", { name: att.name }))) return;
+        if (!att || !window.confirm(t("delete_name", { name: att.name }))) return;
         try {
           const body = await attachmentRequest(hass, `${ATTACHMENT_URL}/${encodeURIComponent(idea.id)}/${encodeURIComponent(att.id)}`, { method: "DELETE" });
           attachments = body.attachments || [];
@@ -4553,21 +3578,21 @@ export function nextNodeDetail(mode) {
 /** Return the icon and the hint of the button for a mode. */
 export function nodeDetailButton(mode) {
   const known = nodeDetailMode(mode);
-  if (known === "compact") return { icon: "▭", title: t("Notizen: kompakt (nur Titel) – tippen für normal") };
-  if (known === "normal") return { icon: "▤", title: t("Notizen: mit allen Angaben – tippen für automatisch") };
-  return { icon: "◐", title: t("Notizen: automatisch nach Zoom – tippen für kompakt") };
+  if (known === "compact") return { icon: "▭", title: t("notes_compact_titles_only_tap_for_normal") };
+  if (known === "normal") return { icon: "▤", title: t("notes_with_all_details_tap_for_automatic") };
+  return { icon: "◐", title: t("notes_automatic_by_zoom_tap_for_compact") };
 }
 
 /** Return the one status a compact note shows as a dot. */
 export function nodeStatus(idea, now = Date.now()) {
   if (!idea) return { key: "normal", label: "" };
-  if (idea.blocked_by && idea.blocked_by.length) return { key: "blocked", label: t("Wartet") };
+  if (idea.blocked_by && idea.blocked_by.length) return { key: "blocked", label: t("waiting") };
   const due = idea.due ? new Date(idea.due).getTime() : NaN;
-  if (!Number.isNaN(due) && due < now) return { key: "overdue", label: t("überfällig") };
-  if (idea.in_progress) return { key: "working", label: t("In Arbeit") };
+  if (!Number.isNaN(due) && due < now) return { key: "overdue", label: t("overdue_status") };
+  if (idea.in_progress) return { key: "working", label: t("in_progress") };
   const prio = String(idea.priority || "medium").toLowerCase();
-  if (prio === "urgent") return { key: "urgent", label: t("🔥 Dringend") };
-  if (prio === "high") return { key: "high", label: t("🔴 Hoch") };
+  if (prio === "urgent") return { key: "urgent", label: t("urgent") };
+  if (prio === "high") return { key: "high", label: t("high") };
   return { key: "normal", label: "" };
 }
 
@@ -4576,7 +3601,7 @@ export function compactNodeInfo(idea, childCount, now = Date.now()) {
   const status = nodeStatus(idea, now);
   const dot = `<span class="node-dot dot-${status.key}"${status.label ? ` title="${escapeHtml(status.label)}"` : ""}></span>`;
   const kids = childCount > 0
-    ? `<span class="node-kids" title="${escapeHtml(t("{count} Unteraufgaben", { count: childCount }))}">${childCount}</span>`
+    ? `<span class="node-kids" title="${escapeHtml(t("count_subtasks", { count: childCount }))}">${childCount}</span>`
     : "";
   return `<span class="cloud-compact">${dot}${kids}</span>`;
 }
@@ -4592,8 +3617,8 @@ export function unblockedText(ideas, doneIds) {
     return idea.status === "active" && !done.has(idea.id) && waits.length > 0 && waits.every((w) => done.has(w.id));
   });
   if (!free.length) return "";
-  if (free.length === 1) return t("🔓 „{text}“ kann jetzt losgehen", { text: free[0].text || "" });
-  return t("🔓 {count} Notizen können jetzt losgehen", { count: free.length });
+  if (free.length === 1) return t("text_can_start_now", { text: free[0].text || "" });
+  return t("count_notes_can_start_now", { count: free.length });
 }
 
 // Tabs set in the card configuration: the same for everybody, not editable

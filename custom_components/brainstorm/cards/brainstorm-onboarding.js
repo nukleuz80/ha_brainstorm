@@ -11,19 +11,19 @@ export const SAMPLE_TAGS = ["beispiel", "example"];
 
 // [text, priority, due in days or null, subtasks]
 const SAMPLES = (t) => [
-  [t("Willkommen! Tippe auf eine Notiz, um sie zu bearbeiten"), "medium", null, []],
-  [t("Geburtstagsgeschenk für Oma besorgen"), "high", 3, [t("Ideen sammeln"), t("Bestellen")]],
-  [t("Urlaub planen"), "medium", 14, [t("Ziel aussuchen"), t("Unterkunft buchen"), t("Packliste schreiben")]],
-  [t("Fahrradreifen aufpumpen"), "low", null, []],
-  [t("Milch und Brot kaufen"), "urgent", 1, []],
+  [t("welcome_tap_a_note_to_edit_it"), "medium", null, []],
+  [t("get_a_birthday_present_for_grandma"), "high", 3, [t("collect_ideas"), t("order_it")]],
+  [t("plan_the_holiday"), "medium", 14, [t("pick_a_destination"), t("book_a_place_to_stay"), t("write_a_packing_list")]],
+  [t("pump_up_the_bike_tyres"), "low", null, []],
+  [t("buy_milk_and_bread"), "urgent", 1, []],
 ];
 
 export const TOUR_STEPS = (t) => [
-  [".quick-capture-card", t("Hier tippst du eine Idee ein. Mit „Garten: Baum schneiden“ landet sie gleich in der Kategorie Garten.")],
-  ["#pillsContainer", t("Die Kategorien filtern die Liste. Eine neue legst du mit ➕ an.")],
-  [".idea-item", t("Tippe auf eine Notiz, um sie zu bearbeiten. Im ⋯-Menü rechts findest du Unteraufgaben, Termin und Erinnerung.")],
-  ["#viewToggleBtn", t("Die Mindmap zeigt alles als Karte, mit Baum, Kanban, Zeitleiste und Pinnwand.")],
-  [null, t("Per Sprache geht es auch: mit Alexa, Assist oder Siri. Die Anleitungen stehen im Wiki unter Sprachsteuerung.")],
+  [".quick-capture-card", t("type_an_idea_here_with_garden_prune_the")],
+  ["#pillsContainer", t("the_categories_filter_the_list_add_a_new")],
+  [".idea-item", t("tap_a_note_to_edit_it_the_menu")],
+  ["#viewToggleBtn", t("the_mind_map_shows_everything_as_a_map")],
+  [null, t("you_can_use_your_voice_too_with_alexa")],
 ];
 
 export function isSample(idea) {
@@ -33,11 +33,11 @@ export function isSample(idea) {
 export function welcomeHtml(t) {
   return `
     <div class="bs-welcome">
-      <div class="bs-welcome-title">👋 ${t("Willkommen bei Brainstorm")}</div>
-      <div class="bs-welcome-text">${t("Noch ist die Liste leer. Tippe oben eine Idee ein, sprich mit Alexa oder schau dir zuerst an, wie es geht.")}</div>
+      <div class="bs-welcome-title">👋 ${t("welcome_to_brainstorm")}</div>
+      <div class="bs-welcome-text">${t("the_list_is_still_empty_type_an_idea")}</div>
       <div class="bs-welcome-actions">
-        <button class="bs-welcome-btn primary" data-onboarding="samples">${t("Beispiele anlegen")}</button>
-        <button class="bs-welcome-btn" data-onboarding="tour">${t("Kurze Tour")}</button>
+        <button class="bs-welcome-btn primary" data-onboarding="samples">${t("add_examples")}</button>
+        <button class="bs-welcome-btn" data-onboarding="tour">${t("quick_tour")}</button>
       </div>
     </div>`;
 }
@@ -45,9 +45,9 @@ export function welcomeHtml(t) {
 export function sampleBarHtml(t, count) {
   return `
     <div class="bs-sample-bar">
-      <span>${t("{count} Beispiele in der Liste.", { count })}</span>
-      <button class="bs-welcome-btn" data-onboarding="tour">${t("Kurze Tour")}</button>
-      <button class="bs-welcome-btn" data-onboarding="remove">${t("Beispiele entfernen")}</button>
+      <span>${t("count_examples_in_the_list", { count })}</span>
+      <button class="bs-welcome-btn" data-onboarding="tour">${t("quick_tour")}</button>
+      <button class="bs-welcome-btn" data-onboarding="remove">${t("remove_examples")}</button>
     </div>`;
 }
 
@@ -135,7 +135,7 @@ function dueIn(days) {
 // Spread the examples over the categories the user already has
 export async function addSamples(hass, t, categories) {
   const cats = (categories || []).filter(Boolean);
-  const tags = [t("beispiel")];
+  const tags = [t("example")];
   let index = 0;
   for (const [text, priority, days, subtasks] of SAMPLES(t)) {
     const data = { text, priority, source: "dashboard", tags };
@@ -206,8 +206,8 @@ export function startTour(root, card, t) {
       <div>${text}</div>
       <div class="bs-tour-foot">
         <span class="bs-tour-step">${index + 1} / ${steps.length}</span>
-        ${last ? "" : `<button class="bs-welcome-btn" data-tour="skip">${t("Überspringen")}</button>`}
-        <button class="bs-welcome-btn primary" data-tour="next">${last ? t("Fertig") : t("Weiter")}</button>
+        ${last ? "" : `<button class="bs-welcome-btn" data-tour="skip">${t("skip")}</button>`}
+        <button class="bs-welcome-btn primary" data-tour="next">${last ? t("finish") : t("next")}</button>
       </div>`;
     tip.querySelector('[data-tour="next"]').addEventListener("click", () => show(current + 1));
     const skip = tip.querySelector('[data-tour="skip"]');

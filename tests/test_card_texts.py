@@ -11,11 +11,12 @@ USED = re.compile(r"""\bt\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
 CHOICE = re.compile(r"""t\(item\.access === "view" \? "([^"]+)" : "([^"]+)\"""")
 
 
-def _dictionary() -> dict[str, str]:
-    """Return the English dictionary of the cards."""
-    source = (WWW / "brainstorm-i18n.js").read_text("utf-8")
-    block = source[source.index("en: {") + 5 : source.index("  },\n};")]
-    return json.loads("{" + block.rstrip().rstrip(",") + "}")
+def _dictionaries() -> dict[str, dict[str, str]]:
+    """Return each card dictionary, keyed by language."""
+    return {
+        language: json.loads((WWW / "translations" / f"{language}.json").read_text("utf-8"))
+        for language in ("en", "de", "nl")
+    }
 
 
 def _used_texts() -> set[str]:
@@ -39,21 +40,35 @@ def _used_texts() -> set[str]:
 
 
 def test_every_card_text_has_a_translation() -> None:
-    """A missing translation would show German text to everyone else."""
-    assert _used_texts() - set(_dictionary()) == set()
+    """Every card key has an English fallback."""
+    keys = _used_texts()
+    assert keys <= _dictionaries()["en"].keys()
+    assert all(re.fullmatch(r"[a-z][a-z0-9_]*", key) for key in keys)
 
 
 def test_no_unused_translations() -> None:
     """Translations of texts that are gone only mislead."""
-    assert set(_dictionary()) - _used_texts() == set()
+    used = _used_texts()
+    for language, dictionary in _dictionaries().items():
+        assert set(dictionary) - used == set(), language
 
 
 def test_translations_keep_their_values() -> None:
-    """A translation shows the same values as the German text."""
-    for german, english in _dictionary().items():
-        assert sorted(re.findall(r"{(\w+)}", german)) == sorted(
-            re.findall(r"{(\w+)}", english)
-        ), german
+    """Each translation interpolates the same values as the English text."""
+    dictionaries = _dictionaries()
+    for language, dictionary in dictionaries.items():
+        for key, translated in dictionary.items():
+            assert sorted(re.findall(r"{(\w+)}", dictionaries["en"][key])) == sorted(
+                re.findall(r"{(\w+)}", translated)
+            ), (language, key)
+
+
+def test_card_dictionaries_are_complete() -> None:
+    """All three shipped locales cover every card key."""
+    dictionaries = _dictionaries()
+    for language, dictionary in dictionaries.items():
+        assert dictionary.keys() == dictionaries["en"].keys(), language
+        assert all(text.strip() for text in dictionary.values()), language
 
 
 def test_cards_load_the_texts_of_their_own_version() -> None:

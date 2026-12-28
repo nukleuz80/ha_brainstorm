@@ -2,7 +2,8 @@
 <!-- Browser test for the outline exports. Run: python3 -m http.server in the repo root,
      open http://localhost:8000/tests/js/outline.html, it shows PASS or the failures. --><meta charset="utf-8"><body><pre id="out">running</pre>
 <script type="module">
-import { contentTemplates, outlineFreemind, outlineMarkdown, outlineOpml } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+import { contentTemplates, outlineFreemind, outlineMarkdown, outlineOpml, setLanguage } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+setLanguage({ language: "de" });
 const ideas = [
   { id: "a", text: "Dach & Rinne" },
   { id: "b", text: "Ziegel <rot>", parent_id: "a", description: "Angebot \"B\"\nabwarten" },

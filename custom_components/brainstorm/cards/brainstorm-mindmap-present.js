@@ -40,7 +40,7 @@ export default class MindmapPart {
   _startPresentation() {
     const order = this._presentationOrder();
     if (!order.length) {
-      this._showToast(t("Keine Notizen zum Präsentieren."));
+      this._showToast(t("no_notes_to_present"));
       return;
     }
     const cardRoot = this.shadowRoot.getElementById("cardRoot");
@@ -103,9 +103,9 @@ export default class MindmapPart {
       if (cardRoot) cardRoot.classList.remove("present-spot");
       this._centerLayout(this._usesSavedPositions() || this._userMovedNodes.size === 0);
       const focus = this._focusIdea();
-      if (stepEl) stepEl.textContent = t("Überblick · {total} Notizen", { total });
-      if (textEl) textEl.innerHTML = this._escapeHtml(focus ? focus.text : this._selectedCategory === "all" ? t("Alle") : this._selectedCategory);
-      if (descEl) descEl.textContent = t("→ oder Leertaste: weiter · Esc: beenden");
+      if (stepEl) stepEl.textContent = t("overview_total_notes", { total });
+      if (textEl) textEl.innerHTML = this._escapeHtml(focus ? focus.text : this._selectedCategory === "all" ? t("all") : this._selectedCategory);
+      if (descEl) descEl.textContent = t("or_space_next_esc_end");
       return;
     }
     const id = presentation.order[index];

@@ -2,7 +2,8 @@
 <!-- Browser test for rules that color notes. Run: python3 -m http.server in the repo root,
      open http://localhost:8000/tests/js/rules.html, it shows PASS or the failures. --><meta charset="utf-8"><body><pre id="out">running</pre>
 <script type="module">
-import { RULE_COLORS, cleanRules, emptyFilter, filterToRule, loadRules, ruleFilter, ruleFor, ruleSummary, saveRules } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+import { RULE_COLORS, cleanRules, emptyFilter, filterToRule, loadRules, ruleFilter, ruleFor, ruleSummary, saveRules, setLanguage } from "../../custom_components/brainstorm/cards/brainstorm-i18n.js";
+setLanguage({ language: "de" });
 const now = new Date("2026-11-08T12:00:00Z");
 const fails = [];
 const check = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`${name}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); };

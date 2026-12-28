@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Serve the repository over HTTP and open this page. -->
+<html lang="de">
+<meta charset="utf-8">
+<body><pre id="out">running</pre>
+<script type="module">
+const out = document.getElementById("out");
+const failures = [];
+const check = (name, actual, expected) => {
+  if (actual !== expected) failures.push(`${name}: expected ${expected}, got ${actual}`);
+};
+
+const originalFetch = window.fetch;
+window.fetch = async (input, ...options) => {
+  const url = new URL(input);
+  if (url.pathname.endsWith("/translations/de.json")) {
+    return new Response(null, { status: 404 });
+  }
+  const response = await originalFetch(input, ...options);
+  if (url.pathname.endsWith("/translations/nl.json")) {
+    const dictionary = await response.json();
+    delete dictionary.clear_search;
+    return Response.json(dictionary);
+  }
+  return response;
+};
+
+try {
+  const { setLanguage, t } = await import("../../custom_components/brainstorm/cards/brainstorm-i18n.js");
+  check("English default", t("clear_search"), "Clear search");
+  setLanguage({ locale: { language: "nl-BE" }, language: "en" });
+  check("Dutch variant and substitution", t("only_category", { category: "Werk" }), "Alleen Werk");
+  check("Missing Dutch key", t("clear_search"), "Clear search");
+  setLanguage({ language: "de" });
+  check("Unavailable German file", t("clear_search"), "Clear search");
+  setLanguage({ language: "fr" });
+  check("Unsupported language", t("clear_search"), "Clear search");
+} catch (error) {
+  failures.push(String(error));
+} finally {
+  window.fetch = originalFetch;
+}
+out.textContent = failures.length ? "FAIL\n" + failures.join("\n") : "PASS";
+</script>

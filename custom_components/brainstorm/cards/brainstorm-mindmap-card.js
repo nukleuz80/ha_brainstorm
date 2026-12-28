@@ -844,7 +844,7 @@ class BrainstormMindmapCard extends HTMLElement {
     else if (s.includes("dashboard")) icon = "💻";
 
     if (device && String(device).trim()) {
-      return `${icon} <span class="cloud-device" title="${t("Gerät: {device}", { device: this._escapeHtml(String(device).trim()) })}">(${this._escapeHtml(String(device).trim())})</span>`;
+      return `${icon} <span class="cloud-device" title="${t("device_device", { device: this._escapeHtml(String(device).trim()) })}">(${this._escapeHtml(String(device).trim())})</span>`;
     }
     return `${icon}`;
   }
@@ -859,9 +859,9 @@ class BrainstormMindmapCard extends HTMLElement {
       const date = new Date(isoString);
       const now = new Date();
       const diffSec = Math.floor((now - date) / 1000);
-      if (diffSec < 60) return t("gerade eben");
-      if (diffSec < 3600) return t("vor {count}m", { count: Math.floor(diffSec / 60) });
-      if (diffSec < 86400) return t("vor {count}h", { count: Math.floor(diffSec / 3600) });
+      if (diffSec < 60) return t("just_now");
+      if (diffSec < 3600) return t("count_m_ago", { count: Math.floor(diffSec / 60) });
+      if (diffSec < 86400) return t("hours_ago_short", { count: Math.floor(diffSec / 3600) });
       return date.toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit" });
     } catch {
       return "";
@@ -883,10 +883,10 @@ class BrainstormMindmapCard extends HTMLElement {
       return state ? state.attributes.friendly_name || entityId : entityId;
     };
     if (idea.trigger && idea.trigger.zone) {
-      parts.push(`📍 ${idea.trigger.zone === "zone.home" ? t("Zuhause") : name(idea.trigger.zone)}`);
+      parts.push(`📍 ${idea.trigger.zone === "zone.home" ? t("home") : name(idea.trigger.zone)}`);
     }
     if (idea.assignee) parts.push(`👤 ${name(idea.assignee)}`);
-    if (idea.access && idea.access !== "owner") parts.push(`👥 ${idea.owner_name || t("Geteilt")}`);
+    if (idea.access && idea.access !== "owner") parts.push(`👥 ${idea.owner_name || t("shared")}`);
     if (idea.created_by && idea.author_name) parts.push(`✍️ ${idea.author_name}`);
     if (idea.access === "owner" && Object.keys(idea.shares || {}).length) {
       parts.push(`👥 ${Object.keys(idea.shares).length}`);
@@ -898,15 +898,15 @@ class BrainstormMindmapCard extends HTMLElement {
     const p = (priority || "medium").toLowerCase();
     const idAttr = id ? `data-id="${this._escapeHtml(id)}"` : "";
     if (p === "urgent") {
-      return `<span class="prio-tag urgent" ${idAttr} data-prio="urgent" title="${t("Priorität: 🔥 Dringend (Klicken zum Umschalten)")}">${t("🔥 Dringend")}</span>`;
+      return `<span class="prio-tag urgent" ${idAttr} data-prio="urgent" title="${t("priority_urgent_click_to_change")}">${t("urgent")}</span>`;
     }
     if (p === "high") {
-      return `<span class="prio-tag high" ${idAttr} data-prio="high" title="${t("Priorität: 🔴 Hoch (Klicken zum Umschalten)")}">${t("🔴 Hoch")}</span>`;
+      return `<span class="prio-tag high" ${idAttr} data-prio="high" title="${t("priority_high_click_to_change")}">${t("high")}</span>`;
     }
     if (p === "low") {
-      return `<span class="prio-tag low" ${idAttr} data-prio="low" title="${t("Priorität: 🟢 Niedrig (Klicken zum Umschalten)")}">${t("🟢 Niedrig")}</span>`;
+      return `<span class="prio-tag low" ${idAttr} data-prio="low" title="${t("priority_low_click_to_change")}">${t("low")}</span>`;
     }
-    return `<span class="prio-tag medium" ${idAttr} data-prio="medium" title="${t("Priorität: 🟡 Mittel (Klicken zum Umschalten)")}">${t("🟡 Mittel")}</span>`;
+    return `<span class="prio-tag medium" ${idAttr} data-prio="medium" title="${t("priority_medium_click_to_change")}">${t("medium")}</span>`;
   }
 
   _cyclePriority(currentPrio) {
@@ -3987,32 +3987,32 @@ class BrainstormMindmapCard extends HTMLElement {
           </div>
           <div class="pills-container" id="pillsBar"></div>
           <div class="top-right">
-            <button class="top-tool-btn" id="colorModeBtn" style="display: ${this._config.show_color_toggle === true ? 'inline-flex' : 'none'};" title="${this._colorMode === 'theme' ? t("Farbmodus: Theme-Farben aktiv (Klicken für Bunt)") : t("Farbmodus: Bunt aktiv (Klicken für Theme-Farben)")}">
+            <button class="top-tool-btn" id="colorModeBtn" style="display: ${this._config.show_color_toggle === true ? 'inline-flex' : 'none'};" title="${this._colorMode === 'theme' ? t("color_mode_theme_colors_on_click_for_multicolor") : t("color_mode_multicolor_on_click_for_theme_colors")}">
               ${this._colorMode === 'theme' ? '🎨' : '🌈'}
             </button>
-            <button class="top-tool-btn" id="filterBtn" data-lvl="normal" style="display: ${this._config.show_filter === true ? 'inline-flex' : 'none'};" title="${t("Suchen und filtern (/)")}" aria-pressed="false">🔍</button>
-            <button class="top-tool-btn" id="exportBtn" data-lvl="normal" style="display: ${this._config.show_export_btn === true ? 'inline-flex' : 'none'};" title="${t("Map speichern oder Gliederung einfügen")}">🖼️</button>
-            <button class="fullscreen-btn" id="fullscreenToggleBtn" style="display: ${this._config.show_fullscreen_btn === true ? 'inline-flex' : 'none'};" title="${t("Vollbild umschalten (ESC zum Beenden)")}">⛶</button>
+            <button class="top-tool-btn" id="filterBtn" data-lvl="normal" style="display: ${this._config.show_filter === true ? 'inline-flex' : 'none'};" title="${t("search_and_filter")}" aria-pressed="false">🔍</button>
+            <button class="top-tool-btn" id="exportBtn" data-lvl="normal" style="display: ${this._config.show_export_btn === true ? 'inline-flex' : 'none'};" title="${t("save_the_map_or_insert_an_outline")}">🖼️</button>
+            <button class="fullscreen-btn" id="fullscreenToggleBtn" style="display: ${this._config.show_fullscreen_btn === true ? 'inline-flex' : 'none'};" title="${t("toggle_full_screen_esc_to_leave")}">⛶</button>
           </div>
         </div>
 
         <!-- Saved views as tabs -->
-        <nav class="map-tabs" id="mapTabs" role="tablist" aria-label="${t("Map-Tabs")}"></nav>
+        <nav class="map-tabs" id="mapTabs" role="tablist" aria-label="${t("map_tabs")}"></nav>
 
         <!-- Search and filter -->
         <div class="filter-bar" id="filterBar" role="search">
           <label class="filter-search">
             <span aria-hidden="true">🔍</span>
-            <input id="filterInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="${t("Suchen … (#tag)")}" aria-label="${t("Suchen")}" />
+            <input id="filterInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="${t("search_tag")}" aria-label="${t("search")}" />
           </label>
           <div class="filter-chips" id="filterChips"></div>
           <span class="filter-count" id="filterCount" aria-live="polite"></span>
-          <button class="filter-rules" id="filterRules" data-lvl="pro" title="${t("Regeln: passende Notizen färben (R)")}">🎨</button>
-          <button class="filter-close" id="filterClose" title="${t("Filter zurücksetzen und schließen (ESC)")}">✕</button>
+          <button class="filter-rules" id="filterRules" data-lvl="pro" title="${t("rules_color_fitting_notes_r")}">🎨</button>
+          <button class="filter-close" id="filterClose" title="${t("clear_the_filter_and_close_esc")}">✕</button>
         </div>
 
         <!-- Path of a focused branch -->
-        <nav class="focus-bar" id="focusBar" aria-label="${t("Fokus")}"></nav>
+        <nav class="focus-bar" id="focusBar" aria-label="${t("focus")}"></nav>
         <div class="vote-bar" id="voteBar" role="status" aria-live="polite"></div>
 
         <!-- Live view of ChoreOps, only to look at -->
@@ -4021,34 +4021,34 @@ class BrainstormMindmapCard extends HTMLElement {
         <!-- Interactive Canvas Area -->
         <div class="canvas-area${this._isBoard() ? " board-mode" : ""}${this._isPinboard() ? " pin-mode" : ""}" id="canvasArea" tabindex="0">
           <div class="lasso-rect" id="lassoRect"></div>
-          <div class="selection-bar" id="selectionBar" role="toolbar" aria-label="${t("Auswahl")}">
+          <div class="selection-bar" id="selectionBar" role="toolbar" aria-label="${t("selection")}">
             <span class="selection-count" id="selectionCount"></span>
-            <button class="selection-btn" data-multi="done" title="${t("Alle abhaken")}">✓<span class="selection-label">${t("Abhaken")}</span></button>
-            <button class="selection-btn" data-multi="move" title="${t("Kategorie ändern")}">📁<span class="selection-label">${t("Kategorie")}</span></button>
-            <button class="selection-btn" data-multi="frame" data-lvl="pro" title="${t("Rahmen um die Auswahl legen")}">▢<span class="selection-label">${t("Rahmen")}</span></button>
-            <button class="selection-btn" data-multi="link" data-lvl="pro" title="${t("Die zwei ausgewählten Notizen verbinden")}">🔗<span class="selection-label">${t("Verbinden")}</span></button>
-            <button class="selection-btn danger" data-multi="delete" title="${t("Löschen")}">🗑️<span class="selection-label">${t("Löschen")}</span></button>
-            <button class="selection-btn" data-multi="clear" title="${t("Auswahl aufheben (ESC)")}">✕</button>
+            <button class="selection-btn" data-multi="done" title="${t("mark_all_as_done")}">✓<span class="selection-label">${t("mark_selected_done")}</span></button>
+            <button class="selection-btn" data-multi="move" title="${t("change_category")}">📁<span class="selection-label">${t("note_category")}</span></button>
+            <button class="selection-btn" data-multi="frame" data-lvl="pro" title="${t("put_a_frame_around_the_selection")}">▢<span class="selection-label">${t("frame")}</span></button>
+            <button class="selection-btn" data-multi="link" data-lvl="pro" title="${t("link_the_two_selected_notes")}">🔗<span class="selection-label">${t("link")}</span></button>
+            <button class="selection-btn danger" data-multi="delete" title="${t("delete")}">🗑️<span class="selection-label">${t("delete")}</span></button>
+            <button class="selection-btn" data-multi="clear" title="${t("clear_selection_esc")}">✕</button>
           </div>
           <div class="presence-bar" id="presenceBar" aria-live="polite"></div>
           <div class="sketch-capture" id="sketchCapture"></div>
-          <div class="sketch-bar" id="sketchBar" role="toolbar" aria-label="${t("Zeichnen")}">
+          <div class="sketch-bar" id="sketchBar" role="toolbar" aria-label="${t("draw")}">
             <div class="sketch-group">
-              <button class="sketch-btn" data-tool="pen" title="${t("Stift")}">🖊️</button>
-              <button class="sketch-btn" data-tool="arrow" title="${t("Pfeil")}">➚</button>
-              <button class="sketch-btn" data-tool="ellipse" title="${t("Kreis")}">◯</button>
-              <button class="sketch-btn" data-tool="erase" title="${t("Radierer: Striche antippen")}">🧽</button>
+              <button class="sketch-btn" data-tool="pen" title="${t("pen")}">🖊️</button>
+              <button class="sketch-btn" data-tool="arrow" title="${t("arrow")}">➚</button>
+              <button class="sketch-btn" data-tool="ellipse" title="${t("circle")}">◯</button>
+              <button class="sketch-btn" data-tool="erase" title="${t("eraser_tap_strokes")}">🧽</button>
             </div>
             <div class="sketch-group">
-              ${Object.entries(DRAW_COLORS).map(([name, color]) => `<button class="sketch-color" data-color="${name}" style="--sketch-color: ${color};" aria-label="${t("Farbe")} ${name}"></button>`).join("")}
+              ${Object.entries(DRAW_COLORS).map(([name, color]) => `<button class="sketch-color" data-color="${name}" style="--sketch-color: ${color};" aria-label="${t("color")} ${name}"></button>`).join("")}
             </div>
             <div class="sketch-group">
-              ${DRAW_WIDTHS.map((width) => `<button class="sketch-btn sketch-width" data-width="${width}" title="${t("Strichstärke")} ${width}"><span style="height: ${width}px;"></span></button>`).join("")}
+              ${DRAW_WIDTHS.map((width) => `<button class="sketch-btn sketch-width" data-width="${width}" title="${t("line_width")} ${width}"><span style="height: ${width}px;"></span></button>`).join("")}
             </div>
             <div class="sketch-group">
-              <button class="sketch-btn" data-sketch="undo" title="${t("Rückgängig")}">↶</button>
-              <button class="sketch-btn" data-sketch="clear" title="${t("Alles löschen")}">🗑️</button>
-              <button class="sketch-btn sketch-done" data-sketch="done" title="${t("Fertig (Esc)")}">✓</button>
+              <button class="sketch-btn" data-sketch="undo" title="${t("undo")}">↶</button>
+              <button class="sketch-btn" data-sketch="clear" title="${t("delete_all")}">🗑️</button>
+              <button class="sketch-btn sketch-done" data-sketch="done" title="${t("done_esc")}">✓</button>
             </div>
           </div>
           <div class="grid-bg" id="gridBg" style="display: ${this._config.show_grid !== false ? 'block' : 'none'};"></div>
@@ -4061,14 +4061,14 @@ class BrainstormMindmapCard extends HTMLElement {
               <div class="center-content">
                 <div class="center-icon" id="centerIcon" style="display: flex; justify-content: center; margin-bottom: 2px;"></div>
                 <div class="center-title" id="centerTitle">Inbox</div>
-                <div class="center-badge" id="centerBadge">${t("0 Notizen")}</div>
+                <div class="center-badge" id="centerBadge">${t("label_0_notes")}</div>
               </div>
             </div>
             <div id="notesContainer"></div>
             <svg class="sketch-layer" id="sketchLayer" aria-hidden="true"></svg>
             <div class="empty-state" id="emptyState" style="display: none;">
-              ${t('Keine aktiven Notizen in dieser Kategorie.<br>Klicke unten links auf "+ Idee", um eine hinzuzufügen.')}
-              <div><button class="empty-ai-btn" id="emptyAiBtn" data-lvl="normal" style="display: none;">✨ ${t("Map aus Thema erzeugen")}</button></div>
+              ${t("no_active_notes_in_this_category_br_click")}
+              <div><button class="empty-ai-btn" id="emptyAiBtn" data-lvl="normal" style="display: none;">✨ ${t("create_map_from_a_topic")}</button></div>
             </div>
           </div>
         </div>
@@ -4076,45 +4076,45 @@ class BrainstormMindmapCard extends HTMLElement {
         <!-- Bottom Left: Add Note -->
         <button class="add-note-btn" id="addNoteBtn" style="display: ${this._config.show_add_btn === true ? 'flex' : 'none'};">
           <span>➕</span>
-          <span class="btn-text">${t("Neue Idee")}</span>
+          <span class="btn-text">${t("new_idea")}</span>
         </button>
 
         <!-- Bottom Right: Zoom & Reset Controls -->
         <div class="controls-panel" style="display: ${this._config.show_controls === true ? 'flex' : 'none'};">
-          <button class="control-btn" id="zoomInBtn" title="${t("Vergrößern")}">+</button>
-          <button class="control-btn" id="zoomOutBtn" title="${t("Verkleinern")}">−</button>
-          <button class="control-btn" id="resetViewBtn" title="${t("Zentrieren / Anordnen")}">⟲</button>
+          <button class="control-btn" id="zoomInBtn" title="${t("zoom_in")}">+</button>
+          <button class="control-btn" id="zoomOutBtn" title="${t("zoom_out")}">−</button>
+          <button class="control-btn" id="resetViewBtn" title="${t("center_arrange")}">⟲</button>
           <button class="control-btn" id="nodeDetailBtn" data-lvl="normal" title="${this._escapeHtml(nodeDetailButton(this._nodeDetailMode()).title)}">${nodeDetailButton(this._nodeDetailMode()).icon}</button>
-          <button class="control-btn" id="minimapBtn" data-lvl="normal" title="${t("Übersicht ein- oder ausblenden (M)")}" aria-pressed="false">🗺️</button>
-          <button class="control-btn" id="lassoBtn" data-lvl="normal" title="${t("Auswählen: Rahmen um mehrere Notizen ziehen (oder Umschalt+Ziehen)")}" aria-pressed="false">⬚</button>
-          <button class="control-btn" id="drawBtn" data-lvl="normal" title="${t("Zeichnen: Pfeile, Kreise und Skizzen auf der Map (D)")}" aria-pressed="false">🖍️</button>
-          <button class="control-btn" id="layoutBtn" data-lvl="normal" title="${t("Ansicht wählen")}">${this._layoutIcon()}</button>
-          <button class="control-btn" id="voteBtn" data-lvl="normal" title="${t("Abstimmen: Stimmen pro Person verteilen (V)")}">🗳️</button>
-          <button class="control-btn" id="stormBtn" data-lvl="pro" title="${t("Brainstorm: schnell viele Ideen sammeln (B)")}">⚡</button>
-          <button class="control-btn" id="levelsBtn" data-lvl="normal" title="${t("Ebenen zeigen: 1, 2, 3 oder alle (Tasten 1–9, 0 = alle)")}">∞</button>
-          <button class="control-btn" id="arrangeBtn" data-lvl="normal" title="${t("Neu ordnen: von Hand verschobene Notizen wieder automatisch platzieren")}">🪄</button>
-          <button class="control-btn" id="undoBtn" title="${t("Rückgängig (Strg+Z)")}" disabled>↶</button>
-          <button class="control-btn" id="templatesBtn" data-lvl="normal" title="${t("Eigene Vorlagen: Notizen mit Unteraufgaben immer wieder anlegen")}">📋</button>
-          <button class="control-btn" id="trashBtn" data-lvl="normal" title="${t("Papierkorb: gelöschte Notizen zurückholen")}">🗑️</button>
-          <button class="control-btn" id="speechBtn" title="${t("Frei reden: mehrere Aufgaben auf einmal sagen oder tippen, die KI zerlegt sie")}"><ha-icon icon="mdi:account-voice" style="--mdc-icon-size: 20px; display: inline-flex;"></ha-icon></button>
+          <button class="control-btn" id="minimapBtn" data-lvl="normal" title="${t("show_or_hide_the_overview_m")}" aria-pressed="false">🗺️</button>
+          <button class="control-btn" id="lassoBtn" data-lvl="normal" title="${t("select_drag_a_frame_around_several_notes_or")}" aria-pressed="false">⬚</button>
+          <button class="control-btn" id="drawBtn" data-lvl="normal" title="${t("draw_arrows_circles_and_sketches_on_the_map")}" aria-pressed="false">🖍️</button>
+          <button class="control-btn" id="layoutBtn" data-lvl="normal" title="${t("choose_a_view")}">${this._layoutIcon()}</button>
+          <button class="control-btn" id="voteBtn" data-lvl="normal" title="${t("vote_hand_out_votes_per_person_v")}">🗳️</button>
+          <button class="control-btn" id="stormBtn" data-lvl="pro" title="${t("brainstorm_collect_many_ideas_fast_b")}">⚡</button>
+          <button class="control-btn" id="levelsBtn" data-lvl="normal" title="${t("show_levels_1_2_3_or_all_keys")}">∞</button>
+          <button class="control-btn" id="arrangeBtn" data-lvl="normal" title="${t("arrange_again_place_notes_you_moved_by_hand")}">🪄</button>
+          <button class="control-btn" id="undoBtn" title="${t("undo_ctrl_z")}" disabled>↶</button>
+          <button class="control-btn" id="templatesBtn" data-lvl="normal" title="${t("your_templates_create_notes_with_subtasks_again_and")}">📋</button>
+          <button class="control-btn" id="trashBtn" data-lvl="normal" title="${t("trash_bring_deleted_notes_back")}">🗑️</button>
+          <button class="control-btn" id="speechBtn" title="${t("talk_freely_say_or_type_several_tasks_at")}"><ha-icon icon="mdi:account-voice" style="--mdc-icon-size: 20px; display: inline-flex;"></ha-icon></button>
         </div>
 
         <!-- Bottom Left, above the add button: overview of the whole map -->
-        <div class="minimap" id="minimap" role="button" aria-label="${t("Übersicht: tippen oder ziehen, um dorthin zu springen")}" title="${t("Übersicht: tippen oder ziehen, um dorthin zu springen")}">
+        <div class="minimap" id="minimap" role="button" aria-label="${t("overview_tap_or_drag_to_jump_there")}" title="${t("overview_tap_or_drag_to_jump_there")}">
           <canvas id="minimapCanvas"></canvas>
         </div>
 
         <div class="map-toast" id="mapToast" role="status" aria-live="polite"></div>
 
         <div class="present-bar" id="presentBar" style="display: none;">
-          <button class="present-btn" id="presentPrev" title="${t("Zurück (←)")}">‹</button>
+          <button class="present-btn" id="presentPrev" title="${t("previous_slide")}">‹</button>
           <div class="present-info">
             <div class="present-step" id="presentStep"></div>
             <div class="present-text" id="presentText"></div>
             <div class="present-desc" id="presentDesc"></div>
           </div>
-          <button class="present-btn" id="presentNext" title="${t("Weiter (→ oder Leertaste)")}">›</button>
-          <button class="present-btn present-end" id="presentEnd" title="${t("Präsentation beenden (Esc)")}">✕</button>
+          <button class="present-btn" id="presentNext" title="${t("next_or_space")}">›</button>
+          <button class="present-btn present-end" id="presentEnd" title="${t("end_the_presentation_esc")}">✕</button>
         </div>
 
       </ha-card>
@@ -4123,8 +4123,8 @@ class BrainstormMindmapCard extends HTMLElement {
       <div class="dialog-backdrop" id="mindmapDialog" style="display: none;">
         <div class="dialog-box" id="dialogBox">
           <div class="dialog-header">
-            <div class="dialog-title" id="dialogTitle">${t("Titel")}</div>
-            <button class="dialog-close" id="dialogCloseBtn" title="${t("Schließen (ESC)")}">✕</button>
+            <div class="dialog-title" id="dialogTitle">${t("dialog_title")}</div>
+            <button class="dialog-close" id="dialogCloseBtn" title="${t("close_esc")}">✕</button>
           </div>
           <div class="dialog-body" id="dialogBody"></div>
         </div>
@@ -4165,8 +4165,8 @@ class BrainstormMindmapCard extends HTMLElement {
         } catch {}
         colorModeBtn.innerHTML = this._colorMode === "theme" ? "🎨" : "🌈";
         colorModeBtn.title = this._colorMode === "theme"
-          ? t("Farbmodus: Theme-Farben aktiv (Klicken für Bunt)")
-          : t("Farbmodus: Bunt aktiv (Klicken für Theme-Farben)");
+          ? t("color_mode_theme_colors_on_click_for_multicolor")
+          : t("color_mode_multicolor_on_click_for_theme_colors");
         this._lastDataSignature = ""; // force re-render
         this._updateContent();
       });
@@ -4358,7 +4358,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const isFs = cardRoot.classList.toggle("is-fullscreen");
       fullscreenBtn.innerHTML = isFs ? "✕" : "⛶";
       fullscreenBtn.classList.toggle("is-fullscreen", isFs);
-      fullscreenBtn.title = isFs ? t("Vollbild beenden") : t("Vollbild umschalten (ESC zum Beenden)");
+      fullscreenBtn.title = isFs ? t("leave_full_screen") : t("toggle_full_screen_esc_to_leave");
       setTimeout(() => {
         this._centerLayout(this._usesSavedPositions() || this._userMovedNodes.size === 0);
       }, 50);
@@ -4444,20 +4444,20 @@ class BrainstormMindmapCard extends HTMLElement {
     if (speechBtn) {
       speechBtn.addEventListener("click", () => {
         const category = this._selectedCategory && this._selectedCategory !== "all" ? this._selectedCategory : null;
-        this._openDialog(t("🗣️ Frei reden"), (body) => renderSpeech(body, { hass: this._hass, category, close: () => this._closeDialog() }));
+        this._openDialog(t("talk_freely"), (body) => renderSpeech(body, { hass: this._hass, category, close: () => this._closeDialog() }));
       });
     }
     const templatesBtn = this.shadowRoot.getElementById("templatesBtn");
     if (templatesBtn) {
       templatesBtn.addEventListener("click", () => {
         const category = this._selectedCategory && this._selectedCategory !== "all" ? this._selectedCategory : null;
-        this._openDialog(t("📋 Vorlagen"), (body) => renderTemplates(body, { hass: this._hass, category, close: () => this._closeDialog() }));
+        this._openDialog(t("templates"), (body) => renderTemplates(body, { hass: this._hass, category, close: () => this._closeDialog() }));
       });
     }
     const trashBtn = this.shadowRoot.getElementById("trashBtn");
     if (trashBtn) {
       trashBtn.addEventListener("click", () =>
-        this._openDialog(t("🗑️ Papierkorb"), (body) => renderTrash(body, { hass: this._hass, close: () => this._closeDialog() }))
+        this._openDialog(t("trash"), (body) => renderTrash(body, { hass: this._hass, close: () => this._closeDialog() }))
       );
     }
     // Links and frames are drawn on the line layer, a tap on them opens their dialog
@@ -4920,14 +4920,14 @@ class BrainstormMindmapCard extends HTMLElement {
 
   _layoutName(layout) {
     return {
-      radial: t("Rund um die Mitte"),
-      tree: t("Baum nach rechts"),
-      org: t("Organigramm nach unten"),
-      outline: t("Gliederung"),
-      pin: t("Pinnwand mit Haftzetteln"),
-      kanban: t("Kanban nach Status"),
-      timeline: t("Zeitleiste nach Fälligkeit"),
-      matrix: t("Eisenhower-Matrix"),
+      radial: t("around_the_center"),
+      tree: t("tree_to_the_right"),
+      org: t("org_chart_downwards"),
+      outline: t("outline"),
+      pin: t("pinboard_with_sticky_notes"),
+      kanban: t("kanban_by_state"),
+      timeline: t("timeline_by_due_date"),
+      matrix: t("eisenhower_matrix"),
     }[layout];
   }
 
@@ -4937,7 +4937,7 @@ class BrainstormMindmapCard extends HTMLElement {
   }
 
   _pinColorName(name) {
-    return { yellow: t("Gelb"), pink: t("Rosa"), green: t("Grün"), blue: t("Blau"), orange: t("Orange"), purple: t("Lila") }[name];
+    return { yellow: t("yellow"), pink: t("pink"), green: t("green"), blue: t("blue"), orange: t("orange"), purple: t("purple") }[name];
   }
 
   _isBoard() {
@@ -5033,7 +5033,7 @@ class BrainstormMindmapCard extends HTMLElement {
     if (!this._hass) return Promise.resolve();
     return this._hass.callWS({ type: "brainstorm/pins", pins }).catch((err) => {
       console.error("[BrainstormMindmap] Failed to save pinboard places:", err);
-      this._showToast(t("Der Zettel konnte nicht gespeichert werden."));
+      this._showToast(t("the_sticky_note_could_not_be_saved"));
     });
   }
 
@@ -5056,7 +5056,7 @@ class BrainstormMindmapCard extends HTMLElement {
     this._arrangeNodesRadially();
     if (!Object.keys(pins).length) return;
     await this._savePins(pins);
-    this._pushUndo(moved.length === 1 ? this._ideaText(moved[0]) : t("{count} Notizen", { count: moved.length }), async () => {
+    this._pushUndo(moved.length === 1 ? this._ideaText(moved[0]) : t("count_notes", { count: moved.length }), async () => {
       const back = {};
       Object.entries(before).forEach(([id, pin]) => {
         this._pinOverrides.set(id, pin);
@@ -5087,7 +5087,7 @@ class BrainstormMindmapCard extends HTMLElement {
   }
 
   _showLayoutDialog() {
-    this._openDialog(t("Ansicht wählen"), (body) => {
+    this._openDialog(t("choose_a_view"), (body) => {
       body.innerHTML = `
         <div class="layout-grid">
           ${LAYOUTS.map((layout) => `
@@ -5096,11 +5096,11 @@ class BrainstormMindmapCard extends HTMLElement {
               <span>${this._layoutName(layout)}</span>
             </button>`).join("")}
         </div>
-        <div class="dialog-hint">${t("In Kanban, Zeitleiste und Matrix ändert das Ziehen in eine andere Spalte Status, Fälligkeit oder Priorität.")}</div>
-        <div class="dialog-hint">${t("Auf der Pinnwand bleibt jeder Zettel, wo du ihn hinziehst. Die Farbe wählst du unter ⋯, Gruppen bekommen einen Rahmen.")}</div>
+        <div class="dialog-hint">${t("on_kanban_timeline_and_matrix_dragging_a_note")}</div>
+        <div class="dialog-hint">${t("on_the_pinboard_every_sticky_note_stays_where")}</div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="tabSave" data-lvl="normal">📑 ${t("Ansicht als Tab speichern")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="presentStart" data-lvl="pro">▶ ${t("Präsentieren (P)")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="tabSave" data-lvl="normal">📑 ${t("save_view_as_tab")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="presentStart" data-lvl="pro">▶ ${t("present_p")}</button>
         </div>`;
       body.querySelector("#tabSave").addEventListener("click", () => {
         this._closeDialog();
@@ -5383,7 +5383,7 @@ class BrainstormMindmapCard extends HTMLElement {
     this._selectedCategory = category;
     this._saveSelectedCategory();
     this._focusId = target.focus && ideas.some((i) => i.id === target.focus) ? target.focus : null;
-    if (tab && target.focus && !this._focusId) this._showToast(t("Der Zweig dieses Tabs ist nicht mehr da, die ganze Liste wird gezeigt."));
+    if (tab && target.focus && !this._focusId) this._showToast(t("the_branch_of_this_tab_is_gone_the"));
     // The filter of the tab, or none
     const wanted = tab && tab.filter ? ruleFilter({ when: tab.filter }) : null;
     if (wanted && filterActive(wanted)) {
@@ -5430,7 +5430,7 @@ class BrainstormMindmapCard extends HTMLElement {
       return tab || null;
     } catch (err) {
       console.error("[BrainstormMindmap] Saving the tab failed:", err);
-      this._showToast(err && err.code === "map_tabs_full" ? err.message : t("Der Tab konnte nicht gespeichert werden."));
+      this._showToast(err && err.code === "map_tabs_full" ? err.message : t("the_tab_could_not_be_saved"));
       return null;
     }
   }
@@ -5440,7 +5440,7 @@ class BrainstormMindmapCard extends HTMLElement {
       await this._hass.callWS({ type: "brainstorm/map_tabs/delete", tab_id: tab.id });
     } catch (err) {
       console.error("[BrainstormMindmap] Deleting the tab failed:", err);
-      this._showToast(t("Das ging nicht."));
+      this._showToast(t("action_failed"));
       return;
     }
     const wasActive = this._activeTab() === tab;
@@ -5477,7 +5477,7 @@ class BrainstormMindmapCard extends HTMLElement {
   async _branchToTab(idea) {
     const text = String(idea.text || "").replace(/\s+/g, " ").trim();
     const tab = await this._saveMapTab({
-      name: text.length > 40 ? `${text.slice(0, 39)}…` : text || t("Zweig"),
+      name: text.length > 40 ? `${text.slice(0, 39)}…` : text || t("branch"),
       category: idea.category || "Inbox",
       focus: idea.id,
       branch: true,
@@ -5487,7 +5487,7 @@ class BrainstormMindmapCard extends HTMLElement {
     this._lastLayoutKey = "";
     this._updateContent();
     this._renderMapTabs();
-    this._showToast(t("Zweig liegt jetzt im Tab „{name}“", { name: tab.name }));
+    this._showToast(t("branch_now_lives_in_the_tab_name", { name: tab.name }));
     this._pushUndo(tab.name, async () => {
       await this._hass.callWS({ type: "brainstorm/map_tabs/delete", tab_id: tab.id });
       this._mapTabs = this._mapTabs.filter((item) => item.id !== tab.id);
@@ -5520,22 +5520,22 @@ class BrainstormMindmapCard extends HTMLElement {
     }
     const text = String(idea.text || "").replace(/\s+/g, " ").trim();
     const suggested = text.length > 40 ? `${text.slice(0, 39)}…` : text;
-    this._openDialog(t("🗺️ Als eigene Map auslagern"), (body) => {
+    this._openDialog(t("move_into_its_own_map_with_icon"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Name der neuen Map")}</div>
+        <div class="dialog-label">${t("name_of_the_new_map")}</div>
         <input type="text" class="dialog-input" id="ownMapName" maxlength="40" value="${this._escapeHtml(suggested)}" />
         <div class="dialog-hint" id="ownMapHint"></div>
-        <label class="dialog-check"><input type="checkbox" id="ownMapTab" checked> ${t("Einen Tab für die neue Map anlegen")}</label>
+        <label class="dialog-check"><input type="checkbox" id="ownMapTab" checked> ${t("add_a_tab_for_the_new_map")}</label>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="ownMapCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="ownMapOk">${t("Auslagern")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="ownMapCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="ownMapOk">${t("move")}</button>
         </div>`;
       const nameInput = body.querySelector("#ownMapName");
       const hint = body.querySelector("#ownMapHint");
       const showHint = () => {
         const name = nameInput.value.replace(/\s+/g, " ").trim();
-        hint.textContent = t("{count} Notizen ziehen in die Kategorie „{name}“ um, mit allen Unteraufgaben.", { count: branch.size, name })
-          + (categories.includes(name) ? ` ${t("Diese Kategorie gibt es schon, der Ast kommt dort als Hauptnotiz dazu.")}` : "");
+        hint.textContent = t("count_notes_move_to_the_category_name_with", { count: branch.size, name })
+          + (categories.includes(name) ? ` ${t("this_category_exists_already_the_branch_joins_it")}` : "");
       };
       showHint();
       nameInput.addEventListener("input", showHint);
@@ -5571,7 +5571,7 @@ class BrainstormMindmapCard extends HTMLElement {
       moved = result && result.response;
     } catch (err) {
       console.error("[BrainstormMindmap] Moving the branch failed:", err);
-      this._showToast((err && err.message) || t("Das Auslagern hat nicht geklappt."));
+      this._showToast((err && err.message) || t("moving_did_not_work"));
       return;
     }
     if (!moved) return;
@@ -5595,7 +5595,7 @@ class BrainstormMindmapCard extends HTMLElement {
       this._updateContent();
       this._renderMapTabs();
     }
-    this._showToast(t("„{name}“ ist jetzt eine eigene Map", { name: category }));
+    this._showToast(t("name_is_a_map_of_its_own_now", { name: category }));
     this._pushUndo(category, async () => {
       await this._hass.callService("brainstorm", "move_branch", {
         id: idea.id,
@@ -5620,26 +5620,26 @@ class BrainstormMindmapCard extends HTMLElement {
     const view = this._currentView();
     const focusIdea = this._focusIdea();
     const focusText = focusIdea ? String(focusIdea.text || "").replace(/\s+/g, " ").trim() : "";
-    const listName = view.category === "all" ? t("Alle") : view.category === "__completed__" ? t("Erledigt") : view.category;
+    const listName = view.category === "all" ? t("all") : view.category === "__completed__" ? t("completed") : view.category;
     const suggested = (focusText || listName).slice(0, 40);
     const index = tab ? this._mapTabs.indexOf(tab) : -1;
-    this._openDialog(tab ? t("📑 Tab bearbeiten") : t("📑 Ansicht als Tab speichern"), (body) => {
+    this._openDialog(tab ? t("edit_tab") : t("save_view_as_tab_with_icon"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Name")}</div>
+        <div class="dialog-label">${t("name")}</div>
         <input type="text" class="dialog-input" id="tabName" maxlength="40" value="${this._escapeHtml(tab ? tab.name : suggested)}" />
-        <div class="dialog-label">${t("Symbol")}</div>
+        <div class="dialog-label">${t("icon")}</div>
         <input type="text" class="dialog-input" id="tabIcon" maxlength="8" placeholder="📑" value="${this._escapeHtml(tab ? tab.icon : "")}" />
-        <label class="dialog-check"><input type="checkbox" id="tabPrivate"${tab && tab.private ? " checked" : ""}> ${t("Nur für mich")}</label>
-        ${tab ? `<label class="dialog-check"><input type="checkbox" id="tabTake"> ${t("Aktuelle Ansicht übernehmen")}</label>` : ""}
+        <label class="dialog-check"><input type="checkbox" id="tabPrivate"${tab && tab.private ? " checked" : ""}> ${t("only_for_me")}</label>
+        ${tab ? `<label class="dialog-check"><input type="checkbox" id="tabTake"> ${t("use_the_current_view")}</label>` : ""}
         <div class="dialog-hint">${tab && tab.branch
-          ? t("Dieser Tab zeigt einen ausgelagerten Zweig. Löschst du ihn, steht der Zweig wieder ganz in der Map.")
-          : t("Gespeichert werden Liste, Zweig, Filter, Ansicht und Ausschnitt. Ohne „Nur für mich“ sieht jeder im Haushalt den Tab.")}</div>
+          ? t("this_tab_shows_a_branch_moved_out_of")
+          : t("the_list_branch_filter_layout_and_visible_area")}</div>
         <div class="dialog-footer">
-          ${tab ? `<button class="dialog-btn dialog-btn-danger" id="tabDelete">${tab.branch ? t("Zurück in die Map") : t("Löschen")}</button>` : ""}
-          ${tab ? `<button class="dialog-btn dialog-btn-cancel" id="tabLeft"${index <= 0 ? " disabled" : ""} aria-label="${t("Nach links")}">◀</button>` : ""}
-          ${tab ? `<button class="dialog-btn dialog-btn-cancel" id="tabRight"${index >= this._mapTabs.length - 1 ? " disabled" : ""} aria-label="${t("Nach rechts")}">▶</button>` : ""}
-          <button class="dialog-btn dialog-btn-cancel" id="tabCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="tabOk">${t("Speichern")}</button>
+          ${tab ? `<button class="dialog-btn dialog-btn-danger" id="tabDelete">${tab.branch ? t("back_into_the_map") : t("delete")}</button>` : ""}
+          ${tab ? `<button class="dialog-btn dialog-btn-cancel" id="tabLeft"${index <= 0 ? " disabled" : ""} aria-label="${t("move_left")}">◀</button>` : ""}
+          ${tab ? `<button class="dialog-btn dialog-btn-cancel" id="tabRight"${index >= this._mapTabs.length - 1 ? " disabled" : ""} aria-label="${t("move_right")}">▶</button>` : ""}
+          <button class="dialog-btn dialog-btn-cancel" id="tabCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="tabOk">${t("save")}</button>
         </div>`;
       const nameInput = body.querySelector("#tabName");
       setTimeout(() => nameInput.select(), 0);
@@ -5684,7 +5684,7 @@ class BrainstormMindmapCard extends HTMLElement {
         this._lastLayoutKey = "";
         this._updateContent();
         this._renderMapTabs();
-        if (!tab) this._showToast(t("Tab „{name}“ gespeichert", { name: saved.name }));
+        if (!tab) this._showToast(t("tab_name_saved", { name: saved.name }));
       };
       body.querySelector("#tabOk").addEventListener("click", save);
       nameInput.addEventListener("keydown", (e) => {
@@ -5741,10 +5741,10 @@ class BrainstormMindmapCard extends HTMLElement {
         return_response: true,
       });
       const revealed = (result && result.response && result.response.revealed) || 0;
-      this._showToast(t("Aufgedeckt: {count} Ideen", { count: revealed }));
+      this._showToast(t("revealed_count_ideas", { count: revealed }));
     } catch (err) {
       console.error("[BrainstormMindmap] Ending the round failed:", err);
-      this._showToast((err && err.message) || t("Das ging nicht."));
+      this._showToast((err && err.message) || t("action_failed"));
     }
   }
 
@@ -5753,7 +5753,7 @@ class BrainstormMindmapCard extends HTMLElement {
       await this._hass.callService("brainstorm", "react", { id, reaction });
     } catch (err) {
       console.error("[BrainstormMindmap] Reaction failed:", err);
-      this._showToast((err && err.message) || t("Das ging nicht."));
+      this._showToast((err && err.message) || t("action_failed"));
     }
   }
 
@@ -5762,7 +5762,7 @@ class BrainstormMindmapCard extends HTMLElement {
       await this._hass.callService("brainstorm", "vote", { id, delta });
     } catch (err) {
       console.error("[BrainstormMindmap] Vote failed:", err);
-      this._showToast((err && err.message) || t("Das ging nicht."));
+      this._showToast((err && err.message) || t("action_failed"));
     }
   }
 
@@ -5784,19 +5784,19 @@ class BrainstormMindmapCard extends HTMLElement {
       .map((category) => {
         const round = rounds[category];
         const end = this._roundEnd(round);
-        const until = end ? ` · ${t("bis {time}", { time: new Date(end).toLocaleTimeString(this._hass && this._hass.language ? this._hass.language : undefined, { hour: "2-digit", minute: "2-digit" }) })}` : "";
-        const hidden = round.hidden_count ? ` · ${t("{count} Ideen anderer verdeckt", { count: round.hidden_count })}` : "";
-        return `<span class="vote-info">🙈 ${t("Verdeckte Runde in {category}", { category: this._escapeHtml(category) })}${hidden}${until}</span>
-          <button type="button" data-join-round="${this._escapeHtml(category)}">${t("Mitmachen")}</button>
-          <button type="button" data-end-round="${this._escapeHtml(category)}">${t("Aufdecken")}</button>`;
+        const until = end ? ` · ${t("until_time", { time: new Date(end).toLocaleTimeString(this._hass && this._hass.language ? this._hass.language : undefined, { hour: "2-digit", minute: "2-digit" }) })}` : "";
+        const hidden = round.hidden_count ? ` · ${t("count_ideas_of_others_hidden", { count: round.hidden_count })}` : "";
+        return `<span class="vote-info">🙈 ${t("hidden_round_in_category", { category: this._escapeHtml(category) })}${hidden}${until}</span>
+          <button type="button" data-join-round="${this._escapeHtml(category)}">${t("join")}</button>
+          <button type="button" data-end-round="${this._escapeHtml(category)}">${t("reveal")}</button>`;
       })
       .join("");
     bar.innerHTML = roundHtml + categories
       .map((category) => {
         const round = voting[category];
         const left = Math.max(0, (round.votes || 0) - (round.used || 0));
-        return `<span class="vote-info">🗳️ ${t("Abstimmung in {category}: noch {left} von {total} Stimmen", { category: this._escapeHtml(category), left, total: round.votes || 0 })}${round.hidden ? ` · 🙈 ${t("verdeckt")}` : ""}</span>
-          <button type="button" data-end-vote="${this._escapeHtml(category)}">${t("Beenden")}</button>`;
+        return `<span class="vote-info">🗳️ ${t("voting_in_category_left_of_total_votes_left", { category: this._escapeHtml(category), left, total: round.votes || 0 })}${round.hidden ? ` · 🙈 ${t("hidden")}` : ""}</span>
+          <button type="button" data-end-vote="${this._escapeHtml(category)}">${t("end")}</button>`;
       })
       .join("");
     bar.classList.add("open");
@@ -5812,23 +5812,23 @@ class BrainstormMindmapCard extends HTMLElement {
       this._endVoting(current);
       return;
     }
-    this._openDialog(t("🗳️ Abstimmung starten"), (body) => {
+    this._openDialog(t("start_voting"), (body) => {
       const counts = [3, 5, 10];
       body.innerHTML = `
-        <div class="dialog-label">${t("Kategorie")}</div>
+        <div class="dialog-label">${t("note_category")}</div>
         <select class="dialog-input" id="voteCategory">
-          ${categories.map((c) => `<option value="${this._escapeHtml(c)}"${c === current ? " selected" : ""}${voting[c] ? " disabled" : ""}>${this._escapeHtml(c)}${voting[c] ? ` (${t("läuft")})` : ""}</option>`).join("")}
+          ${categories.map((c) => `<option value="${this._escapeHtml(c)}"${c === current ? " selected" : ""}${voting[c] ? " disabled" : ""}>${this._escapeHtml(c)}${voting[c] ? ` (${t("running")})` : ""}</option>`).join("")}
         </select>
-        <div class="dialog-label">${t("Stimmen pro Person")}</div>
+        <div class="dialog-label">${t("votes_per_person")}</div>
         <div class="vote-choices">
           ${counts.map((n) => `<div class="dialog-prio-chip${n === 5 ? " selected" : ""}" data-votes="${n}">${n}</div>`).join("")}
         </div>
-        <label class="dialog-check"><input type="checkbox" id="voteHidden"> ${t("Verdeckt: jede Person sieht bis zum Ende nur ihre eigenen Stimmen")}</label>
-        <label class="dialog-check"><input type="checkbox" id="voteClear" checked> ${t("Stimmen früherer Runden löschen")}</label>
-        <div class="dialog-hint">${t("Jede Person setzt ihre Stimmen mit + an den Notizen, auch mehrere auf eine. Wer die Liste sieht, darf mitstimmen.")}</div>
+        <label class="dialog-check"><input type="checkbox" id="voteHidden"> ${t("hidden_everyone_sees_only_their_own_votes_until")}</label>
+        <label class="dialog-check"><input type="checkbox" id="voteClear" checked> ${t("clear_the_votes_of_earlier_rounds")}</label>
+        <div class="dialog-hint">${t("everyone_places_their_votes_with_on_the_notes")}</div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="voteCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="voteStart">${t("Starten")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="voteCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="voteStart">${t("start")}</button>
         </div>`;
       let votes = 5;
       body.querySelectorAll("[data-votes]").forEach((chip) => {
@@ -5854,10 +5854,10 @@ class BrainstormMindmapCard extends HTMLElement {
             this._saveSelectedCategory();
             this._lastDataSignature = "";
           }
-          this._showToast(t("Abstimmung läuft: {votes} Stimmen pro Person", { votes }));
+          this._showToast(t("voting_started_votes_votes_per_person", { votes }));
         } catch (err) {
           console.error("[BrainstormMindmap] Starting the vote failed:", err);
-          this._showToast((err && err.message) || t("Das ging nicht."));
+          this._showToast((err && err.message) || t("action_failed"));
         }
       });
     });
@@ -5865,12 +5865,12 @@ class BrainstormMindmapCard extends HTMLElement {
 
   // Ask first, the round cannot be taken back
   _endVoting(category) {
-    this._openDialog(t("🗳️ Abstimmung beenden"), (body) => {
+    this._openDialog(t("end_voting"), (body) => {
       body.innerHTML = `
-        <div class="dialog-hint">${t("Abstimmung in „{category}“ beenden? Danach zeigt Brainstorm das Ergebnis, die Stimmen bleiben an den Notizen.", { category: this._escapeHtml(category) })}</div>
+        <div class="dialog-hint">${t("end_the_voting_in_category_brainstorm_then_shows", { category: this._escapeHtml(category) })}</div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="endVoteCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="endVoteOk">${t("Beenden")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="endVoteCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="endVoteOk">${t("end")}</button>
         </div>`;
       body.querySelector("#endVoteCancel").addEventListener("click", () => this._closeDialog());
       body.querySelector("#endVoteOk").addEventListener("click", () => this._finishVoting(category));
@@ -5890,19 +5890,19 @@ class BrainstormMindmapCard extends HTMLElement {
       ranking = (response && response.response && response.response.ranking) || [];
     } catch (err) {
       console.error("[BrainstormMindmap] Ending the vote failed:", err);
-      this._showToast((err && err.message) || t("Das ging nicht."));
+      this._showToast((err && err.message) || t("action_failed"));
       return;
     }
-    this._openDialog(t("🏆 Ergebnis: {category}", { category: this._escapeHtml(category) }), (body) => {
+    this._openDialog(t("result_category", { category: this._escapeHtml(category) }), (body) => {
       body.innerHTML = ranking.length
         ? `<ol class="vote-rank">${ranking
             .map((item, index) => `<li><span class="rank-place">${index < 3 ? ["🥇", "🥈", "🥉"][index] : index + 1}</span><span class="rank-text">${formatText(item.text || "")}</span><span class="rank-points">● ${item.points}</span></li>`)
             .join("")}</ol>`
-        : `<div class="dialog-hint">${t("Niemand hat abgestimmt.")}</div>`;
+        : `<div class="dialog-hint">${t("nobody_voted")}</div>`;
       body.innerHTML += `
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="rankClose">${t("Schließen")}</button>
-          ${ranking.length ? `<button class="dialog-btn dialog-btn-primary" id="rankSort">${t("Nach Stimmen sortieren")}</button>` : ""}
+          <button class="dialog-btn dialog-btn-cancel" id="rankClose">${t("close")}</button>
+          ${ranking.length ? `<button class="dialog-btn dialog-btn-primary" id="rankSort">${t("sort_by_votes")}</button>` : ""}
         </div>`;
       body.querySelector("#rankClose").addEventListener("click", () => this._closeDialog());
       const sortBtn = body.querySelector("#rankSort");
@@ -5912,7 +5912,7 @@ class BrainstormMindmapCard extends HTMLElement {
           try {
             await this._hass.callService("brainstorm", "sort_children", { category, by: "votes" });
           } catch (err) {
-            this._showToast((err && err.message) || t("Das ging nicht."));
+            this._showToast((err && err.message) || t("action_failed"));
           }
         });
       }
@@ -5943,7 +5943,7 @@ class BrainstormMindmapCard extends HTMLElement {
       seen.add(parent.id);
       parent = ideas.find((i) => i.id === parent.parent_id);
     }
-    const label = this._selectedCategory === "all" ? t("Alle") : this._selectedCategory;
+    const label = this._selectedCategory === "all" ? t("all") : this._selectedCategory;
     const short = (text) => {
       const plain = String(text || "").replace(/\s+/g, " ").trim();
       return plain.length > 32 ? `${plain.slice(0, 31)}…` : plain;
@@ -5953,7 +5953,7 @@ class BrainstormMindmapCard extends HTMLElement {
       <button class="focus-crumb" data-focus="">${this._escapeHtml(label)}</button>
       ${path.map((p) => `<span class="focus-sep">›</span><button class="focus-crumb" data-focus="${this._escapeHtml(p.id)}">${this._escapeHtml(short(p.text))}</button>`).join("")}
       <span class="focus-sep">›</span><span class="focus-crumb current">${this._escapeHtml(short(focus.text))}</span>
-      <button class="focus-close" data-focus="" title="${t("Ganze Map zeigen (Umschalt+F4)")}">✕</button>
+      <button class="focus-close" data-focus="" title="${t("show_the_whole_map_shift_f4")}">✕</button>
     `;
     bar.classList.add("open");
     bar.onclick = (e) => {
@@ -5991,7 +5991,7 @@ class BrainstormMindmapCard extends HTMLElement {
     this._updateContent();
     const levelsBtn = this.shadowRoot.getElementById("levelsBtn");
     if (levelsBtn) levelsBtn.textContent = level > 0 ? String(level) : "∞";
-    this._showToast(level > 0 ? t("Ebenen bis {level}", { level }) : t("Alle Ebenen"));
+    this._showToast(level > 0 ? t("levels_up_to_level", { level }) : t("all_levels"));
   }
 
   // The ideas on the map, without those inside a folded branch
@@ -6096,8 +6096,8 @@ class BrainstormMindmapCard extends HTMLElement {
 
   _aiErrorText(err, fallback) {
     const code = err && err.code;
-    if (code === "ai_not_configured") return t("Wähle zuerst eine KI-Aufgaben-Entität unter Brainstorm Hub ➔ Konfigurieren ➔ KI.");
-    if (code === "ai_unavailable") return t("Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal.");
+    if (code === "ai_not_configured") return t("first_choose_an_ai_task_entity_under_brainstorm");
+    if (code === "ai_unavailable") return t("the_ai_cannot_be_reached_right_now_try");
     return fallback;
   }
 
@@ -6111,12 +6111,12 @@ class BrainstormMindmapCard extends HTMLElement {
       this._showSubtaskSuggestions(idea);
       return;
     }
-    this._openDialog(t("✨ KI-Hilfe"), (body) => {
+    this._openDialog(t("ai_help"), (body) => {
       body.innerHTML = `
         <div class="dialog-note-preview">${formatText(idea.text)}</div>
         <div class="layout-grid">
-          <button class="layout-choice" data-ai="subtasks"><span class="layout-icon">🌿</span><span>${t("Unteraufgaben vorschlagen")}</span></button>
-          <button class="layout-choice" data-ai="summary"><span class="layout-icon">🧾</span><span>${t("Ast zusammenfassen")}</span></button>
+          <button class="layout-choice" data-ai="subtasks"><span class="layout-icon">🌿</span><span>${t("generate_subtasks")}</span></button>
+          <button class="layout-choice" data-ai="summary"><span class="layout-icon">🧾</span><span>${t("summarize_the_branch")}</span></button>
         </div>`;
       body.querySelectorAll("[data-ai]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -6131,10 +6131,10 @@ class BrainstormMindmapCard extends HTMLElement {
   // The AI sums up a branch; it becomes the description only if the person wants
   _showBranchSummary(idea) {
     if (!this._hass) return;
-    this._openDialog(t("🧾 Ast zusammenfassen"), (body) => {
+    this._openDialog(t("summarize_the_branch_with_icon"), (body) => {
       const preview = `<div class="dialog-note-preview">${formatText(idea.text)}</div>`;
       const load = async () => {
-        body.innerHTML = `${preview}<div class="dialog-label suggest-status">${t("Die KI denkt nach …")}</div>`;
+        body.innerHTML = `${preview}<div class="dialog-label suggest-status">${t("the_ai_is_thinking")}</div>`;
         let result;
         try {
           result = await this._hass.callWS({
@@ -6146,10 +6146,10 @@ class BrainstormMindmapCard extends HTMLElement {
           if (!this._isModalOpen) return;
           body.innerHTML = `
             ${preview}
-            <div class="dialog-error" style="display: flex;">${this._aiErrorText(err, t("Die KI hat keine Zusammenfassung geliefert."))}</div>
+            <div class="dialog-error" style="display: flex;">${this._aiErrorText(err, t("the_ai_gave_no_summary"))}</div>
             <div class="dialog-footer">
-              <button class="dialog-btn dialog-btn-cancel" id="summaryCancel">${t("Abbrechen")}</button>
-              <button class="dialog-btn dialog-btn-primary" id="summaryRetry">${t("Nochmal versuchen")}</button>
+              <button class="dialog-btn dialog-btn-cancel" id="summaryCancel">${t("cancel")}</button>
+              <button class="dialog-btn dialog-btn-primary" id="summaryRetry">${t("try_again")}</button>
             </div>`;
           body.querySelector("#summaryCancel").addEventListener("click", () => this._closeDialog());
           body.querySelector("#summaryRetry").addEventListener("click", load);
@@ -6159,19 +6159,19 @@ class BrainstormMindmapCard extends HTMLElement {
         const summary = (result && result.summary) || "";
         body.innerHTML = `
           ${preview}
-          <div class="dialog-label">${t("Du kannst den Text noch ändern.")}</div>
+          <div class="dialog-label">${t("you_can_still_change_the_text")}</div>
           <textarea class="dialog-input dialog-textarea" id="summaryText" rows="6">${this._escapeHtml(summary)}</textarea>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="summaryCopy">${t("Kopieren")}</button>
-            <button class="dialog-btn dialog-btn-cancel" id="summaryRetry">${t("Neu schreiben")}</button>
-            ${result.can_edit ? `<button class="dialog-btn dialog-btn-primary" id="summarySave">${t("Als Beschreibung übernehmen")}</button>` : ""}
+            <button class="dialog-btn dialog-btn-cancel" id="summaryCopy">${t("copy")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="summaryRetry">${t("write_again")}</button>
+            ${result.can_edit ? `<button class="dialog-btn dialog-btn-primary" id="summarySave">${t("use_as_description")}</button>` : ""}
           </div>`;
         const text = body.querySelector("#summaryText");
         body.querySelector("#summaryRetry").addEventListener("click", load);
         body.querySelector("#summaryCopy").addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(text.value);
-            this._showToast(t("Kopiert"));
+            this._showToast(t("copied"));
           } catch (err) {
             text.select();
           }
@@ -6186,7 +6186,7 @@ class BrainstormMindmapCard extends HTMLElement {
             this._closeDialog();
             try {
               await this._hass.callService("brainstorm", "update_idea", { id: idea.id, description: next });
-              this._showToast(t("Zusammenfassung gespeichert"));
+              this._showToast(t("summary_saved"));
               this._pushUndo(idea.text, () => this._hass.callService("brainstorm", "update_idea", { id: idea.id, description: before }));
             } catch (err) {
               console.error("[BrainstormMindmap] Failed to save the summary:", err);
@@ -6203,12 +6203,12 @@ class BrainstormMindmapCard extends HTMLElement {
     if (!this._hass) return;
     const category = this._sortInCategory();
     if (!category) {
-      this._showToast(t("Wähle zuerst eine Kategorie."));
+      this._showToast(t("pick_a_category_first"));
       return;
     }
-    this._openDialog(t("✨ Lose Ideen zuordnen"), (body) => {
+    this._openDialog(t("sort_in_loose_ideas"), (body) => {
       const load = async () => {
-        body.innerHTML = `<div class="dialog-label suggest-status">${t("Die KI denkt nach …")}</div>`;
+        body.innerHTML = `<div class="dialog-label suggest-status">${t("the_ai_is_thinking")}</div>`;
         let suggestions;
         try {
           const result = await this._hass.callWS({
@@ -6220,13 +6220,13 @@ class BrainstormMindmapCard extends HTMLElement {
         } catch (err) {
           if (!this._isModalOpen) return;
           const message = err && err.code === "ai_failed"
-            ? t("In dieser Kategorie gibt es keine losen Notizen.")
-            : this._aiErrorText(err, t("Die KI hat keine Zuordnung geliefert."));
+            ? t("this_category_has_no_loose_notes")
+            : this._aiErrorText(err, t("the_ai_gave_no_suggestions"));
           body.innerHTML = `
             <div class="dialog-error" style="display: flex;">${message}</div>
             <div class="dialog-footer">
-              <button class="dialog-btn dialog-btn-cancel" id="sortInCancel">${t("Schließen")}</button>
-              <button class="dialog-btn dialog-btn-primary" id="sortInRetry">${t("Nochmal versuchen")}</button>
+              <button class="dialog-btn dialog-btn-cancel" id="sortInCancel">${t("close")}</button>
+              <button class="dialog-btn dialog-btn-primary" id="sortInRetry">${t("try_again")}</button>
             </div>`;
           body.querySelector("#sortInCancel").addEventListener("click", () => this._closeDialog());
           body.querySelector("#sortInRetry").addEventListener("click", load);
@@ -6235,11 +6235,11 @@ class BrainstormMindmapCard extends HTMLElement {
         if (!this._isModalOpen) return;
         if (!suggestions.length) {
           body.innerHTML = `
-            <div class="dialog-hint">${t("Die KI hat für keine lose Notiz einen passenden Platz gefunden.")}</div>
+            <div class="dialog-hint">${t("the_ai_found_no_fitting_place_for_any")}</div>
             <div class="dialog-footer">
-              <button class="dialog-btn dialog-btn-cancel" id="sortInRetry">${t("Nochmal versuchen")}</button>
-              <button class="dialog-btn dialog-btn-cancel" id="sortInCluster">${t("✨ Nach Themen gruppieren")}</button>
-              <button class="dialog-btn dialog-btn-primary" id="sortInCancel">${t("Schließen")}</button>
+              <button class="dialog-btn dialog-btn-cancel" id="sortInRetry">${t("try_again")}</button>
+              <button class="dialog-btn dialog-btn-cancel" id="sortInCluster">${t("group_into_themes")}</button>
+              <button class="dialog-btn dialog-btn-primary" id="sortInCancel">${t("close")}</button>
             </div>`;
           body.querySelector("#sortInCancel").addEventListener("click", () => this._closeDialog());
           body.querySelector("#sortInRetry").addEventListener("click", load);
@@ -6247,7 +6247,7 @@ class BrainstormMindmapCard extends HTMLElement {
           return;
         }
         body.innerHTML = `
-          <div class="dialog-label">${t("Haken weg bei allem, was bleiben soll, wo es ist.")}</div>
+          <div class="dialog-label">${t("untick_everything_that_should_stay_where_it_is")}</div>
           <div class="suggest-list">
             ${suggestions.map((item, index) => `
               <label class="suggest-row sortin-row">
@@ -6256,14 +6256,14 @@ class BrainstormMindmapCard extends HTMLElement {
               </label>`).join("")}
           </div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="sortInRetry">${t("Neue Vorschläge")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="sortInRetry">${t("new_suggestions")}</button>
             <button class="dialog-btn dialog-btn-primary" id="sortInSave"></button>
           </div>`;
         const saveBtn = body.querySelector("#sortInSave");
         const picked = () => [...body.querySelectorAll(".suggest-check")].filter((box) => box.checked).map((box) => suggestions[Number(box.dataset.index)]);
         const update = () => {
           const count = picked().length;
-          saveBtn.textContent = t("{count} übernehmen", { count });
+          saveBtn.textContent = t("add_count", { count });
           saveBtn.disabled = count === 0;
         };
         body.querySelectorAll(".suggest-check").forEach((box) => box.addEventListener("input", update));
@@ -6282,8 +6282,8 @@ class BrainstormMindmapCard extends HTMLElement {
             }
           }
           if (!done.length) return;
-          this._showToast(t("{count} Notizen zugeordnet", { count: done.length }));
-          this._pushUndo(t("{count} Notizen", { count: done.length }), async () => {
+          this._showToast(t("count_notes_sorted_in", { count: done.length }));
+          this._pushUndo(t("count_notes", { count: done.length }), async () => {
             for (const id of done) await this._hass.callService("brainstorm", "update_idea", { id, parent_id: null });
           });
         });
@@ -6297,23 +6297,23 @@ class BrainstormMindmapCard extends HTMLElement {
     if (!this._hass) return;
     const category = this._sortInCategory();
     if (!category) {
-      this._showToast(t("Wähle zuerst eine Kategorie."));
+      this._showToast(t("pick_a_category_first"));
       return;
     }
-    this._openDialog(t("✨ Nach Themen gruppieren"), (body) => {
+    this._openDialog(t("group_into_themes"), (body) => {
       const showMessage = (message, isError) => {
         if (!this._isModalOpen) return;
         body.innerHTML = `
           <div class="${isError ? "dialog-error" : "dialog-hint"}" style="display: flex;">${message}</div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="clusterCancel">${t("Schließen")}</button>
-            <button class="dialog-btn dialog-btn-primary" id="clusterRetry">${t("Nochmal versuchen")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="clusterCancel">${t("close")}</button>
+            <button class="dialog-btn dialog-btn-primary" id="clusterRetry">${t("try_again")}</button>
           </div>`;
         body.querySelector("#clusterCancel").addEventListener("click", () => this._closeDialog());
         body.querySelector("#clusterRetry").addEventListener("click", load);
       };
       const load = async () => {
-        body.innerHTML = `<div class="dialog-label suggest-status">${t("Die KI denkt nach …")}</div>`;
+        body.innerHTML = `<div class="dialog-label suggest-status">${t("the_ai_is_thinking")}</div>`;
         let themes;
         try {
           const result = await this._hass.callWS({
@@ -6325,19 +6325,19 @@ class BrainstormMindmapCard extends HTMLElement {
         } catch (err) {
           showMessage(
             err && err.code === "too_few_notes"
-              ? t("Zum Gruppieren braucht es mindestens vier lose Notizen ohne Unterpunkte.")
-              : this._aiErrorText(err, t("Die KI hat keine Themen geliefert.")),
+              ? t("grouping_needs_at_least_four_loose_notes_without")
+              : this._aiErrorText(err, t("the_ai_gave_no_themes")),
             true,
           );
           return;
         }
         if (!this._isModalOpen) return;
         if (!themes.length) {
-          showMessage(t("Die KI hat keine Themen gefunden, in die mehrere Notizen passen."), false);
+          showMessage(t("the_ai_found_no_themes_that_several_notes"), false);
           return;
         }
         body.innerHTML = `
-          <div class="dialog-label">${t("Jedes Thema wird ein Oberpunkt, die Notizen kommen darunter. Haken weg bei allem, was bleiben soll, wo es ist. Die Titel kannst du ändern.")}</div>
+          <div class="dialog-label">${t("each_theme_becomes_a_parent_note_with_the")}</div>
           <div class="suggest-list map-preview cluster-preview">
             ${themes.map((theme, index) => `
               <label class="suggest-row" data-depth="0" data-theme="${index}">
@@ -6352,7 +6352,7 @@ class BrainstormMindmapCard extends HTMLElement {
           </div>
           <div class="dialog-error" id="clusterError"></div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="clusterRetry">${t("Neue Vorschläge")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="clusterRetry">${t("new_suggestions")}</button>
             <button class="dialog-btn dialog-btn-primary" id="clusterSave"></button>
           </div>`;
         const saveBtn = body.querySelector("#clusterSave");
@@ -6374,7 +6374,7 @@ class BrainstormMindmapCard extends HTMLElement {
             .filter((theme) => theme.on && theme.title && theme.ids.length);
         const update = () => {
           const count = picked().length;
-          saveBtn.textContent = t("{count} Themen anlegen", { count });
+          saveBtn.textContent = t("create_count_themes", { count });
           saveBtn.disabled = count === 0;
         };
         body.querySelectorAll(".suggest-check, .suggest-text").forEach((el) => el.addEventListener("input", update));
@@ -6400,15 +6400,15 @@ class BrainstormMindmapCard extends HTMLElement {
               console.error("[BrainstormMindmap] Failed to group notes:", err);
               const error = body.querySelector("#clusterError");
               if (error) {
-                error.textContent = err && err.message ? err.message : t("Gruppieren hat nicht geklappt.");
+                error.textContent = err && err.message ? err.message : t("grouping_did_not_work");
                 error.style.display = "flex";
               }
             }
           }
           if (created.length) {
-            this._showToast(t("{count} Themen angelegt", { count: created.length }));
+            this._showToast(t("count_themes_created", { count: created.length }));
             // Deleting the new notes makes their notes main notes again
-            this._pushUndo(t("{count} Themen", { count: created.length }), () =>
+            this._pushUndo(t("count_themes", { count: created.length }), () =>
               Promise.all(created.map((id) => this._hass.callService("brainstorm", "delete_idea", { id }))),
             );
           }
@@ -6423,12 +6423,12 @@ class BrainstormMindmapCard extends HTMLElement {
   // The AI suggests subtasks; nothing is stored until the person picks and saves
   _showSubtaskSuggestions(idea) {
     if (!this._hass) return;
-    this._openDialog(t("✨ Unteraufgaben vorschlagen"), (body) => {
+    this._openDialog(t("suggest_subtasks"), (body) => {
       const render = (state, suggestions = []) => {
         if (!this._isModalOpen) return;
         const preview = `<div class="dialog-note-preview">${formatText(idea.text)}</div>`;
         if (state === "loading") {
-          body.innerHTML = `${preview}<div class="dialog-label suggest-status">${t("Die KI denkt nach …")}</div>`;
+          body.innerHTML = `${preview}<div class="dialog-label suggest-status">${t("the_ai_is_thinking")}</div>`;
           return;
         }
         if (state === "error") {
@@ -6436,8 +6436,8 @@ class BrainstormMindmapCard extends HTMLElement {
             ${preview}
             <div class="dialog-error" style="display: flex;">${suggestions}</div>
             <div class="dialog-footer">
-              <button class="dialog-btn dialog-btn-cancel" id="cancelSuggestBtn">${t("Abbrechen")}</button>
-              <button class="dialog-btn dialog-btn-primary" id="retrySuggestBtn">${t("Nochmal versuchen")}</button>
+              <button class="dialog-btn dialog-btn-cancel" id="cancelSuggestBtn">${t("cancel")}</button>
+              <button class="dialog-btn dialog-btn-primary" id="retrySuggestBtn">${t("try_again")}</button>
             </div>
           `;
           body.querySelector("#cancelSuggestBtn").addEventListener("click", () => this._closeDialog());
@@ -6446,7 +6446,7 @@ class BrainstormMindmapCard extends HTMLElement {
         }
         body.innerHTML = `
           ${preview}
-          <div class="dialog-label">${t("Haken weg bei allem, was du nicht willst. Du kannst die Texte noch ändern.")}</div>
+          <div class="dialog-label">${t("untick_what_you_do_not_want_you_can")}</div>
           <div class="suggest-list">
             ${suggestions
               .map(
@@ -6459,7 +6459,7 @@ class BrainstormMindmapCard extends HTMLElement {
               .join("")}
           </div>
           <div class="dialog-footer">
-            <button class="dialog-btn dialog-btn-cancel" id="retrySuggestBtn">${t("Neue Vorschläge")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="retrySuggestBtn">${t("new_suggestions")}</button>
             <button class="dialog-btn dialog-btn-primary" id="saveSuggestBtn"></button>
           </div>
         `;
@@ -6471,7 +6471,7 @@ class BrainstormMindmapCard extends HTMLElement {
             .filter(Boolean);
         const updateSave = () => {
           const count = picked().length;
-          saveBtn.textContent = t("{count} übernehmen", { count });
+          saveBtn.textContent = t("add_count", { count });
           saveBtn.disabled = count === 0;
         };
         body.querySelectorAll(".suggest-check, .suggest-text").forEach((el) => el.addEventListener("input", updateSave));
@@ -6492,8 +6492,8 @@ class BrainstormMindmapCard extends HTMLElement {
             }
           }
           if (!created.length) return;
-          this._showToast(t("{count} Unteraufgaben angelegt", { count: created.length }));
-          this._pushUndo(t("{count} Unteraufgaben", { count: created.length }), async () => {
+          this._showToast(t("count_subtasks_added", { count: created.length }));
+          this._pushUndo(t("count_subtasks", { count: created.length }), async () => {
             for (const id of [...created].reverse()) {
               await this._hass.callService("brainstorm", "delete_idea", { id });
             }
@@ -6509,19 +6509,19 @@ class BrainstormMindmapCard extends HTMLElement {
             ...(this._hass.language ? { language: this._hass.language } : {}),
           });
           const suggestions = (result && result.suggestions) || [];
-          if (!suggestions.length) render("error", t("Die KI hat keine Unteraufgaben geliefert."));
+          if (!suggestions.length) render("error", t("the_ai_gave_no_subtasks"));
           else render("list", suggestions);
         } catch (err) {
           const code = err && err.code;
           render(
             "error",
             code === "ai_not_configured"
-              ? t("Wähle zuerst eine KI-Aufgaben-Entität unter Brainstorm Hub ➔ Konfigurieren ➔ KI.")
+              ? t("first_choose_an_ai_task_entity_under_brainstorm")
               : code === "ai_unavailable"
-                ? t("Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal.")
+                ? t("the_ai_cannot_be_reached_right_now_try")
                 : code === "unauthorized"
-                ? t("Du darfst diese Notiz nicht ändern.")
-                : t("Die KI hat keine Unteraufgaben geliefert.")
+                ? t("you_may_not_change_this_note")
+                : t("the_ai_gave_no_subtasks")
           );
         }
       };
@@ -6532,39 +6532,39 @@ class BrainstormMindmapCard extends HTMLElement {
   // The calendar of a habit: streak, best streak and the days to tick off
   _showHabit(idea) {
     if (!this._hass || !idea || !idea.habit) return;
-    this._openDialog(t("🔥 Kalender"), (body) => renderHabit(body, { hass: this._hass, idea, close: () => this._closeDialog() }));
+    this._openDialog(t("calendar_with_icon"), (body) => renderHabit(body, { hass: this._hass, idea, close: () => this._closeDialog() }));
   }
 
   _showBringSend(idea) {
     if (!this._hass || !idea || !this._bring) return;
     const sensor = this._getSensorEntity();
     const children = ((sensor && sensor.attributes.ideas) || []).filter((item) => item.parent_id === idea.id);
-    this._openDialog(t("🛒 An Bring! senden"), (body) => renderBringSend(body, { hass: this._hass, idea, bring: this._bring, children, close: () => this._closeDialog(), done: (response) => this._showToast(bringSentText(response, this._bring)) }));
+    this._openDialog(t("send_to_bring_with_icon"), (body) => renderBringSend(body, { hass: this._hass, idea, bring: this._bring, children, close: () => this._closeDialog(), done: (response) => this._showToast(bringSentText(response, this._bring)) }));
   }
 
   _showChoreHandover(idea) {
     if (!this._hass || !idea || !this._choreops) return;
-    this._openDialog(t("🏅 An ChoreOps übergeben"), (body) => renderChoreHandover(body, { hass: this._hass, idea, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog() }));
+    this._openDialog(t("hand_over_to_choreops_with_icon"), (body) => renderChoreHandover(body, { hass: this._hass, idea, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog() }));
   }
 
   _showChoreProject(idea) {
     if (!this._hass || !idea || !this._choreops) return;
     const sensor = this._getSensorEntity();
     const ideas = (sensor && sensor.attributes.ideas) || [];
-    const done = (count) => this._showToast(t("🏅 {count} Aufgaben an ChoreOps übergeben", { count }));
-    this._openDialog(t("🏅 Projekt an ChoreOps übergeben"), (body) => renderChoreProject(body, { hass: this._hass, idea, ideas, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog(), done }));
+    const done = (count) => this._showToast(t("count_chores_handed_to_choreops", { count }));
+    this._openDialog(t("hand_the_project_to_choreops"), (body) => renderChoreProject(body, { hass: this._hass, idea, ideas, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog(), done }));
   }
 
   _showChoreReward(idea) {
     if (!this._hass || !idea || !this._choreops) return;
-    const done = (name, cost) => this._showToast(t("🎁 „{name}“ ist jetzt eine Belohnung für {cost} Punkte", { name, cost }));
-    this._openDialog(t("🎁 Als ChoreOps-Belohnung anlegen"), (body) => renderChoreReward(body, { hass: this._hass, idea, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog(), done }));
+    const done = (name, cost) => this._showToast(t("name_is_now_a_reward_for_cost_points", { name, cost }));
+    this._openDialog(t("make_it_a_choreops_reward"), (body) => renderChoreReward(body, { hass: this._hass, idea, users: this._choreops.users, points: this._choreops.points, close: () => this._closeDialog(), done }));
   }
 
   // The comments of a note: read, write, delete your own
   _showComments(idea) {
     if (!this._hass || !idea) return;
-    this._openDialog(t("💬 Kommentare"), (body) => renderComments(body, { hass: this._hass, idea, close: () => this._closeDialog() }));
+    this._openDialog(t("comments"), (body) => renderComments(body, { hass: this._hass, idea, close: () => this._closeDialog() }));
   }
 
   _pushUndo(text, run) {
@@ -6584,10 +6584,10 @@ class BrainstormMindmapCard extends HTMLElement {
     if (!step || !this._hass) return;
     try {
       await step.run();
-      this._showToast(step.text ? t("↶ Rückgängig: {text}", { text: step.text }) : t("↶ Rückgängig"));
+      this._showToast(step.text ? t("undone_text", { text: step.text }) : t("undone"));
     } catch (err) {
       console.error("[BrainstormMindmap] Undo failed:", err);
-      this._showToast(t("Rückgängig ging nicht"));
+      this._showToast(t("could_not_undo"));
     }
   }
 
@@ -6780,34 +6780,34 @@ class BrainstormMindmapCard extends HTMLElement {
       this._rules = await saveRules(this._hass, rules);
     } catch (err) {
       console.error("[BrainstormMindmap] Failed to save the rules:", err);
-      this._showToast(t("Die Regeln konnten nicht gespeichert werden."));
+      this._showToast(t("the_rules_could_not_be_saved"));
     }
     this._applyRules();
   }
 
   _showRulesDialog() {
-    this._openDialog(t("🎨 Regeln"), (body) => {
+    this._openDialog(t("rules"), (body) => {
       const canAdd = filterActive(this._filter);
       const rules = this._rules;
       body.innerHTML = `
-        <div class="dialog-hint">${t("Regeln färben jede Notiz, die zu einem gespeicherten Filter passt, und setzen ein Zeichen daran. Die erste passende Regel gilt. Sie gelten für dich auf allen Geräten.")}</div>
+        <div class="dialog-hint">${t("rules_color_every_note_that_fits_a_saved")}</div>
         <div class="rule-list">
           ${rules.length ? rules.map((rule, index) => `
             <div class="rule-row${rule.enabled ? "" : " off"}" style="--rule-color: ${rule.color || "var(--divider-color)"};">
-              <input type="checkbox" class="rule-on" data-index="${index}" ${rule.enabled ? "checked" : ""} title="${t("Regel an oder aus")}" />
+              <input type="checkbox" class="rule-on" data-index="${index}" ${rule.enabled ? "checked" : ""} title="${t("rule_on_or_off")}" />
               <div class="rule-main">
-                <div class="rule-name">${rule.icon ? `${this._escapeHtml(rule.icon)} ` : ""}${this._escapeHtml(rule.name || t("Regel {number}", { number: index + 1 }))}</div>
+                <div class="rule-name">${rule.icon ? `${this._escapeHtml(rule.icon)} ` : ""}${this._escapeHtml(rule.name || t("rule_number", { number: index + 1 }))}</div>
                 <div class="rule-when">${this._escapeHtml(ruleSummary(rule))}</div>
               </div>
-              <button class="rule-up" data-index="${index}" title="${t("Nach oben")}" ${index ? "" : "disabled"}>↑</button>
-              <button class="rule-edit" data-index="${index}" title="${t("Bearbeiten")}">✎</button>
-              <button class="rule-delete" data-index="${index}" title="${t("Löschen")}">🗑️</button>
-            </div>`).join("") : `<div class="dialog-label">${t("Noch keine Regeln.")}</div>`}
+              <button class="rule-up" data-index="${index}" title="${t("move_note_up")}" ${index ? "" : "disabled"}>↑</button>
+              <button class="rule-edit" data-index="${index}" title="${t("edit")}">✎</button>
+              <button class="rule-delete" data-index="${index}" title="${t("delete")}">🗑️</button>
+            </div>`).join("") : `<div class="dialog-label">${t("no_rules_yet")}</div>`}
         </div>
-        ${canAdd ? "" : `<div class="dialog-hint">${t("Für eine neue Regel stelle zuerst in der Suche 🔍 einen Filter ein, z. B. 🔥 Dringend oder #garten, und tippe dann hier auf ＋.")}</div>`}
+        ${canAdd ? "" : `<div class="dialog-hint">${t("for_a_new_rule_first_set_a_filter")}</div>`}
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="rulesClose">${t("Schließen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="rulesAdd" ${canAdd ? "" : "disabled"}>＋ ${t("Aktuellen Filter als Regel")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="rulesClose">${t("close")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="rulesAdd" ${canAdd ? "" : "disabled"}>＋ ${t("current_filter_as_a_rule")}</button>
         </div>`;
       body.querySelector("#rulesClose").addEventListener("click", () => this._closeDialog());
       body.querySelector("#rulesAdd").addEventListener("click", () => {
@@ -6850,25 +6850,25 @@ class BrainstormMindmapCard extends HTMLElement {
     const icons = ["", "🔥", "⚠️", "⭐", "❗", "🚩", "💰", "⏰", "✅", "💤"];
     let color = rule.color || "";
     let icon = rule.icon || "";
-    this._openDialog(index === null ? t("🎨 Neue Regel") : t("🎨 Regel bearbeiten"), (body) => {
+    this._openDialog(index === null ? t("new_rule") : t("edit_rule"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Wenn")}</div>
+        <div class="dialog-label">${t("when")}</div>
         <div class="rule-when" style="margin-bottom: 12px;">${this._escapeHtml(ruleSummary(rule))}</div>
-        <label class="dialog-label" for="ruleName">${t("Name")}</label>
-        <input class="dialog-input" id="ruleName" maxlength="60" value="${this._escapeHtml(rule.name || "")}" placeholder="${t("z. B. Brennt")}" />
-        <div class="dialog-label">${t("Farbe")}</div>
+        <label class="dialog-label" for="ruleName">${t("name")}</label>
+        <input class="dialog-input" id="ruleName" maxlength="60" value="${this._escapeHtml(rule.name || "")}" placeholder="${t("e_g_on_fire")}" />
+        <div class="dialog-label">${t("color")}</div>
         <div class="rule-swatches" id="ruleColors">
-          <button class="rule-swatch none${color ? "" : " active"}" data-color="" title="${t("Keine Farbe")}">∅</button>
+          <button class="rule-swatch none${color ? "" : " active"}" data-color="" title="${t("no_color")}">∅</button>
           ${RULE_COLORS.map((value) => `<button class="rule-swatch${value === color ? " active" : ""}" data-color="${value}" style="--swatch: ${value};" title="${value}"></button>`).join("")}
         </div>
-        <div class="dialog-label">${t("Zeichen")}</div>
+        <div class="dialog-label">${t("sign")}</div>
         <div class="rule-swatches" id="ruleIcons">
-          ${icons.map((value) => `<button class="rule-swatch icon${value === icon ? " active" : ""}" data-icon="${value}" title="${value || t("Kein Zeichen")}">${value || "∅"}</button>`).join("")}
+          ${icons.map((value) => `<button class="rule-swatch icon${value === icon ? " active" : ""}" data-icon="${value}" title="${value || t("no_sign")}">${value || "∅"}</button>`).join("")}
         </div>
         <div class="dialog-error" id="ruleError"></div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="ruleBack">${t("Zurück")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="ruleSave">${t("Speichern")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="ruleBack">${t("back")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="ruleSave">${t("save")}</button>
         </div>`;
       const pick = (selector, attr, set) => {
         body.querySelectorAll(selector).forEach((btn) => {
@@ -6884,7 +6884,7 @@ class BrainstormMindmapCard extends HTMLElement {
       body.querySelector("#ruleSave").addEventListener("click", async () => {
         if (!color && !icon) {
           const error = body.querySelector("#ruleError");
-          error.textContent = t("Wähle eine Farbe oder ein Zeichen.");
+          error.textContent = t("pick_a_color_or_a_sign");
           error.style.display = "flex";
           return;
         }
@@ -6915,22 +6915,22 @@ class BrainstormMindmapCard extends HTMLElement {
     const chip = (kind, value, label, title, on) =>
       `<button class="filter-chip${on ? " on" : ""}" data-kind="${kind}" data-value="${this._escapeHtml(value)}" title="${this._escapeHtml(title)}" aria-pressed="${on}">${label}</button>`;
     const prios = [
-      ["urgent", "🔥", t("🔥 Dringend")],
-      ["high", "🔴", t("🔴 Hoch")],
-      ["medium", "🟡", t("🟡 Mittel")],
-      ["low", "🟢", t("🟢 Niedrig")],
+      ["urgent", "🔥", t("urgent")],
+      ["high", "🔴", t("high")],
+      ["medium", "🟡", t("medium")],
+      ["low", "🟢", t("low")],
     ];
     chips.innerHTML = [
       ...prios.map(([value, icon, label]) => chip("prio", value, icon, label, this._filter.prios.has(value))),
       '<span class="filter-sep"></span>',
-      chip("flag", "overdue", `⏰ ${t("Überfällig")}`, t("Termin ist vorbei"), this._filter.overdue),
-      chip("flag", "soon", `📅 ${t("7 Tage")}`, t("Termin in den nächsten 7 Tagen"), this._filter.soon),
-      chip("flag", "working", `🔧 ${t("In Arbeit")}`, t("Als „In Arbeit“ markiert"), this._filter.working),
-      chip("flag", "myDay", t("☀️ Mein Tag"), t("Nur Notizen, die du dir für heute vorgenommen hast"), this._filter.myDay),
+      chip("flag", "overdue", `⏰ ${t("overdue")}`, t("the_due_date_has_passed"), this._filter.overdue),
+      chip("flag", "soon", `📅 ${t("label_7_days")}`, t("due_in_the_next_7_days"), this._filter.soon),
+      chip("flag", "working", `🔧 ${t("in_progress")}`, t("marked_as_in_progress"), this._filter.working),
+      chip("flag", "myDay", t("my_day_with_icon"), t("only_notes_you_picked_for_today"), this._filter.myDay),
       markers.length ? '<span class="filter-sep"></span>' : "",
-      ...markers.map((marker) => chip("marker", marker, `${markerIcon(marker)}<span class="filter-chip-count">${markerCounts.get(marker) || 0}</span>`, t("Nur Notizen mit {marker}", { marker: markerLabel(marker) }), this._filter.markers.has(marker))),
+      ...markers.map((marker) => chip("marker", marker, `${markerIcon(marker)}<span class="filter-chip-count">${markerCounts.get(marker) || 0}</span>`, t("only_notes_with_marker", { marker: markerLabel(marker) }), this._filter.markers.has(marker))),
       tags.length ? '<span class="filter-sep"></span>' : "",
-      ...tags.map(([tag, count]) => chip("tag", tag, `#${this._escapeHtml(tag)}<span class="filter-chip-count">${count}</span>`, t("Nur Notizen mit #{tag}", { tag }), this._filter.tags.has(tag))),
+      ...tags.map(([tag, count]) => chip("tag", tag, `#${this._escapeHtml(tag)}<span class="filter-chip-count">${count}</span>`, t("only_notes_with_tag", { tag }), this._filter.tags.has(tag))),
     ].join("");
   }
 
@@ -6982,7 +6982,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const id = el.id.replace(/^path_/, "");
       el.classList.toggle("filter-out", !hits.has(id));
     });
-    if (countEl) countEl.textContent = t("{hits} von {total}", { hits: hits.size, total: ideas.length });
+    if (countEl) countEl.textContent = t("hits_of_total", { hits: hits.size, total: ideas.length });
     this._refreshMinimap();
   }
 
@@ -7020,7 +7020,7 @@ class BrainstormMindmapCard extends HTMLElement {
     const el = this.shadowRoot.getElementById(`cloud_${target.id}`);
     if (el) el.classList.add("selected");
     const countEl = this.shadowRoot.getElementById("filterCount");
-    if (countEl) countEl.textContent = t("{index}/{hits} von {total}", { index: this._hitIndex + 1, hits: order.length, total: ideas.length });
+    if (countEl) countEl.textContent = t("index_hits_of_total", { index: this._hitIndex + 1, hits: order.length, total: ideas.length });
   }
 
   _focusMap() {
@@ -7126,8 +7126,8 @@ class BrainstormMindmapCard extends HTMLElement {
     bar.innerHTML = people.slice(0, 6).map((person) => {
       const texts = person.editing.map(ideaText).filter(Boolean);
       const title = texts.length
-        ? t("{name} bearbeitet „{text}“", { name: person.name, text: texts[0] })
-        : t("{name} schaut sich die Map an", { name: person.name });
+        ? t("name_is_editing_text", { name: person.name, text: texts[0] })
+        : t("name_is_looking_at_the_map", { name: person.name });
       return `<span class="presence-avatar${texts.length ? " editing" : ""}" style="--person-color: ${this._personColor(person.user_id)};" title="${this._escapeHtml(title)}" aria-label="${this._escapeHtml(title)}">${this._escapeHtml(this._initials(person.name))}</span>`;
     }).join("") + (people.length > 6 ? `<span class="presence-avatar presence-more">+${people.length - 6}</span>` : "");
     bar.classList.toggle("open", people.length > 0);
@@ -7141,7 +7141,7 @@ class BrainstormMindmapCard extends HTMLElement {
         tag.className = "presence-tag";
         tag.style.setProperty("--person-color", this._personColor(person.user_id));
         tag.textContent = `✏️ ${person.name}`;
-        tag.title = t("{name} bearbeitet diese Notiz gerade", { name: person.name });
+        tag.title = t("name_is_editing_this_note_right_now", { name: person.name });
         cloud.appendChild(tag);
       });
     });
@@ -7235,7 +7235,7 @@ class BrainstormMindmapCard extends HTMLElement {
 
   _setDrawMode(on) {
     if (on && !this._usesSavedPositions()) {
-      this._showToast(t("Zeichnen geht auf der runden Map einer einzelnen Kategorie."));
+      this._showToast(t("drawing_works_on_the_round_map_of_a"));
       return;
     }
     this._drawMode = Boolean(on);
@@ -7336,7 +7336,7 @@ class BrainstormMindmapCard extends HTMLElement {
         const erased = this._erasing;
         this._erasing = null;
         if (erased.length) {
-          this._pushUndo(t("Zeichnung"), async () => {
+          this._pushUndo(t("drawing"), async () => {
             for (const stroke of erased) await this._addStroke(stroke);
           });
         }
@@ -7353,7 +7353,7 @@ class BrainstormMindmapCard extends HTMLElement {
       if (draft.kind === "pen") draft.points = simplifyStroke(draft.points);
       this._addStroke(draft).then((stroke) => {
         if (!stroke) return;
-        this._pushUndo(t("Zeichnung"), () => this._deleteStrokes([stroke.id]));
+        this._pushUndo(t("drawing"), () => this._deleteStrokes([stroke.id]));
       });
     };
     capture.addEventListener("pointerup", finish);
@@ -7377,8 +7377,8 @@ class BrainstormMindmapCard extends HTMLElement {
     } catch (err) {
       console.error("[BrainstormMindmap] Failed to save the drawing:", err);
       this._showToast(err && err.code === "drawing_full"
-        ? t("Die Map hat schon sehr viele Zeichnungen. Lösche zuerst welche.")
-        : t("Die Zeichnung konnte nicht gespeichert werden."));
+        ? t("the_map_already_has_a_lot_of_drawings")
+        : t("the_drawing_could_not_be_saved"));
       this._renderSketch();
       return null;
     }
@@ -7410,8 +7410,8 @@ class BrainstormMindmapCard extends HTMLElement {
     const all = [...this._strokes];
     if (!all.length) return;
     await this._deleteStrokes(null);
-    this._showToast(t("Zeichnung gelöscht. ↶ holt sie zurück."));
-    this._pushUndo(t("Zeichnung"), async () => {
+    this._showToast(t("drawing_deleted_brings_it_back"));
+    this._pushUndo(t("drawing"), async () => {
       for (const stroke of all) await this._addStroke(stroke);
     });
   }
@@ -7425,7 +7425,7 @@ class BrainstormMindmapCard extends HTMLElement {
       btn.classList.toggle("active", this._lassoMode);
       btn.setAttribute("aria-pressed", String(this._lassoMode));
     }
-    if (this._lassoMode) this._showToast(t("Rahmen ziehen oder Notizen antippen"));
+    if (this._lassoMode) this._showToast(t("drag_a_frame_or_tap_notes"));
   }
 
   _startLasso(clientX, clientY, additive) {
@@ -7522,7 +7522,7 @@ class BrainstormMindmapCard extends HTMLElement {
     const linkBtn = bar.querySelector('[data-multi="link"]');
     if (linkBtn) linkBtn.style.display = this._multi.size === 2 ? "" : "none";
     const count = this.shadowRoot.getElementById("selectionCount");
-    if (count) count.textContent = t("{count} ausgewählt", { count: this._multi.size });
+    if (count) count.textContent = t("count_selected", { count: this._multi.size });
   }
 
   // Deepest notes first, so a subtask still knows its parent when it goes
@@ -7564,8 +7564,8 @@ class BrainstormMindmapCard extends HTMLElement {
     this._clearMulti();
     if (!done.length) return;
     const hint = unblockedText(before, done);
-    this._showToast(hint ? `${t("{count} Notizen erledigt", { count: done.length })} · ${hint}` : t("{count} Notizen erledigt", { count: done.length }));
-    this._pushUndo(t("{count} Notizen", { count: done.length }), async () => {
+    this._showToast(hint ? `${t("count_notes_done", { count: done.length })} · ${hint}` : t("count_notes_done", { count: done.length }));
+    this._pushUndo(t("count_notes", { count: done.length }), async () => {
       for (const id of done) {
         await this._hass.callService("brainstorm", "update_idea", { id, status: "active" });
       }
@@ -7575,20 +7575,20 @@ class BrainstormMindmapCard extends HTMLElement {
   _confirmDeleteSelected() {
     const ids = [...this._multi];
     if (!ids.length) return;
-    this._openDialog(t("🗑️ {count} Notizen löschen?", { count: ids.length }), (body) => {
+    this._openDialog(t("delete_count_notes", { count: ids.length }), (body) => {
       const preview = ids
         .slice(0, 5)
         .map((id) => `<div class="dialog-note-preview">"${this._escapeHtml(this._ideaText(id))}"</div>`)
         .join("");
-      const more = ids.length > 5 ? `<div class="dialog-label">${t("… und {count} weitere", { count: ids.length - 5 })}</div>` : "";
+      const more = ids.length > 5 ? `<div class="dialog-label">${t("and_count_more", { count: ids.length - 5 })}</div>` : "";
       body.innerHTML = `
         ${preview}${more}
         <p style="margin: 8px 0; font-size: 0.88rem; color: var(--secondary-text-color, #64748b);">
-          ${t("Möchtest du diese Notizen wirklich aus Brainstorm entfernen?")}
+          ${t("do_you_really_want_to_remove_these_notes")}
         </p>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="cancelDelBtn">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="confirmDelBtn" style="background: var(--error-color, #db4437);">${t("Löschen")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="cancelDelBtn">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="confirmDelBtn" style="background: var(--error-color, #db4437);">${t("delete")}</button>
         </div>
       `;
       body.querySelector("#cancelDelBtn").addEventListener("click", () => this._closeDialog());
@@ -7606,9 +7606,9 @@ class BrainstormMindmapCard extends HTMLElement {
         }
         this._clearMulti();
         if (!deleted.length) return;
-        this._showToast(t("{count} Notizen gelöscht", { count: deleted.length }));
+        this._showToast(t("count_notes_deleted", { count: deleted.length }));
         // Parents come back first, so their subtasks hang on them again
-        this._pushUndo(t("{count} Notizen", { count: deleted.length }), async () => {
+        this._pushUndo(t("count_notes", { count: deleted.length }), async () => {
           for (const id of [...deleted].reverse()) {
             await this._hass.callService("brainstorm", "restore_idea", { id });
           }
@@ -7910,7 +7910,7 @@ class BrainstormMindmapCard extends HTMLElement {
     const textarea = document.createElement("textarea");
     textarea.className = "cloud-inline-editor";
     textarea.rows = 1;
-    textarea.placeholder = asChild ? t("Neue Unteridee …") : t("Neue Idee …");
+    textarea.placeholder = asChild ? t("new_subtask") : t("new_note");
     draft.appendChild(textarea);
     container.appendChild(draft);
     this.shadowRoot.querySelectorAll(".note-cloud.selected").forEach((el) => {
@@ -8015,12 +8015,12 @@ class BrainstormMindmapCard extends HTMLElement {
       this._centerLayout(true);
       return;
     }
-    this._openDialog(t("🪄 Map neu ordnen?"), (body) => {
+    this._openDialog(t("arrange_the_map_again"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("{count} von Hand verschobene Notizen kommen wieder an ihren automatischen Platz, auf allen Geräten.", { count: placed.length })}</div>
+        <div class="dialog-label">${t("count_notes_you_placed_by_hand_go_back", { count: placed.length })}</div>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="cancelArrangeBtn">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="confirmArrangeBtn">${t("Ordnen")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="cancelArrangeBtn">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="confirmArrangeBtn">${t("arrange")}</button>
         </div>
       `;
       body.querySelector("#cancelArrangeBtn").addEventListener("click", () => this._closeDialog());
@@ -8525,7 +8525,7 @@ class BrainstormMindmapCard extends HTMLElement {
     return board.fields.map((field) => {
       const color = tint[field.key] || "var(--primary-color, #03a9f4)";
       const empty = !field.count && field.key === "done"
-        ? `<text class="board-hint" x="${field.x + field.w / 2}" y="${field.y + 80}" text-anchor="middle">${this._escapeHtml(t("Hierher ziehen zum Abhaken"))}</text>`
+        ? `<text class="board-hint" x="${field.x + field.w / 2}" y="${field.y + 80}" text-anchor="middle">${this._escapeHtml(t("drag_here_to_tick_off"))}</text>`
         : "";
       return `
         <g class="board-field" data-board="${field.key}">
@@ -8566,10 +8566,10 @@ class BrainstormMindmapCard extends HTMLElement {
     });
     if (refused) {
       this._showToast(kind === "kanban"
-        ? t("„Wartet“ ergibt sich aus blockierenden Verbindungen")
+        ? t("waiting_follows_from_blocking_links")
         : kind === "matrix"
-          ? t("Fällig in den nächsten drei Tagen bleibt dringend, ändere dafür das Datum")
-          : t("Überfällig ergibt sich aus dem Datum"));
+          ? t("due_within_three_days_stays_urgent_change_the")
+          : t("overdue_follows_from_the_date"));
     }
     if (!changes.length) {
       rearrange();
@@ -8591,8 +8591,8 @@ class BrainstormMindmapCard extends HTMLElement {
     }
     rearrange();
     if (!undo.length) return;
-    this._showToast(`${field.label}: ${undo.length === 1 ? changes[0].idea.text : t("{count} Notizen", { count: undo.length })}`);
-    this._pushUndo(undo.length === 1 ? changes[0].idea.text : t("{count} Notizen", { count: undo.length }), async () => {
+    this._showToast(`${field.label}: ${undo.length === 1 ? changes[0].idea.text : t("count_notes", { count: undo.length })}`);
+    this._pushUndo(undo.length === 1 ? changes[0].idea.text : t("count_notes", { count: undo.length }), async () => {
       for (const before of undo) await this._hass.callService("brainstorm", "update_idea", before);
     });
   }
@@ -8897,7 +8897,7 @@ class BrainstormMindmapCard extends HTMLElement {
         const label = `${link.blocks ? "⛔ " : ""}${link.label || ""}`.trim();
         const ids = `data-link-from="${this._escapeHtml(idea.id)}" data-link-to="${this._escapeHtml(link.to)}"`;
         html += `<path class="link-path${kind}${faded}" d="${d}" marker-end="url(#bsLinkArrow${link.blocks ? "Blocks" : ""})" />`;
-        html += `<path class="link-hit" ${ids} d="${d}"><title>${this._escapeHtml(t("Verbindung bearbeiten"))}</title></path>`;
+        html += `<path class="link-hit" ${ids} d="${d}"><title>${this._escapeHtml(t("edit_link"))}</title></path>`;
         if (label) {
           const width = Math.max(24, [...label].length * 6.4 + 14);
           html += `<g class="link-label${kind}${faded}" ${ids}><rect x="${(labelX - width / 2).toFixed(1)}" y="${(labelY - 10).toFixed(1)}" width="${width.toFixed(1)}" height="20" rx="10" /><text x="${labelX.toFixed(1)}" y="${(labelY + 4).toFixed(1)}" text-anchor="middle">${this._escapeHtml(label)}</text></g>`;
@@ -8941,7 +8941,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const color = this._getCategoryColor(members[0].category);
       const faded = this._filterHits && !members.some((m) => this._filterHits.has(m.id)) ? " filter-out" : "";
       html += `<g class="frame${faded}" style="--frame-color: ${color};"><rect class="frame-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="18" />`;
-      html += `<text class="frame-label" data-frame="${this._escapeHtml(name)}" x="${(x + 14).toFixed(1)}" y="${(y + 17).toFixed(1)}">▢ ${this._escapeHtml(name)}<title>${this._escapeHtml(t("Rahmen bearbeiten"))}</title></text></g>`;
+      html += `<text class="frame-label" data-frame="${this._escapeHtml(name)}" x="${(x + 14).toFixed(1)}" y="${(y + 17).toFixed(1)}">▢ ${this._escapeHtml(name)}<title>${this._escapeHtml(t("edit_frame"))}</title></text></g>`;
     });
     return html;
   }
@@ -8951,10 +8951,10 @@ class BrainstormMindmapCard extends HTMLElement {
     const focus = this._focusIdea();
     const category = focus ? focus.category : this._selectedCategory === "all" ? null : this._selectedCategory;
     const where = focus
-      ? t("Ideen landen unter „{text}“.", { text: this._escapeHtml(focus.text) })
+      ? t("ideas_go_below_text", { text: this._escapeHtml(focus.text) })
       : category
-        ? t("Ideen landen in „{category}“.", { category: this._escapeHtml(category) })
-        : t("Ideen landen in der passenden Kategorie.");
+        ? t("ideas_go_into_category", { category: this._escapeHtml(category) })
+        : t("ideas_go_into_the_matching_category");
     const state = { minutes: 5, endsAt: 0, timer: null, added: [] };
     const running = category ? this._rounds()[category] : null;
     if (running) {
@@ -8963,32 +8963,32 @@ class BrainstormMindmapCard extends HTMLElement {
       state.minutes = end ? Math.max(1, Math.ceil((end - Date.now()) / 60000)) : 0;
       state.endsAt = end;
     }
-    this._openDialog(t("⚡ Brainstorm"), (body) => {
+    this._openDialog(t("brainstorm"), (body) => {
       const roundRow = !category
         ? ""
         : running
-          ? `<div class="dialog-hint storm-round">🙈 ${t("Verdeckte Runde läuft: Deine Ideen sieht bis zum Aufdecken nur du.")}</div>`
-          : `<label class="dialog-check storm-round"><input type="checkbox" id="stormHidden"> 🙈 ${t("Verdeckt: Jeder sieht bis zum Ende nur die eigenen Ideen")}</label>`;
+          ? `<div class="dialog-hint storm-round">🙈 ${t("hidden_round_running_only_you_see_your_ideas")}</div>`
+          : `<label class="dialog-check storm-round"><input type="checkbox" id="stormHidden"> 🙈 ${t("hidden_everyone_sees_only_their_own_ideas_until")}</label>`;
       body.innerHTML = `
         <div class="storm-head">
           <div class="dialog-prio-grid storm-times" id="stormTimes"${running ? ' style="display: none;"' : ""}>
-            ${[3, 5, 10, 15, 0].map((m) => `<div class="dialog-prio-chip ${m === state.minutes ? "selected" : ""}" data-minutes="${m}">${m ? t("{minutes} Min.", { minutes: m }) : "∞"}</div>`).join("")}
+            ${[3, 5, 10, 15, 0].map((m) => `<div class="dialog-prio-chip ${m === state.minutes ? "selected" : ""}" data-minutes="${m}">${m ? t("minutes_min", { minutes: m }) : "∞"}</div>`).join("")}
           </div>
           <div class="storm-clock" id="stormClock" aria-live="polite">5:00</div>
         </div>
-        <div class="dialog-hint">${where} ${t("Nicht bewerten, nur sammeln: Enter speichert und das Feld ist sofort wieder frei.")}</div>
+        <div class="dialog-hint">${where} ${t("do_not_judge_just_collect_enter_saves_and")}</div>
         ${roundRow}
         <div class="storm-input-row">
-          <input class="dialog-input storm-input" id="stormInput" maxlength="300" autocomplete="off" placeholder="${t("Idee eintippen und Enter …")}">
-          <button class="dialog-btn dialog-btn-primary" id="stormAdd">${t("Sammeln")}</button>
+          <input class="dialog-input storm-input" id="stormInput" maxlength="300" autocomplete="off" placeholder="${t("type_an_idea_and_press_enter")}">
+          <button class="dialog-btn dialog-btn-primary" id="stormAdd">${t("collect")}</button>
         </div>
         <div class="storm-count" id="stormCount"></div>
         <div class="storm-notes" id="stormNotes"></div>
         <div class="dialog-footer">
-          ${this._aiAvailable() && this._sortInCategory() ? `<button class="dialog-btn dialog-btn-cancel" id="stormSortIn" title="${t("✨ Lose Ideen zuordnen")}">${t("✨ Zuordnen")}</button>` : ""}
-          ${this._aiAvailable() && this._sortInCategory() ? `<button class="dialog-btn dialog-btn-cancel" id="stormCluster" title="${t("✨ Nach Themen gruppieren")}">${t("✨ Themen")}</button>` : ""}
-          ${running ? `<button class="dialog-btn dialog-btn-cancel" id="stormReveal">🙈 ${t("Aufdecken")}</button>` : ""}
-          <button class="dialog-btn dialog-btn-primary" id="stormDone">${t("Fertig")}</button>
+          ${this._aiAvailable() && this._sortInCategory() ? `<button class="dialog-btn dialog-btn-cancel" id="stormSortIn" title="${t("sort_in_loose_ideas")}">${t("sort_in")}</button>` : ""}
+          ${this._aiAvailable() && this._sortInCategory() ? `<button class="dialog-btn dialog-btn-cancel" id="stormCluster" title="${t("group_into_themes")}">${t("themes")}</button>` : ""}
+          ${running ? `<button class="dialog-btn dialog-btn-cancel" id="stormReveal">🙈 ${t("reveal")}</button>` : ""}
+          <button class="dialog-btn dialog-btn-primary" id="stormDone">${t("finish")}</button>
         </div>
       `;
       const input = body.querySelector("#stormInput");
@@ -9015,7 +9015,7 @@ class BrainstormMindmapCard extends HTMLElement {
         if (left <= 0) {
           clearInterval(state.timer);
           state.timer = null;
-          clock.textContent = t("Zeit!");
+          clock.textContent = t("time");
           clock.classList.add("storm-over");
           if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
         }
@@ -9038,7 +9038,7 @@ class BrainstormMindmapCard extends HTMLElement {
             if (end) state.endsAt = end;
           } catch (err) {
             console.error("[BrainstormMindmap] Starting the hidden round failed:", err);
-            this._showToast((err && err.message) || t("Das ging nicht."));
+            this._showToast((err && err.message) || t("action_failed"));
           }
         }
         if (state.timer || !state.minutes) return;
@@ -9046,9 +9046,9 @@ class BrainstormMindmapCard extends HTMLElement {
         state.timer = setInterval(showClock, 250);
       };
       const render = () => {
-        count.textContent = state.added.length ? t("{count} Ideen gesammelt", { count: state.added.length }) : "";
+        count.textContent = state.added.length ? t("count_ideas_collected", { count: state.added.length }) : "";
         notes.innerHTML = state.added
-          .map((item, index) => `<div class="storm-note" style="--storm-color: ${colors[index % colors.length]}; --storm-tilt: ${((index * 37) % 7) - 3}deg;">${formatText(item.text)}<button class="storm-remove" data-index="${index}" title="${t("Wieder löschen")}">✕</button></div>`)
+          .map((item, index) => `<div class="storm-note" style="--storm-color: ${colors[index % colors.length]}; --storm-tilt: ${((index * 37) % 7) - 3}deg;">${formatText(item.text)}<button class="storm-remove" data-index="${index}" title="${t("delete_again")}">✕</button></div>`)
           .reverse()
           .join("");
         notes.querySelectorAll(".storm-remove").forEach((btn) => {
@@ -9079,7 +9079,7 @@ class BrainstormMindmapCard extends HTMLElement {
           console.error("[BrainstormMindmap] Brainstorm note failed:", err);
           state.added = state.added.filter((x) => x !== item);
           render();
-          this._showToast(t("Die Idee konnte nicht gespeichert werden."));
+          this._showToast(t("the_idea_could_not_be_saved"));
         }
       };
       body.querySelectorAll("#stormTimes [data-minutes]").forEach((chip) => {
@@ -9129,10 +9129,10 @@ class BrainstormMindmapCard extends HTMLElement {
         clearInterval(state.timer);
         const ids = state.added.map((item) => item.id).filter(Boolean);
         if (!ids.length) return;
-        this._pushUndo(t("{count} Ideen", { count: ids.length }), () =>
+        this._pushUndo(t("ideas_count", { count: ids.length }), () =>
           Promise.all(ids.map((id) => this._hass.callService("brainstorm", "delete_idea", { id }))),
         );
-        this._showToast(t("{count} Ideen gesammelt. 🪄 ordnet die Map neu, ↶ nimmt alle heraus.", { count: ids.length }));
+        this._showToast(t("count_ideas_collected_arranges_the_map_takes_them", { count: ids.length }));
       };
       showClock();
       if (running && state.endsAt) state.timer = setInterval(showClock, 250);
@@ -9157,7 +9157,7 @@ class BrainstormMindmapCard extends HTMLElement {
       .filter((i) => (parentId ? i.parent_id === parentId : i.category === category && !(i.parent_id && ids.has(i.parent_id))))
       .map((i) => i.id);
     if (before.length < 2) {
-      this._showToast(t("Nichts zu sortieren."));
+      this._showToast(t("nothing_to_sort"));
       return;
     }
     const target = parentId ? { parent_id: parentId } : { category };
@@ -9165,21 +9165,21 @@ class BrainstormMindmapCard extends HTMLElement {
       await this._hass.callService("brainstorm", "sort_children", { ...target, by, reverse });
       const parent = parentId ? ideas.find((i) => i.id === parentId) : null;
       this._pushUndo(parent ? parent.text : category, () => this._hass.callService("brainstorm", "sort_children", { ...target, ids: before }));
-      this._showToast(this._usesSavedPositions() ? t("Sortiert. 🪄 ordnet die Map passend neu.") : t("Sortiert."));
+      this._showToast(this._usesSavedPositions() ? t("sorted_arranges_the_map_to_match") : t("sorted"));
     } catch (err) {
       console.error("[BrainstormMindmap] Failed to sort:", err);
-      this._showToast(t("Sortieren hat nicht geklappt."));
+      this._showToast(t("sorting_did_not_work"));
     }
   }
 
   // Sort dialog for the S key: subtasks of the picked note, else the main notes
   _showSortDialog(parentId) {
     const parent = parentId ? this._ideaById(parentId) : null;
-    const title = parent ? t("↕ Unterpunkte von „{text}“ sortieren", { text: this._escapeHtml(parent.text) }) : t("↕ Hauptnotizen sortieren");
+    const title = parent ? t("sort_the_subtasks_of_text", { text: this._escapeHtml(parent.text) }) : t("sort_the_main_notes");
     this._openDialog(title, (body) => {
       body.innerHTML = `
         <div class="dialog-prio-grid dialog-sort-grid">${this._sortChips()}</div>
-        <div class="dialog-hint">${t("Die Reihenfolge gilt in beiden Karten. ↶ macht es rückgängig.")}</div>
+        <div class="dialog-hint">${t("the_order_applies_to_both_cards_undoes_it")}</div>
       `;
       body.querySelectorAll("[data-sort]").forEach((chip) => {
         chip.addEventListener("click", () => {
@@ -9199,7 +9199,7 @@ class BrainstormMindmapCard extends HTMLElement {
     const area = this.shadowRoot.getElementById("canvasArea");
     if (area) area.classList.add("linking");
     this.shadowRoot.querySelectorAll(".note-cloud").forEach((el) => el.classList.toggle("link-source", el.getAttribute("data-id") === id));
-    this._showToast(t("Ziel-Notiz antippen … (Esc bricht ab)"));
+    this._showToast(t("tap_the_target_note_esc_cancels"));
   }
 
   _cancelLink() {
@@ -9221,7 +9221,7 @@ class BrainstormMindmapCard extends HTMLElement {
       this._pushUndo(from ? from.text : "", () => this._hass.callService("brainstorm", "update_idea", { id: fromId, links: before }));
     } catch (err) {
       console.error("[BrainstormMindmap] Failed to save the links:", err);
-      this._showToast(t("Die Verbindung konnte nicht gespeichert werden."));
+      this._showToast(t("the_link_could_not_be_saved"));
     }
   }
 
@@ -9243,11 +9243,11 @@ class BrainstormMindmapCard extends HTMLElement {
       return;
     }
     if (before.length >= 20) {
-      this._showToast(t("Höchstens 20 Verbindungen pro Notiz."));
+      this._showToast(t("at_most_20_links_per_note"));
       return;
     }
     await this._saveLinks(fromId, [...before, { to: toId }], before);
-    this._showToast(t("Verbunden. Die Linie antippen, um sie zu beschriften."));
+    this._showToast(t("linked_tap_the_line_to_label_it"));
   }
 
   _showLinkDialog(fromId, toId) {
@@ -9256,16 +9256,16 @@ class BrainstormMindmapCard extends HTMLElement {
     if (!from || !to) return;
     const before = (from.links || []).map((link) => ({ ...link }));
     const link = before.find((l) => l.to === toId) || { to: toId };
-    this._openDialog(t("🔗 Verbindung"), (body) => {
+    this._openDialog(t("link_with_icon"), (body) => {
       body.innerHTML = `
         <div class="dialog-label">${this._escapeHtml(from.text)} → ${this._escapeHtml(to.text)}</div>
-        <div class="dialog-label">${t("Beschriftung:")}</div>
-        <input class="dialog-input" id="linkLabel" maxlength="40" placeholder="${t("z. B. gehört zu, braucht, siehe auch")}" value="${this._escapeHtml(link.label || "")}">
-        <label class="dialog-check"><input type="checkbox" id="linkBlocks" ${link.blocks ? "checked" : ""}> ${t("„{from}“ blockiert „{to}“: das Ziel wartet, bis die erste Notiz erledigt ist", { from: this._escapeHtml(from.text), to: this._escapeHtml(to.text) })}</label>
+        <div class="dialog-label">${t("label")}</div>
+        <input class="dialog-input" id="linkLabel" maxlength="40" placeholder="${t("e_g_belongs_to_needs_see_also")}" value="${this._escapeHtml(link.label || "")}">
+        <label class="dialog-check"><input type="checkbox" id="linkBlocks" ${link.blocks ? "checked" : ""}> ${t("from_blocks_to_the_target_waits_until_the", { from: this._escapeHtml(from.text), to: this._escapeHtml(to.text) })}</label>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-danger" id="linkDelete">${t("Verbindung löschen")}</button>
-          <button class="dialog-btn dialog-btn-cancel" id="linkCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="linkSave">${t("Speichern")}</button>
+          <button class="dialog-btn dialog-btn-danger" id="linkDelete">${t("delete_link")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="linkCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="linkSave">${t("save")}</button>
         </div>
       `;
       const input = body.querySelector("#linkLabel");
@@ -9306,16 +9306,16 @@ class BrainstormMindmapCard extends HTMLElement {
       : this._categoryIdeas().filter((i) => i.frame === name);
     if (!members.length) return;
     const existing = [...new Set(this._categoryIdeas().map((i) => i.frame).filter(Boolean))];
-    this._openDialog(ids ? t("▢ Rahmen um {count} Notizen", { count: members.length }) : t("▢ Rahmen bearbeiten"), (body) => {
+    this._openDialog(ids ? t("frame_around_count_notes", { count: members.length }) : t("edit_frame_with_icon"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Name des Rahmens:")}</div>
-        <input class="dialog-input" id="frameName" maxlength="40" list="frameNames" placeholder="${t("z. B. Phase 1, Später, Erdgeschoss")}" value="${this._escapeHtml(name || "")}">
+        <div class="dialog-label">${t("frame_name")}</div>
+        <input class="dialog-input" id="frameName" maxlength="40" list="frameNames" placeholder="${t("e_g_phase_1_later_ground_floor")}" value="${this._escapeHtml(name || "")}">
         <datalist id="frameNames">${existing.map((f) => `<option value="${this._escapeHtml(f)}"></option>`).join("")}</datalist>
-        <div class="dialog-hint">${t("Notizen mit demselben Namen teilen sich einen Rahmen.")}</div>
+        <div class="dialog-hint">${t("notes_with_the_same_name_share_one_frame")}</div>
         <div class="dialog-footer">
-          ${name ? `<button class="dialog-btn dialog-btn-danger" id="frameRemove">${t("Rahmen entfernen")}</button>` : ""}
-          <button class="dialog-btn dialog-btn-cancel" id="frameCancel">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="frameSave">${t("Speichern")}</button>
+          ${name ? `<button class="dialog-btn dialog-btn-danger" id="frameRemove">${t("remove_frame")}</button>` : ""}
+          <button class="dialog-btn dialog-btn-cancel" id="frameCancel">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="frameSave">${t("save")}</button>
         </div>
       `;
       const input = body.querySelector("#frameName");
@@ -9425,7 +9425,7 @@ class BrainstormMindmapCard extends HTMLElement {
         if (this._config.show_last_alexa === true && alexaInfo && alexaInfo.name) {
           lastAlexaWrap.style.display = "inline-flex";
           lastAlexaWrap.innerHTML = `
-            <div class="last-alexa-badge" title="${t("Zuletzt aktive Alexa: {name} (Klicken für Details)", { name: this._escapeHtml(alexaInfo.name) })}">
+            <div class="last-alexa-badge" title="${t("last_active_alexa_name_click_for_details", { name: this._escapeHtml(alexaInfo.name) })}">
               <span class="alexa-badge-icon">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
                   <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
@@ -9461,8 +9461,8 @@ class BrainstormMindmapCard extends HTMLElement {
         colorModeBtn.style.display = this._config.show_color_toggle === true ? "inline-flex" : "none";
         colorModeBtn.innerHTML = this._colorMode === "theme" ? "🎨" : "🌈";
         colorModeBtn.title = this._colorMode === "theme"
-          ? t("Farbmodus: Theme-Farben aktiv (Klicken für Bunt)")
-          : t("Farbmodus: Bunt aktiv (Klicken für Theme-Farben)");
+          ? t("color_mode_theme_colors_on_click_for_multicolor")
+          : t("color_mode_multicolor_on_click_for_theme_colors");
       }
 
       const fullscreenBtn = this.shadowRoot.getElementById("fullscreenToggleBtn");
@@ -9502,7 +9502,7 @@ class BrainstormMindmapCard extends HTMLElement {
         pillsBar.innerHTML = `
           <div class="cat-pill ${this._selectedCategory === "all" ? "active" : ""}" data-cat="all" style="--category-color: var(--primary-color, #a855f7);">
             <ha-icon icon="mdi:layers-outline" style="--mdc-icon-size: 14px; width: 14px; height: 14px; margin-right: 4px; display: inline-flex; align-items: center; vertical-align: middle; color: ${this._selectedCategory === 'all' ? '#ffffff' : 'var(--primary-color, #a855f7)'};"></ha-icon>
-            <span>${t("Alle")} (${activeIdeas.length})</span>
+            <span>${t("all")} (${activeIdeas.length})</span>
           </div>
           ${visibleCategories
             .map((cat) => {
@@ -9546,13 +9546,13 @@ class BrainstormMindmapCard extends HTMLElement {
       const centerIcon = this.shadowRoot.getElementById("centerIcon");
 
       if (centerTitle && centerBadge) {
-        const displayCat = this._selectedCategory === "all" ? t("Alle") : this._selectedCategory;
+        const displayCat = this._selectedCategory === "all" ? t("all") : this._selectedCategory;
         const focusIdea = this._focusIdea();
         const focusText = focusIdea ? String(focusIdea.text || "").replace(/\s+/g, " ").trim() : "";
         centerTitle.textContent = focusIdea ? (focusText.length > 40 ? `${focusText.slice(0, 39)}…` : focusText) : displayCat;
         centerNode.classList.toggle("focused", Boolean(focusIdea));
-        centerNode.title = focusIdea ? t("Eine Ebene zurück (Umschalt+F4)") : "";
-        centerBadge.textContent = `${filteredIdeas.length} ${filteredIdeas.length === 1 ? t("Idee") : t("Ideen")}`;
+        centerNode.title = focusIdea ? t("one_level_up_shift_f4") : "";
+        centerBadge.textContent = `${filteredIdeas.length} ${filteredIdeas.length === 1 ? t("idea") : t("ideas")}`;
 
         // Accent border color matching category
         const catColor = this._selectedCategory === "all"
@@ -9612,18 +9612,18 @@ class BrainstormMindmapCard extends HTMLElement {
         const hiddenCount = folded ? this._descendantIds(idea.id, filteredIdeas).length : 0;
         const cover = this._config.show_images !== false ? coverAttachment(idea) : null;
         const branchToggle = branchTab
-          ? `<button class="tab-link" data-tab="${this._escapeHtml(branchTab.id)}" title="${this._escapeHtml(t("Im eigenen Tab öffnen: {name}", { name: branchTab.name }))}">↗ ${this._escapeHtml(t("{count} Notizen", { count: hiddenCount }))}</button>`
+          ? `<button class="tab-link" data-tab="${this._escapeHtml(branchTab.id)}" title="${this._escapeHtml(t("open_in_its_own_tab_name", { name: branchTab.name }))}">↗ ${this._escapeHtml(t("count_notes", { count: hiddenCount }))}</button>`
           : hasBranch
-          ? `<button class="branch-toggle" data-id="${this._escapeHtml(idea.id)}" title="${folded ? t("Zweig aufklappen") : t("Zweig einklappen")}">${folded ? `+${hiddenCount}` : "−"}</button>`
+          ? `<button class="branch-toggle" data-id="${this._escapeHtml(idea.id)}" title="${folded ? t("unfold_branch") : t("fold_branch")}">${folded ? `+${hiddenCount}` : "−"}</button>`
           : "";
 
         html += `
           <div class="note-cloud ${prioClass}${idea.blocked_by && idea.blocked_by.length ? " is-blocked" : ""}${idea.snoozed_until ? " is-snoozed" : ""}${idea.id === this._linkFrom ? " link-source" : ""} nshape-${shape}${svgShape ? " has-shape" : ""}${idea.id === this._selectedId ? " selected" : ""}${this._multi.has(idea.id) ? " multi-selected" : ""}${idea.id === this._menuId ? " menu-open" : ""}${idea.id === this._expandedId ? " expanded" : ""}" id="cloud_${this._escapeHtml(idea.id)}" data-id="${this._escapeHtml(idea.id)}" data-shape="${shape}" style="--cat-color: ${color};">
             ${svgShape ? '<svg class="node-shape" aria-hidden="true"></svg>' : ""}
             ${branchToggle}
-            ${idea.callout ? `<div class="cloud-callout" title="${t("Callout")}">💬 ${formatText(idea.callout)}</div>` : ""}
+            ${idea.callout ? `<div class="cloud-callout" title="${t("callout")}">💬 ${formatText(idea.callout)}</div>` : ""}
             <div class="cloud-meta">
-              <span class="cat-tag" data-cat="${this._escapeHtml(idea.category)}" title="${t("Kategorie ändern")}">
+              <span class="cat-tag" data-cat="${this._escapeHtml(idea.category)}" title="${t("change_category")}">
                 <ha-icon icon="${this._getCategoryIcon(idea.category)}" style="--mdc-icon-size: 12px; width: 12px; height: 12px; display: inline-flex; align-items: center; vertical-align: middle;"></ha-icon> ${this._escapeHtml(idea.category)}
               </span>
               ${prioBadge}
@@ -9632,7 +9632,7 @@ class BrainstormMindmapCard extends HTMLElement {
               ${timeBadge(idea)}
               ${blockedBadge(idea)}
               ${attachmentBadge(idea)}
-              <span class="cloud-source" title="${t("Quelle")}: ${this._escapeHtml(idea.source || 'Dashboard')}${idea.device ? ` • ${t("Gerät")}: ` + this._escapeHtml(idea.device) : ''}">
+              <span class="cloud-source" title="${t("source")}: ${this._escapeHtml(idea.source || 'Dashboard')}${idea.device ? ` • ${t("device")}: ` + this._escapeHtml(idea.device) : ''}">
                 <span>${sourceBadge}</span>
                 <span>•</span>
                 <span>${timeAgo}</span>
@@ -9643,30 +9643,30 @@ class BrainstormMindmapCard extends HTMLElement {
               const social = `${voteBadge(idea, voting, me)}${reactionBadges(idea, me)}${commentBadge(idea)}`;
               return social ? `<div class="cloud-social">${social}</div>` : "";
             })()}
-            ${cover ? `<div class="cloud-image" data-id="${this._escapeHtml(idea.id)}" data-att="${this._escapeHtml(cover.id)}" title="${t("Bild öffnen")}"><img alt="${this._escapeHtml(cover.name || "")}" draggable="false"></div>` : ""}
+            ${cover ? `<div class="cloud-image" data-id="${this._escapeHtml(idea.id)}" data-att="${this._escapeHtml(cover.id)}" title="${t("open_picture")}"><img alt="${this._escapeHtml(cover.name || "")}" draggable="false"></div>` : ""}
             ${compactNodeInfo(idea, childCount)}
-            <div class="cloud-text" title="${t("Klicken zum Bearbeiten")}">${numbers.has(idea.id) ? `<span class="cloud-number">${numbers.get(idea.id)}</span> ` : ""}${formatText(idea.text)}</div>
-            ${idea.result ? `<div class="cloud-result" title="${t("Ergebnis")}">${formatText(idea.result)}</div>` : ""}
+            <div class="cloud-text" title="${t("click_to_edit")}">${numbers.has(idea.id) ? `<span class="cloud-number">${numbers.get(idea.id)}</span> ` : ""}${formatText(idea.text)}</div>
+            ${idea.result ? `<div class="cloud-result" title="${t("result")}">${formatText(idea.result)}</div>` : ""}
             <div class="cloud-actions">
-              <button class="action-btn done-btn" data-act="done" data-id="${this._escapeHtml(idea.id)}" title="${t("Als erledigt markieren")}">✓</button>
-              <button class="action-btn" data-act="branch" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}" title="${t("Unteridee anlegen")}">🌿</button>
-              <button class="action-btn" data-act="edit" data-id="${this._escapeHtml(idea.id)}" title="${t("Bearbeiten")}">✏️</button>
-              <button class="action-btn more-btn" data-act="menu" data-id="${this._escapeHtml(idea.id)}" title="${t("Aktionen")}" aria-label="${t("Aktionen")}" aria-haspopup="menu" aria-expanded="${idea.id === this._menuId}">⋯</button>
+              <button class="action-btn done-btn" data-act="done" data-id="${this._escapeHtml(idea.id)}" title="${t("mark_as_done")}">✓</button>
+              <button class="action-btn" data-act="branch" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}" title="${t("add_a_subidea")}">🌿</button>
+              <button class="action-btn" data-act="edit" data-id="${this._escapeHtml(idea.id)}" title="${t("edit")}">✏️</button>
+              <button class="action-btn more-btn" data-act="menu" data-id="${this._escapeHtml(idea.id)}" title="${t("actions")}" aria-label="${t("actions")}" aria-haspopup="menu" aria-expanded="${idea.id === this._menuId}">⋯</button>
               <div class="cloud-menu" role="menu">
                 <div class="menu-reactions">${reactionBadges(idea, me, true)}</div>
                 ${this._isPinboard() && this._canEditIdea(idea) ? `<div class="menu-pins">${Object.entries(PIN_COLORS).map(([name, bg]) => `<button class="pin-swatch${((this._pinOf(idea) || {}).color || "yellow") === name ? " active" : ""}" data-pin-color="${name}" style="--pin-bg: ${bg};" title="${this._escapeHtml(this._pinColorName(name))}" aria-label="${this._escapeHtml(this._pinColorName(name))}"></button>`).join("")}</div>` : ""}
-                <button class="action-btn menu-item" role="menuitem" data-act="comments" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>💬</span>${t("Kommentare")}${idea.comment_count ? ` (${idea.comment_count})` : ""}</button>
-                <button class="action-btn menu-item" role="menuitem" data-act="link" data-lvl="pro" data-id="${this._escapeHtml(idea.id)}"><span>🔗</span>${t("Mit einer anderen Notiz verbinden (L)")}</button>
-                ${hasBranch && !branchTab && !this._isPinboard() ? `<button class="action-btn menu-item" role="menuitem" data-act="tab" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>↗</span>${t("In eigenen Tab auslagern")}</button>` : ""}
-                ${hasBranch && !this._isPinboard() ? `<button class="action-btn menu-item" role="menuitem" data-act="own-map" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🗺️</span>${t("Als eigene Map auslagern")}</button>` : ""}
-                ${hasBranch ? `<button class="action-btn menu-item" role="menuitem" data-act="focus" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🎯</span>${t("Nur diesen Zweig zeigen (F4)")}</button>` : ""}
-                ${aiSubtasks ? `<button class="action-btn menu-item" role="menuitem" data-act="suggest" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>✨</span>${t("Unteraufgaben von der KI vorschlagen lassen")}</button>` : ""}
-                ${canSendToBring(idea, bring) ? `<button class="action-btn menu-item" role="menuitem" data-act="bring-send" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🛒</span>${t("An Bring! senden")}</button>` : ""}
-                ${canHandOver(idea, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🏅</span>${t("An ChoreOps übergeben")}</button>` : ""}
-                ${canHandOverProject(idea, activeIdeas, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops-project" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🏅</span>${t("Projekt an ChoreOps übergeben")}</button>` : ""}
-                ${canMakeReward(idea, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops-reward" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🎁</span>${t("Als ChoreOps-Belohnung anlegen")}</button>` : ""}
-                <button class="action-btn menu-item" role="menuitem" data-act="move" data-id="${this._escapeHtml(idea.id)}"><span>📁</span>${t("Kategorie ändern")}</button>
-                <button class="action-btn menu-item del-btn" role="menuitem" data-act="delete" data-id="${this._escapeHtml(idea.id)}"><span>🗑️</span>${t("Löschen")}</button>
+                <button class="action-btn menu-item" role="menuitem" data-act="comments" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>💬</span>${t("open_comments")}${idea.comment_count ? ` (${idea.comment_count})` : ""}</button>
+                <button class="action-btn menu-item" role="menuitem" data-act="link" data-lvl="pro" data-id="${this._escapeHtml(idea.id)}"><span>🔗</span>${t("link_to_another_note_l")}</button>
+                ${hasBranch && !branchTab && !this._isPinboard() ? `<button class="action-btn menu-item" role="menuitem" data-act="tab" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>↗</span>${t("move_to_its_own_tab")}</button>` : ""}
+                ${hasBranch && !this._isPinboard() ? `<button class="action-btn menu-item" role="menuitem" data-act="own-map" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🗺️</span>${t("move_into_its_own_map")}</button>` : ""}
+                ${hasBranch ? `<button class="action-btn menu-item" role="menuitem" data-act="focus" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🎯</span>${t("show_only_this_branch_f4")}</button>` : ""}
+                ${aiSubtasks ? `<button class="action-btn menu-item" role="menuitem" data-act="suggest" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>✨</span>${t("let_the_ai_suggest_subtasks")}</button>` : ""}
+                ${canSendToBring(idea, bring) ? `<button class="action-btn menu-item" role="menuitem" data-act="bring-send" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🛒</span>${t("send_to_bring")}</button>` : ""}
+                ${canHandOver(idea, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🏅</span>${t("hand_over_to_choreops")}</button>` : ""}
+                ${canHandOverProject(idea, activeIdeas, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops-project" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🏅</span>${t("choreops_project_action")}</button>` : ""}
+                ${canMakeReward(idea, choreops) ? `<button class="action-btn menu-item" role="menuitem" data-act="choreops-reward" data-lvl="normal" data-id="${this._escapeHtml(idea.id)}"><span>🎁</span>${t("choreops_reward_action")}</button>` : ""}
+                <button class="action-btn menu-item" role="menuitem" data-act="move" data-id="${this._escapeHtml(idea.id)}"><span>📁</span>${t("change_category")}</button>
+                <button class="action-btn menu-item del-btn" role="menuitem" data-act="delete" data-id="${this._escapeHtml(idea.id)}"><span>🗑️</span>${t("delete")}</button>
               </div>
             </div>
           </div>
@@ -10072,7 +10072,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const cats = new Set(Object.values(previous));
       currentCategory = cats.size === 1 ? [...cats][0] : null;
     }
-    const undoText = ids.length > 1 ? t("{count} Notizen", { count: ids.length }) : noteText;
+    const undoText = ids.length > 1 ? t("count_notes", { count: ids.length }) : noteText;
     // Moves the notes, and undo puts each back into its own category
     const apply = async (newCat) => {
       const moved = [];
@@ -10090,17 +10090,17 @@ class BrainstormMindmapCard extends HTMLElement {
       });
     };
 
-    this._openDialog(t("🏷️ Kategorie auswählen"), (body) => {
+    this._openDialog(t("choose_a_category_with_icon"), (body) => {
       let previewHtml = "";
       if (ids.length > 1) {
-        previewHtml = `<div class="dialog-note-preview">${this._escapeHtml(t("{count} Notizen", { count: ids.length }))}</div>`;
+        previewHtml = `<div class="dialog-note-preview">${this._escapeHtml(t("count_notes", { count: ids.length }))}</div>`;
       } else if (noteText) {
         previewHtml = `<div class="dialog-note-preview">"${this._escapeHtml(noteText)}"</div>`;
       }
 
       body.innerHTML = `
         ${previewHtml}
-        <div class="dialog-label">${t("Kategorie wählen:")}</div>
+        <div class="dialog-label">${t("choose_a_category")}</div>
         <div class="dialog-categories-grid">
           ${categories
             .map((cat) => {
@@ -10117,10 +10117,10 @@ class BrainstormMindmapCard extends HTMLElement {
             })
             .join("")}
         </div>
-        <div class="dialog-label" style="margin-top: 6px;">${t("Oder neue Kategorie anlegen:")}</div>
+        <div class="dialog-label" style="margin-top: 6px;">${t("or_create_a_new_category")}</div>
         <div class="dialog-new-cat-row">
-          <input type="text" class="dialog-input" id="newCatInput" placeholder="${t("Kategoriename...")}" />
-          <button class="dialog-btn dialog-btn-primary" id="addNewCatBtn">${t("➕ Erstellen")}</button>
+          <input type="text" class="dialog-input" id="newCatInput" placeholder="${t("category_name")}" />
+          <button class="dialog-btn dialog-btn-primary" id="addNewCatBtn">${t("create_with_icon")}</button>
         </div>
         <div class="dialog-error" id="newCatError" style="display: none;"></div>
       `;
@@ -10168,11 +10168,11 @@ class BrainstormMindmapCard extends HTMLElement {
       const handleCreateCat = async () => {
         const val = (newCatInput.value || "").trim();
         if (!val) {
-          showCatError(t("⚠️ Bitte gib einen Kategorienamen ein."));
+          showCatError(t("please_enter_a_category_name"));
           return;
         }
         if (categories.some((c) => c.toLowerCase() === val.toLowerCase())) {
-          showCatError(t('⚠️ Die Kategorie "{name}" existiert bereits.', { name: val }));
+          showCatError(t("the_category_name_already_exists", { name: val }));
           return;
         }
         this._closeDialog();
@@ -10208,7 +10208,7 @@ class BrainstormMindmapCard extends HTMLElement {
     let selectedEchos = [...currentEchos];
     const currentShape = NODE_SHAPES.includes(idea.shape) ? idea.shape : "";
     let selectedShape = currentShape;
-    const shapeChoices = [["", t("Automatisch")], ...NODE_SHAPES.map((shape) => [shape, shapeLabel(shape)])];
+    const shapeChoices = [["", t("automatic")], ...NODE_SHAPES.map((shape) => [shape, shapeLabel(shape)])];
     const currentMarkers = ideaMarkers(idea);
     let selectedMarkers = new Set(currentMarkers);
     const hasSubtasks = Boolean(idea.subtasks && idea.subtasks.total);
@@ -10217,44 +10217,44 @@ class BrainstormMindmapCard extends HTMLElement {
     const currentNumbering = NUMBERING.includes(idea.numbering) ? idea.numbering : "";
     let selectedNumbering = currentNumbering;
 
-    this._openDialog(t("✏️ Notiz bearbeiten"), (body) => {
+    this._openDialog(t("edit_note_with_icon"), (body) => {
       body.innerHTML = `
-        <div class="dialog-label">${t("Titel:")}</div>
+        <div class="dialog-label">${t("title")}</div>
         <textarea class="dialog-textarea" id="editTextarea" rows="2">${this._escapeHtml(currentText)}</textarea>
         <div class="dialog-error" id="editTextError" style="display: none;"></div>
-        <div class="dialog-label">${t("Beschreibung:")}</div>
-        <textarea class="dialog-textarea" id="editDescription" rows="4" placeholder="${t("Optional: Details, Links, Notizen …")}">${this._escapeHtml(idea.description || "")}</textarea>
-        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("Anhänge:")}</div>
+        <div class="dialog-label">${t("description")}</div>
+        <textarea class="dialog-textarea" id="editDescription" rows="4" placeholder="${t("optional_details_links_notes")}">${this._escapeHtml(idea.description || "")}</textarea>
+        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("attachments")}</div>
         <div id="editAttachments"></div></div>
         ${rawText && rawText !== currentText ? `<div class="lvl" data-lvl="pro">
-          <div class="dialog-label">${t("Original gesprochen:")}</div>
+          <div class="dialog-label">${t("originally_spoken")}</div>
           <div class="dialog-original-row">
             <span id="editOriginalText" class="dialog-original-text">${this._escapeHtml(rawText)}</span>
-            <button class="dialog-btn dialog-btn-cancel" id="editUseOriginal">${t("Übernehmen")}</button>
+            <button class="dialog-btn dialog-btn-cancel" id="editUseOriginal">${t("use_it")}</button>
           </div></div>
         ` : ""}
 
-        <div class="dialog-label">${t("Priorität:")}</div>
+        <div class="dialog-label">${t("priority")}</div>
         <div class="dialog-prio-grid" id="editPrioGrid">
-          <div class="dialog-prio-chip ${selectedPrio === "low" ? "selected" : ""}" data-prio="low">${t("🟢 Niedrig")}</div>
-          <div class="dialog-prio-chip ${selectedPrio === "medium" ? "selected" : ""}" data-prio="medium">${t("🟡 Mittel")}</div>
-          <div class="dialog-prio-chip ${selectedPrio === "high" ? "selected" : ""}" data-prio="high">${t("🔴 Hoch")}</div>
-          <div class="dialog-prio-chip ${selectedPrio === "urgent" ? "selected" : ""}" data-prio="urgent">${t("🔥 Dringend")}</div>
+          <div class="dialog-prio-chip ${selectedPrio === "low" ? "selected" : ""}" data-prio="low">${t("low")}</div>
+          <div class="dialog-prio-chip ${selectedPrio === "medium" ? "selected" : ""}" data-prio="medium">${t("medium")}</div>
+          <div class="dialog-prio-chip ${selectedPrio === "high" ? "selected" : ""}" data-prio="high">${t("high")}</div>
+          <div class="dialog-prio-chip ${selectedPrio === "urgent" ? "selected" : ""}" data-prio="urgent">${t("urgent")}</div>
         </div>
 
-        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("Marker:")}</div>
+        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("markers")}</div>
         <div class="dialog-prio-grid dialog-marker-grid" id="editMarkerGrid">
           ${MARKERS.map((marker) => `<div class="dialog-prio-chip ${selectedMarkers.has(marker) ? "selected" : ""}" data-marker="${marker}" title="${this._escapeHtml(markerLabel(marker))}">${markerIcon(marker)} ${this._escapeHtml(markerLabel(marker))}</div>`).join("")}
         </div></div>
 
-        <div class="lvl" data-lvl="pro"><div class="dialog-label">${t("Fortschritt:")}</div>
+        <div class="lvl" data-lvl="pro"><div class="dialog-label">${t("progress")}</div>
         ${hasSubtasks
-          ? `<div class="dialog-hint">${t("Kommt aus den Unteraufgaben: {done} von {total} erledigt, {percent} %.", { done: idea.subtasks.done, total: idea.subtasks.total, percent: idea.subtasks.percent })}</div>`
+          ? `<div class="dialog-hint">${t("comes_from_the_subtasks_done_of_total_done", { done: idea.subtasks.done, total: idea.subtasks.total, percent: idea.subtasks.percent })}</div>`
           : `<div class="dialog-prio-grid dialog-progress-grid" id="editProgressGrid">
           ${[0, 25, 50, 75, 100].map((step) => `<div class="dialog-prio-chip ${step === selectedProgress ? "selected" : ""}" data-progress="${step}">${step} %</div>`).join("")}
         </div>`}</div>
 
-        <div class="dialog-label" style="margin-top: 10px;">${t("Kategorie:")}</div>
+        <div class="dialog-label" style="margin-top: 10px;">${t("category_label")}</div>
         <div class="dialog-categories-grid" id="editCatGrid">
           ${categories
             .map((cat) => {
@@ -10270,25 +10270,25 @@ class BrainstormMindmapCard extends HTMLElement {
             .join("")}
         </div>
 
-        <div class="dialog-label">${t("Termin:")}</div>
+        <div class="dialog-label">${t("due")}</div>
         <div class="dialog-due-row">
           <input type="date" class="dialog-input" id="editDueDate" value="${dueValues.date}">
           <input type="time" class="dialog-input" id="editDueTime" value="${dueValues.time}">
-          <button class="dialog-btn dialog-btn-cancel dialog-due-clear" id="editDueClear" title="${t("Termin entfernen")}" aria-label="${t("Termin entfernen")}">✕</button>
+          <button class="dialog-btn dialog-btn-cancel dialog-due-clear" id="editDueClear" title="${t("remove_due_date")}" aria-label="${t("remove_due_date")}">✕</button>
         </div>
-        <div class="dialog-hint">${t("Ohne Uhrzeit erinnert Brainstorm um 9:00.")}</div>
-        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("Wiederholen:")}</div>
-        <select class="dialog-input" id="editRepeat" title="${t("Abgehakt kommt die Notiz mit ihren Unteraufgaben zum nächsten Termin wieder.")}">${repeatOptions(idea.repeat)}</select></div>
+        <div class="dialog-hint">${t("without_a_time_brainstorm_reminds_you_at_9")}</div>
+        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("repeat")}</div>
+        <select class="dialog-input" id="editRepeat" title="${t("when_ticked_off_the_note_comes_back_with")}">${repeatOptions(idea.repeat)}</select></div>
         ${rotationFields(this._hass, idea, "dialog")}
-        <div class="dialog-label">${t("Mein Tag:")}</div>
-        <select class="dialog-input" id="editMyDay" title="${t("Für heute vornehmen: morgens, tagsüber oder abends. Gilt nur heute und kommt ins Briefing.")}">${myDayOptions(idea.my_day)}</select>
+        <div class="dialog-label">${t("my_day")}</div>
+        <select class="dialog-input" id="editMyDay" title="${t("pick_it_for_today_morning_during_the_day")}">${myDayOptions(idea.my_day)}</select>
         ${habitField(idea)}
         ${snoozeField(idea)}
 
         ${echos.length ? `
           <details class="dialog-echo-details" data-lvl="pro">
           <summary class="dialog-echo-summary">
-            <span class="dialog-label">${t("Erinnern auf:")}</span>
+            <span class="dialog-label">${t("remind_on")}</span>
             <span class="dialog-echo-chosen" id="editEchoChosen"></span>
           </summary>
           <div class="dialog-echo-grid" id="editEchoGrid">
@@ -10303,43 +10303,43 @@ class BrainstormMindmapCard extends HTMLElement {
               )
               .join("")}
           </div>
-          <div class="dialog-hint">${t("Ohne Auswahl gelten die Einstellungen der Erinnerungen.")}</div>
+          <div class="dialog-hint">${t("without_a_choice_the_reminder_settings_apply")}</div>
           </details>
         ` : ""}
 
-        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("Übergeordnete Aufgabe:")}</div>
+        <div class="lvl" data-lvl="normal"><div class="dialog-label">${t("parent_task")}</div>
         <select class="dialog-input" id="editParentSelect">${parentOptions(allIdeas, id, currentParentId, idea.category || currentCategory)}</select></div>
 
         ${hasSubtasks ? `<div class="lvl" data-lvl="pro">
-        <div class="dialog-label">${t("Unterpunkte nummerieren:")}</div>
+        <div class="dialog-label">${t("number_the_subtasks")}</div>
         <div class="dialog-prio-grid dialog-numbering-grid" id="editNumberingGrid">
           ${["", ...NUMBERING].map((style) => `<div class="dialog-prio-chip ${style === selectedNumbering ? "selected" : ""}" data-numbering="${style}">${numberingLabel(style)}</div>`).join("")}
         </div>
-        <div class="dialog-label">${t("Unterpunkte sortieren:")}</div>
+        <div class="dialog-label">${t("sort_the_subtasks")}</div>
         <div class="dialog-prio-grid dialog-sort-grid" id="editSortGrid">${this._sortChips()}</div>
-        <div class="dialog-hint">${t("Sortiert sofort, ↶ macht es rückgängig.")}</div>
+        <div class="dialog-hint">${t("sorts_right_away_undoes_it")}</div>
         </div>` : ""}
 
-        <div class="lvl" data-lvl="pro"><div class="dialog-label">${t("Callout:")}</div>
-        <input class="dialog-input" id="editCallout" maxlength="200" placeholder="${t("Optional: kurze Anmerkung in einer Sprechblase")}" value="${this._escapeHtml(idea.callout || "")}">
-        <div class="dialog-label">${t("Rahmen:")}</div>
-        <input class="dialog-input" id="editFrame" maxlength="40" list="editFrameNames" placeholder="${t("Optional: Name eines Rahmens")}" value="${this._escapeHtml(idea.frame || "")}">
+        <div class="lvl" data-lvl="pro"><div class="dialog-label">${t("callout_label")}</div>
+        <input class="dialog-input" id="editCallout" maxlength="200" placeholder="${t("optional_short_remark_in_a_speech_bubble")}" value="${this._escapeHtml(idea.callout || "")}">
+        <div class="dialog-label">${t("frame_label")}</div>
+        <input class="dialog-input" id="editFrame" maxlength="40" list="editFrameNames" placeholder="${t("optional_name_of_a_frame")}" value="${this._escapeHtml(idea.frame || "")}">
         <datalist id="editFrameNames">${[...new Set(((sensor && sensor.attributes.ideas) || []).filter((i) => i.category === (idea.category || currentCategory)).map((i) => i.frame).filter(Boolean))].map((f) => `<option value="${this._escapeHtml(f)}"></option>`).join("")}</datalist>
 
 
-        <div class="dialog-label">${t("Form auf der Mindmap:")}</div>
+        <div class="dialog-label">${t("shape_on_the_mind_map")}</div>
         <div class="dialog-prio-grid dialog-shape-grid" id="editShapeGrid">
           ${shapeChoices
             .map(([value, label]) => `<div class="dialog-prio-chip ${value === selectedShape ? "selected" : ""}" data-shape="${value}">${label}</div>`)
             .join("")}
         </div>
-        <div class="dialog-hint dialog-shape-hint">${t("Automatisch: Sprachnotizen als Sprechblase, sonst die Form der Map.")}</div></div>
+        <div class="dialog-hint dialog-shape-hint">${t("automatic_voice_notes_as_speech_bubbles_otherwise_the")}</div></div>
 
-        <div class="lvl" data-lvl="normal"><button class="dialog-btn dialog-btn-cancel" id="saveTemplateBtn" type="button" style="width: 100%; margin-top: 8px;">${t("📋 Als Vorlage speichern")}</button></div>
+        <div class="lvl" data-lvl="normal"><button class="dialog-btn dialog-btn-cancel" id="saveTemplateBtn" type="button" style="width: 100%; margin-top: 8px;">${t("save_as_template")}</button></div>
 
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="cancelEditBtn">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="saveEditBtn">${t("Speichern")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="cancelEditBtn">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="saveEditBtn">${t("save")}</button>
         </div>
       `;
 
@@ -10412,7 +10412,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const showChosenEchos = () => {
         if (!echoChosen) return;
         const names = echos.filter((echo) => selectedEchos.includes(echo.id)).map((echo) => echo.name);
-        echoChosen.textContent = names.length ? names.join(", ") : t("Wie in den Einstellungen");
+        echoChosen.textContent = names.length ? names.join(", ") : t("as_in_the_settings");
       };
       showChosenEchos();
       body.querySelectorAll("#editEchoGrid .dialog-cat-chip").forEach((chip) => {
@@ -10472,7 +10472,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const handleSave = async () => {
         const newText = (textarea.value || "").trim();
         if (!newText) {
-          showTextError(t("⚠️ Der Text darf nicht leer sein."));
+          showTextError(t("the_text_must_not_be_empty"));
           return;
         }
         if (rotationInvalid(body)) return;
@@ -10571,22 +10571,22 @@ class BrainstormMindmapCard extends HTMLElement {
     if (parent) selectedCat = parent.category;
     let selectedPrio = "medium";
 
-    this._openDialog(parent ? t("🌿 Neue Unteridee") : t("💡 Neue Idee erfassen"), (body) => {
+    this._openDialog(parent ? t("new_subidea") : t("capture_a_new_idea"), (body) => {
       body.innerHTML = `
-        ${parent ? `<div class="dialog-label">${t("Unter: {text}", { text: this._escapeHtml(parent.text) })}</div>` : ""}
-        <div class="dialog-label">${t("Idee / Gedanke:")}</div>
-        <textarea class="dialog-textarea" id="addTextarea" placeholder="${t("Was möchtest du festhalten?...")}" rows="3"></textarea>
+        ${parent ? `<div class="dialog-label">${t("below_text", { text: this._escapeHtml(parent.text) })}</div>` : ""}
+        <div class="dialog-label">${t("idea_thought")}</div>
+        <textarea class="dialog-textarea" id="addTextarea" placeholder="${t("what_do_you_want_to_keep")}" rows="3"></textarea>
         <div class="dialog-error" id="addTextError" style="display: none;"></div>
 
-        <div class="dialog-label">${t("Priorität:")}</div>
+        <div class="dialog-label">${t("priority")}</div>
         <div class="dialog-prio-grid" id="addPrioGrid">
-          <div class="dialog-prio-chip" data-prio="low">${t("🟢 Niedrig")}</div>
-          <div class="dialog-prio-chip selected" data-prio="medium">${t("🟡 Mittel")}</div>
-          <div class="dialog-prio-chip" data-prio="high">${t("🔴 Hoch")}</div>
-          <div class="dialog-prio-chip" data-prio="urgent">${t("🔥 Dringend")}</div>
+          <div class="dialog-prio-chip" data-prio="low">${t("low")}</div>
+          <div class="dialog-prio-chip selected" data-prio="medium">${t("medium")}</div>
+          <div class="dialog-prio-chip" data-prio="high">${t("high")}</div>
+          <div class="dialog-prio-chip" data-prio="urgent">${t("urgent")}</div>
         </div>
 
-        <div class="dialog-label" style="margin-top: 10px;${parent ? " display: none;" : ""}">${t("Kategorie:")}</div>
+        <div class="dialog-label" style="margin-top: 10px;${parent ? " display: none;" : ""}">${t("category_label")}</div>
         <div class="dialog-categories-grid" id="addCatGrid"${parent ? ' style="display: none;"' : ""}>
           ${categories
             .map((cat) => {
@@ -10603,8 +10603,8 @@ class BrainstormMindmapCard extends HTMLElement {
         </div>
 
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="cancelAddBtn">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="saveAddBtn">${t("Hinzufügen")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="cancelAddBtn">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="saveAddBtn">${t("add")}</button>
         </div>
       `;
 
@@ -10658,7 +10658,7 @@ class BrainstormMindmapCard extends HTMLElement {
       const handleAdd = async () => {
         const text = (textarea.value || "").trim();
         if (!text) {
-          showTextError(t("⚠️ Der Text darf nicht leer sein."));
+          showTextError(t("the_text_must_not_be_empty"));
           return;
         }
         this._closeDialog();
@@ -10687,15 +10687,15 @@ class BrainstormMindmapCard extends HTMLElement {
   }
 
   _showDeleteConfirm(id, noteText) {
-    this._openDialog(t("🗑️ Notiz löschen?"), (body) => {
+    this._openDialog(t("delete_note_question"), (body) => {
       body.innerHTML = `
         <div class="dialog-note-preview">"${this._escapeHtml(noteText)}"</div>
         <p style="margin: 8px 0; font-size: 0.88rem; color: var(--secondary-text-color, #64748b);">
-          ${t("Möchtest du diese Notiz wirklich unwiderruflich aus Brainstorm entfernen?")}
+          ${t("do_you_really_want_to_remove_this_note")}
         </p>
         <div class="dialog-footer">
-          <button class="dialog-btn dialog-btn-cancel" id="cancelDelBtn">${t("Abbrechen")}</button>
-          <button class="dialog-btn dialog-btn-primary" id="confirmDelBtn" style="background: var(--error-color, #db4437);">${t("Löschen")}</button>
+          <button class="dialog-btn dialog-btn-cancel" id="cancelDelBtn">${t("cancel")}</button>
+          <button class="dialog-btn dialog-btn-primary" id="confirmDelBtn" style="background: var(--error-color, #db4437);">${t("delete")}</button>
         </div>
       `;
 
@@ -10781,7 +10781,7 @@ for (const [part, names] of Object.entries(MINDMAP_PARTS)) {
             await loadMindmapPart(part);
           } catch (err) {
             console.error(`Brainstorm mind map: part "${part}" did not load`, err);
-            this._showToast(t("Dieser Teil der Karte konnte nicht geladen werden. Bitte lade die Seite neu."));
+            this._showToast(t("this_part_of_the_card_did_not_load"));
             return undefined;
           }
           return this[name](...args);
@@ -10873,7 +10873,7 @@ class BrainstormMindmapCardEditor extends HTMLElement {
     };
 
     return [
-      { value: "all", label: t("🌟 Alle Kategorien (Gesamtübersicht)") },
+      { value: "all", label: t("all_categories_overview") },
       ...categories.map((c) => {
         const icon = icons[c.toLowerCase()] || "🏷️";
         return { value: c, label: `${icon} ${c}` };
@@ -10886,19 +10886,19 @@ class BrainstormMindmapCardEditor extends HTMLElement {
     return [
       {
         name: "title",
-        label: t("Mindmap-Titel"),
+        label: t("mindmap_title"),
         default: "Brainstorm Mindmap",
         selector: { text: {} },
       },
       {
         name: "sensor",
-        label: t("Sensor-Entität"),
+        label: t("sensor_entity"),
         default: "sensor.brainstorm_ideen_ubersicht",
         selector: { entity: { domain: ["sensor"] } },
       },
       {
         name: "level",
-        label: t("Bedienstufe dieser Karte"),
+        label: t("operating_level_of_this_card"),
         default: "auto",
         selector: {
           select: {
@@ -10909,75 +10909,75 @@ class BrainstormMindmapCardEditor extends HTMLElement {
       },
       {
         name: "show_last_alexa",
-        label: t("Zuletzt aktive Alexa (Last Alexa) anzeigen"),
+        label: t("show_last_active_alexa"),
         default: false,
         selector: { boolean: {} },
       },
       {
         name: "last_alexa_entity",
-        label: t("Last Alexa Entität (Echo / Sensor)"),
+        label: t("last_alexa_entity_echo_sensor"),
         default: "sensor.last_alexa",
         selector: { entity: { domain: ["sensor", "media_player"] } },
       },
       {
         name: "color_mode",
-        label: t("Standard-Farbmodus"),
+        label: t("default_color_mode"),
         default: "theme",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "theme", label: t("🎨 Theme-Farben (Dynamisch nach Home Assistant Theme)") },
-              { value: "multicolor", label: t("🌈 Bunt (Multicolor-Kategoriefarben)") },
+              { value: "theme", label: t("theme_colors_follow_the_home_assistant_theme") },
+              { value: "multicolor", label: t("multicolor_category_colors") },
             ],
           },
         },
       },
       {
         name: "layout",
-        label: t("Anordnung der Notizen"),
+        label: t("arrangement_of_the_notes"),
         default: "radial",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "radial", label: t("Rund um die Mitte") },
-              { value: "tree", label: t("Baum nach rechts") },
-              { value: "org", label: t("Organigramm nach unten") },
-              { value: "outline", label: t("Gliederung") },
-              { value: "pin", label: t("Pinnwand mit Haftzetteln") },
-              { value: "kanban", label: t("Kanban nach Status") },
-              { value: "timeline", label: t("Zeitleiste nach Fälligkeit") },
-              { value: "matrix", label: t("Eisenhower-Matrix") },
+              { value: "radial", label: t("around_the_center") },
+              { value: "tree", label: t("tree_to_the_right") },
+              { value: "org", label: t("org_chart_downwards") },
+              { value: "outline", label: t("outline") },
+              { value: "pin", label: t("pinboard_with_sticky_notes") },
+              { value: "kanban", label: t("kanban_by_state") },
+              { value: "timeline", label: t("timeline_by_due_date") },
+              { value: "matrix", label: t("eisenhower_matrix") },
             ],
           },
         },
       },
       {
         name: "map_template",
-        label: t("Vorlage für das Aussehen"),
+        label: t("template_for_the_look"),
         default: "standard",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "standard", label: t("Standard: Karten, Kurven, Kategoriefarben") },
-              { value: "clean", label: t("Klar: Rechtecke, eckige Linien") },
-              { value: "sketch", label: t("Skizze: Kapseln, gestrichelt, Pastell") },
-              { value: "neon", label: t("Neon: dunkel und leuchtend") },
+              { value: "standard", label: t("standard_cards_curves_category_colors") },
+              { value: "clean", label: t("clean_rectangles_angled_lines") },
+              { value: "sketch", label: t("sketch_pills_dashed_pastel") },
+              { value: "neon", label: t("neon_dark_and_glowing") },
             ],
           },
         },
       },
       {
         name: "node_shape",
-        label: t("Form der Notizen"),
+        label: t("shape_of_the_notes"),
         default: "template",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "template", label: t("Wie die Vorlage") },
+              { value: "template", label: t("as_in_the_template") },
               ...NODE_SHAPES.map((shape) => ({ value: shape, label: shapeLabel(shape) })),
             ],
           },
@@ -10985,53 +10985,53 @@ class BrainstormMindmapCardEditor extends HTMLElement {
       },
       {
         name: "voice_bubbles",
-        label: t("Sprachnotizen als Sprechblase zeigen"),
+        label: t("show_voice_notes_as_speech_bubbles"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "line_style",
-        label: t("Linien"),
+        label: t("lines"),
         default: "template",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "template", label: t("Wie die Vorlage") },
-              { value: "curve", label: t("Kurve") },
-              { value: "straight", label: t("Gerade") },
-              { value: "angled", label: t("Eckig") },
-              { value: "dashed", label: t("Gestrichelt") },
+              { value: "template", label: t("as_in_the_template") },
+              { value: "curve", label: t("curve") },
+              { value: "straight", label: t("straight") },
+              { value: "angled", label: t("angled") },
+              { value: "dashed", label: t("dashed") },
             ],
           },
         },
       },
       {
         name: "color_scheme",
-        label: t("Farbschema"),
+        label: t("color_scheme"),
         default: "template",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "template", label: t("Wie die Vorlage") },
-              { value: "category", label: t("Kategoriefarben") },
-              { value: "pastel", label: t("Pastell") },
-              { value: "mono", label: t("Einfarbig") },
-              { value: "neon", label: t("Neon") },
+              { value: "template", label: t("as_in_the_template") },
+              { value: "category", label: t("category_colors") },
+              { value: "pastel", label: t("pastel") },
+              { value: "mono", label: t("single_color") },
+              { value: "neon", label: t("neon") },
             ],
           },
         },
       },
       {
         name: "height",
-        label: t("Höhe der Mindmap (z.B. 600px, 75vh, calc(100vh - 32px))"),
+        label: t("height_of_the_mindmap_for_example_600px_75vh"),
         default: "calc(100vh - 32px)",
         selector: { text: {} },
       },
       {
         name: "default_category",
-        label: t("Standard-Kategorie im Fokus"),
+        label: t("category_in_focus_by_default"),
         default: "all",
         selector: {
           select: {
@@ -11043,118 +11043,118 @@ class BrainstormMindmapCardEditor extends HTMLElement {
       },
       {
         name: "show_bulb_watermark",
-        label: t("Leuchtende Glühbirne im Zentrum als Wasserzeichen anzeigen"),
+        label: t("show_the_glowing_bulb_in_the_center_as"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_grid",
-        label: t("Punktraster im Hintergrund anzeigen"),
+        label: t("show_the_dot_grid_in_the_background"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_logo",
-        label: t("Brainstorm Logo in Toolbar anzeigen"),
+        label: t("show_the_brainstorm_logo_in_the_toolbar"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_toolbar",
-        label: t("Obere Werkzeugleiste (Titel & Filter-Pills) anzeigen"),
+        label: t("show_the_top_toolbar_title_and_filter_pills"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "hide_empty_categories",
-        label: t("Kategorien ohne Notizen (0) ausblenden"),
+        label: t("hide_categories_without_notes_0"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_color_toggle",
-        label: t("Farbmodus-Umschalter (🎨/🌈) in Toolbar anzeigen"),
+        label: t("show_the_color_mode_switch_in_the_toolbar"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_fullscreen_btn",
-        label: t("Vollbild-Schaltfläche (⛶) anzeigen"),
+        label: t("show_the_full_screen_button"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_controls",
-        label: t("Zoom- & Zentrieren-Schaltflächen anzeigen"),
+        label: t("show_the_zoom_and_center_buttons"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_minimap",
-        label: t("Übersicht (Minimap) anzeigen"),
+        label: t("show_the_overview_minimap"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_export_btn",
-        label: t("Schaltfläche zum Speichern als Bild (🖼️) anzeigen"),
+        label: t("show_the_button_to_save_as_a_picture"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_images",
-        label: t("Bilder aus den Anhängen in den Notizen zeigen"),
+        label: t("show_pictures_from_the_attachments_in_the_notes"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_filter",
-        label: t("Suche und Filter (🔍) anzeigen"),
+        label: t("show_search_and_filter"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_tabs",
-        label: t("Gespeicherte Ansichten als Tabs über der Map zeigen"),
+        label: t("show_saved_views_as_tabs_above_the_map"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_tab_counts",
-        label: t("Offene Notizen als Zahl an den Tabs zeigen"),
+        label: t("show_the_number_of_open_notes_on_the"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_choreops",
-        label: t("ChoreOps-Tab zeigen (live, nur zum Ansehen)"),
+        label: t("show_choreops_tab_live_view_only"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "show_bring",
-        label: t("Bring!-Tab zeigen (öffnet die Einkaufslisten)"),
+        label: t("show_bring_tab_opens_the_shopping_lists"),
         default: true,
         selector: { boolean: {} },
       },
       {
         name: "node_detail",
-        label: t("Notizen auf der Map"),
+        label: t("notes_on_the_map"),
         default: "auto",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: t("Automatisch nach Zoom") },
-              { value: "compact", label: t("Kompakt (nur Titel, Tipp klappt auf)") },
-              { value: "normal", label: t("Normal (alle Angaben)") },
+              { value: "auto", label: t("automatic_by_zoom") },
+              { value: "compact", label: t("compact_titles_only_a_tap_opens_one") },
+              { value: "normal", label: t("normal_all_details") },
             ],
           },
         },
       },
       {
         name: "show_add_btn",
-        label: t("Neue Notiz-Schaltfläche (+ Idee) anzeigen"),
+        label: t("show_the_new_note_button_idea"),
         default: true,
         selector: { boolean: {} },
       },
@@ -11231,7 +11231,7 @@ class BrainstormMindmapCardEditor extends HTMLElement {
       <div class="editor-container">
         <div class="editor-header">
           <img src="${BULB_URL}" alt="Brainstorm" onerror="this.style.display='none'" />
-          <span>${t("Brainstorm Mindmap – Visuelle Kartenkonfiguration")}</span>
+          <span>${t("brainstorm_mindmap_visual_card_configuration")}</span>
         </div>
         <div id="formContainer"></div>
       </div>
@@ -11272,46 +11272,46 @@ class BrainstormMindmapCardEditor extends HTMLElement {
     container.innerHTML = `
       <div class="fallback-container">
         <div class="fallback-row">
-          <label class="fallback-label">${t("Mindmap-Titel")}</label>
+          <label class="fallback-label">${t("mindmap_title")}</label>
           <input class="fallback-input" id="fbTitle" type="text" value="${this._escapeHtml(this._config.title || 'Brainstorm Mindmap')}" />
         </div>
         <div class="fallback-row">
-          <label class="fallback-label">${t("Sensor-Entität")}</label>
+          <label class="fallback-label">${t("sensor_entity")}</label>
           <input class="fallback-input" id="fbSensor" type="text" value="${this._config.sensor || 'sensor.brainstorm_ideen_ubersicht'}" />
         </div>
         <div class="fallback-row">
           <label class="fallback-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
             <input type="checkbox" id="fbShowLastAlexa" ${this._config.show_last_alexa ? 'checked' : ''} />
-            <span>${t("Zuletzt aktive Alexa (Last Alexa) anzeigen")}</span>
+            <span>${t("show_last_active_alexa")}</span>
           </label>
         </div>
         <div class="fallback-row">
-          <label class="fallback-label">${t("Last Alexa Entität")}</label>
+          <label class="fallback-label">${t("last_alexa_entity")}</label>
           <input class="fallback-input" id="fbLastAlexaEntity" type="text" value="${this._config.last_alexa_entity || 'sensor.last_alexa'}" />
         </div>
         <div class="fallback-row">
-          <label class="fallback-label">${t("Standard-Kategorie im Fokus")}</label>
+          <label class="fallback-label">${t("category_in_focus_by_default")}</label>
           <select class="fallback-select" id="fbDefaultCat">
             ${this._getCategoryOptions().map(o => `<option value="${this._escapeHtml(o.value)}" ${(this._config.default_category || 'all') === o.value ? 'selected' : ''}>${this._escapeHtml(o.label)}</option>`).join("")}
           </select>
         </div>
         <div class="fallback-row">
-          <label class="fallback-label">${t("Farbmodus")}</label>
+          <label class="fallback-label">${t("color_mode")}</label>
           <select class="fallback-select" id="fbColorMode">
-            <option value="theme" ${(this._config.color_mode || 'theme') === 'theme' ? 'selected' : ''}>${t("🎨 Theme-Farben")}</option>
-            <option value="multicolor" ${this._config.color_mode === 'multicolor' ? 'selected' : ''}>${t("🌈 Bunt (Multicolor)")}</option>
+            <option value="theme" ${(this._config.color_mode || 'theme') === 'theme' ? 'selected' : ''}>${t("theme_colors")}</option>
+            <option value="multicolor" ${this._config.color_mode === 'multicolor' ? 'selected' : ''}>${t("multicolor")}</option>
           </select>
         </div>
         <div class="fallback-row">
           <label class="fallback-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
             <input type="checkbox" id="fbShowLogo" ${this._config.show_logo !== false ? 'checked' : ''} />
-            <span>${t("Brainstorm Logo in Toolbar anzeigen")}</span>
+            <span>${t("show_the_brainstorm_logo_in_the_toolbar")}</span>
           </label>
         </div>
         <div class="fallback-row">
           <label class="fallback-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
             <input type="checkbox" id="fbHideEmpty" ${this._config.hide_empty_categories ? 'checked' : ''} />
-            <span>${t("Kategorien ohne Notizen (0) ausblenden")}</span>
+            <span>${t("hide_categories_without_notes_0")}</span>
           </label>
         </div>
       </div>
@@ -11371,7 +11371,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-mindmap-card")) {
   window.customCards.push({
     type: "brainstorm-mindmap-card",
     name: "Brainstorm Mindmap Card",
-    description: t("Interaktive Mindmap-Darstellung für deine Brainstorm Hub Notizen und Ideen."),
+    description: t("interactive_mindmap_of_your_brainstorm_hub_notes_and"),
     preview: true,
     documentationURL: "https://github.com/nukleuz80/ha_brainstorm",
   });
