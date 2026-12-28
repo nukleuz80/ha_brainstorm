@@ -2028,18 +2028,26 @@ async def test_spoken_abort_with_a_polite_word_answers_cancelled(
 
 
 async def test_disabled_reminder_without_text(
-    hass: HomeAssistant, setup_entry: SetupEntry, hass_client_no_auth: ClientSessionGenerator
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
 ) -> None:
     await async_setup_component(hass, "http", {})
-    entry = await setup_entry(options={"voice_mode": "skill", "reminders_enabled": False})
+    entry = await setup_entry(
+        options={"voice_mode": "skill", "reminders_enabled": False}
+    )
     response = await _post(
-        hass_client_no_auth, entry, {"application_id": SKILL_ID, "action": "remind", "text": ""}
+        hass_client_no_auth,
+        entry,
+        {"application_id": SKILL_ID, "action": "remind", "text": ""},
     )
     assert (await response.json())["speech"] == "Ich habe keinen Text verstanden."
     assert not entry.runtime_data.ideas
 
 
-async def test_whole_category_names(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+async def test_whole_category_names(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
     store = (await _setup_skill(hass, setup_entry)).runtime_data
     await store.async_set_categories(["Haus & Garten", "Garten am See"])
     match = store.alexa_skill._category_from_speech

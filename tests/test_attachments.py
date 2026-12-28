@@ -292,13 +292,19 @@ def test_picker_matches_server() -> None:
     import re
     from custom_components.brainstorm.const import ATTACHMENT_TYPES
 
-    path = Path(__file__).parents[1] / "custom_components/brainstorm/cards/brainstorm-i18n.js"
+    path = (
+        Path(__file__).parents[1]
+        / "custom_components/brainstorm/cards/brainstorm-i18n.js"
+    )
     accept = re.search(r'const ATTACHMENT_ACCEPT = "([^"]+)"', path.read_text())
     assert accept and set(accept[1].split(",")) == set(ATTACHMENT_TYPES)
 
 
 async def test_concurrent_uploads(
-    monkeypatch: pytest.MonkeyPatch, hass: HomeAssistant, setup_entry: SetupEntry, config_in_tmp: Path
+    monkeypatch: pytest.MonkeyPatch,
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    config_in_tmp: Path,
 ) -> None:
     import asyncio
     from homeassistant.exceptions import ServiceValidationError
@@ -315,10 +321,14 @@ async def test_concurrent_uploads(
 
     monkeypatch.setattr(hass, "async_add_executor_job", delayed)
     results = await asyncio.gather(
-        *(store.async_add_attachment(idea_id, name, PNG) for name in ("a.png", "b.png")),
+        *(
+            store.async_add_attachment(idea_id, name, PNG)
+            for name in ("a.png", "b.png")
+        ),
         return_exceptions=True,
     )
     assert len(idea["attachments"]) == 20
     assert sum(isinstance(r, ServiceValidationError) for r in results) == 1
-    assert len(list((config_in_tmp / "brainstorm_attachments" / idea_id).iterdir())) == 1
-
+    assert (
+        len(list((config_in_tmp / "brainstorm_attachments" / idea_id).iterdir())) == 1
+    )

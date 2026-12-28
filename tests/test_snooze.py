@@ -241,7 +241,10 @@ async def test_spoken_repeat_starts_on_return(
     freezer.move_to("2026-12-25 10:00:00+01:00")
     store = (await setup_entry()).runtime_data
     text = "ab März täglich Sport"
-    for idea in (store.preview_idea(text, "voice"), await store.async_add_idea(text, spoken=True)):
+    for idea in (
+        store.preview_idea(text, "voice"),
+        await store.async_add_idea(text, spoken=True),
+    ):
         assert idea["due"].startswith("2027-03-01T09")
         assert idea["repeat"] == "daily"
         assert idea["snoozed_until"] == "2027-03-01"

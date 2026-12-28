@@ -159,14 +159,20 @@ async def test_websocket_returns_the_preview(
     assert entry.runtime_data.ideas == []
 
 
-async def test_speech_preserves_schedule(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+async def test_speech_preserves_schedule(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
     store = (await setup_entry(options={"arrival_enabled": True})).runtime_data
     text = "jeden Montag Sport und dann wenn ich heimkomme an den Müll"
     first, second = (await store.async_split_speech(text, "de"))["tasks"]
     assert first["repeat"] == "weekly"
     assert second["trigger"]["zone"] == "zone.home"
     result = await hass.services.async_call(
-        "brainstorm", "add_from_speech", {"text": text}, blocking=True, return_response=True
+        "brainstorm",
+        "add_from_speech",
+        {"text": text},
+        blocking=True,
+        return_response=True,
     )
     first, second = result["ideas"]
     assert first["repeat"] == "weekly"
