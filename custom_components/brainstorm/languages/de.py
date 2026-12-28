@@ -1218,7 +1218,9 @@ def _has_rough_time(text: str) -> bool:
     )
 
 
-def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
+def parse_due(
+    text: str, now: datetime, repeat_part: str | None = None
+) -> tuple[datetime | None, str]:
     """Find a spoken German date and time, returning it and the remaining text.
 
     Without a date, a time in the past means tomorrow. Without a time, a day
@@ -1360,7 +1362,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             take,
             tonight=tonight,
             tomorrow_night=tomorrow_night,
-            part_name=part_name,
+            part_name=part_name or repeat_part,
         )
         if this_day and due is not None and due <= now:
             # 'diesen Freitag um 8' at 10:00 on that Friday: the next one
@@ -2911,7 +2913,7 @@ _REPEAT_PATTERNS = (
     ),
     RepeatPattern(
         re.compile(
-            r"\b(?:täglich|(?:jeden|an\s+jedem)\s+tag|jeden\s+"
+            r"\b(?:täglich|(?:jeden|an\s+jedem)\s+tag|(?:jeden|jede(?=\s+nacht\b))\s+"
             r"(?P<part>morgen|vormittag|mittag|nachmittag|abend|nacht))\b",
             re.IGNORECASE,
         ),
@@ -2927,24 +2929,13 @@ _REPEAT_PATTERNS = (
         re.compile(r"\b(?:jährlich|jedes\s+jahr)\b", re.IGNORECASE), "yearly"
     ),
 )
-_PART_HOURS = {
-    "morgen": 8,
-    "vormittag": 10,
-    "mittag": 12,
-    "nachmittag": 15,
-    "abend": 19,
-    "nacht": 22,
-}
 
 
 def extract_repeat(
     text: str, now: datetime
 ) -> tuple[str | None, datetime | None, str]:
     """Find "jeden Montag Müll raus": the rule, the first date and the rest."""
-    return extract_repeat_by(
-        text, now, _REPEAT_PATTERNS, parse_due, _PART_HOURS, _RE_SPOKEN_TIME,
-        "um {hour} Uhr",
-    )
+    return extract_repeat_by(text, now, _REPEAT_PATTERNS, parse_due)
 
 
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:

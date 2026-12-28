@@ -43,6 +43,8 @@ def test_repetition_is_found(language, spoken, rule, due, rest):
     [
         ("de", "Milch kaufen"),
         ("de", "jeden Montag"),
+        ("de", "jeden Montag!"),
+        ("en", "every Monday!"),
         ("de", "am Freitag Sport"),
         ("en", "buy milk"),
         ("en", "every Monday"),
@@ -118,3 +120,31 @@ def test_first_weekday_skips_weekend(language: str, spoken: str, rest: str) -> N
     assert get_pack(language).extract_repeat(spoken, friday) == (
         "weekdays", _local(2026, 12, 28, 7), rest
     )
+
+
+@pytest.mark.parametrize(
+    ("language", "spoken", "rule", "due", "rest"),
+    [
+        ("de", "jede Nacht Müll", "daily", _local(2026, 12, 23, 22), "Müll"),
+        ("de", "jeden Abend um acht lesen", "daily", _local(2026, 12, 23, 20), "lesen"),
+        ("de", "jeden Morgen um fünf Sport", "daily", _local(2026, 12, 24, 5), "Sport"),
+        ("en", "every morning at five run", "daily", _local(2026, 12, 24, 5), "run"),
+        ("en", "every evening at 7 am run", "daily", _local(2026, 12, 24, 7), "run"),
+        (
+            "en", "every Monday evening at seven read", "weekly",
+            _local(2026, 12, 28, 19), "read",
+        ),
+        (
+            "en", "every morning at half past eight read", "daily",
+            _local(2026, 12, 24, 8, 30), "read",
+        ),
+        (
+            "en", "every night at midnight sleep", "daily",
+            _local(2026, 12, 24, 0), "sleep",
+        ),
+    ],
+)
+def test_repeat_day_part(
+    language: str, spoken: str, rule: str, due: datetime, rest: str
+) -> None:
+    assert get_pack(language).extract_repeat(spoken, NOW) == (rule, due, rest)

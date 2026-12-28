@@ -553,6 +553,7 @@ def _combine(
     day: date | None,
     take: Callable[[re.Pattern[str]], re.Match[str] | None],
     evening: bool = False,
+    repeat_part: str | None = None,
 ) -> datetime | None:
     """Add the spoken time of day to a date, which may not be known yet."""
     hour: int | None = None
@@ -592,9 +593,9 @@ def _combine(
             meridiem = "pm"
 
     part = take(_RE_DAY_PART)
-    part_name = part.group(1).lower() if part else None
+    part_name = part.group(1).lower() if part else repeat_part
     if part_name:
-        default_hour, afternoon = _DAY_PARTS[part_name]
+        default_hour, afternoon = _DAY_PARTS[part_name.lower()]
         if hour is None:
             hour = default_hour
             meridiem = "known"
@@ -679,7 +680,9 @@ def _is_shortly_time(match: re.Match[str]) -> bool:
     )
 
 
-def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
+def parse_due(
+    text: str, now: datetime, repeat_part: str | None = None
+) -> tuple[datetime | None, str]:
     """Find a spoken English date and time, returning it and the remaining text.
 
     Numeric dates like 3/4 are not read, as countries read them differently. Without
@@ -757,7 +760,7 @@ def parse_due(text: str, now: datetime) -> tuple[datetime | None, str]:
             # last: 'tomorrow' or 'on Monday' said in the same sentence wins
             month_day = int(match.group(1))
             day = next_day_of_month(now.date(), month_day)
-        due = _combine(now, day, take, evening)
+        due = _combine(now, day, take, evening, repeat_part)
         if weekend and due is not None and due <= now:
             # 'on the weekend at 3 pm' on Sunday evening: that weekend is over
             due += timedelta(days=1 if now.weekday() == 5 else 6)
@@ -1596,16 +1599,13 @@ _REPEAT_PATTERNS = (
         "yearly",
     ),
 )
-_PART_HOURS = {"morning": 8, "afternoon": 15, "evening": 19, "night": 22}
 
 
 def extract_repeat(
     text: str, now: datetime
 ) -> tuple[str | None, datetime | None, str]:
     """Find "every Monday gym": the rule, the first date and the rest."""
-    return extract_repeat_by(
-        text, now, _REPEAT_PATTERNS, parse_due, _PART_HOURS, _RE_CLOCK, "at {hour}:00"
-    )
+    return extract_repeat_by(text, now, _REPEAT_PATTERNS, parse_due)
 
 
 def extract_snooze(text: str, now: datetime) -> tuple[date | None, str]:

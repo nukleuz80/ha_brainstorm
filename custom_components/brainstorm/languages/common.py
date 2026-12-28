@@ -198,10 +198,7 @@ def extract_repeat_by(
     text: str,
     now: datetime,
     patterns: tuple[RepeatPattern, ...],
-    parse_due: Callable[[str, datetime], tuple[datetime | None, str]],
-    part_hours: dict[str, int],
-    time_regex: re.Pattern[str],
-    at: str,
+    parse_due: Callable[[str, datetime, str | None], tuple[datetime | None, str]],
 ) -> tuple[str | None, datetime | None, str]:
     """Find "jeden Montag" in a sentence: the rule, the first date and the rest.
 
@@ -217,12 +214,9 @@ def extract_repeat_by(
         groups = match.groupdict()
         keep = (groups.get(pattern.keep) if pattern.keep else "") or ""
         rest = " ".join(f"{text[: match.start()]} {keep} {text[match.end() :]}".split())
-        part = (groups.get("part") or "").lower()
-        if part in part_hours and not time_regex.search(rest):
-            rest = f"{rest} {at.format(hour=part_hours[part])}"
-        due, remaining = parse_due(rest, now)
+        due, remaining = parse_due(rest, now, groups.get("part"))
         remaining = remaining.strip(" ,.")
-        if not remaining:
+        if not any(char.isalnum() for char in remaining):
             return None, None, text
         if due is None:
             due = now.replace(hour=9, minute=0, second=0, microsecond=0)
