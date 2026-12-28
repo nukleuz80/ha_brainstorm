@@ -913,6 +913,8 @@ def _register_services(hass: HomeAssistant) -> None:
             context=call.context,
             due=dt_util.as_local(call.data[ATTR_DUE]) if call.data.get(ATTR_DUE) else None,
             update_due=ATTR_DUE in call.data,
+            assignee=call.data.get(ATTR_ASSIGNEE),
+            update_assignee=ATTR_ASSIGNEE in call.data,
             result=call.data.get(ATTR_RESULT),
             update_result=ATTR_RESULT in call.data,
             description=call.data.get(ATTR_DESCRIPTION),
@@ -946,22 +948,13 @@ def _register_services(hass: HomeAssistant) -> None:
             habit_date=call.data.get("habit_date"),
         )
         if updated is not None and (
-            ATTR_ASSIGNEE in call.data
-            or ATTR_ZONE in call.data
-            or ATTR_ECHOS in call.data
+            ATTR_ZONE in call.data or ATTR_ECHOS in call.data
         ):
             fields: dict[str, Any] = {}
             if ATTR_ECHOS in call.data:
                 fields[ATTR_ECHOS] = call.data[ATTR_ECHOS] or None
-            if ATTR_ASSIGNEE in call.data:
-                fields[ATTR_ASSIGNEE] = call.data[ATTR_ASSIGNEE]
-                state = hass.states.get(call.data[ATTR_ASSIGNEE] or "")
-                if state is not None and state.attributes.get("user_id"):
-                    await store.async_set_idea_shares(
-                        [idea_id], {state.attributes["user_id"]: SHARE_EDIT}, None
-                    )
             if ATTR_ZONE in call.data:
-                person = fields.get(ATTR_ASSIGNEE, updated.get(ATTR_ASSIGNEE))
+                person = updated.get(ATTR_ASSIGNEE)
                 zone = call.data[ATTR_ZONE]
                 fields[ATTR_TRIGGER] = {"zone": zone, "person": person} if zone else None
                 fields[ATTR_REMINDED_AT] = None

@@ -1596,3 +1596,16 @@ async def test_snooze_blocks_time_and_place(hass: HomeAssistant, setup_entry: Se
     await hass.async_block_till_done()
     assert not push and not alexa
     assert all(not idea.get("reminded_at") for idea in store.ideas)
+
+
+async def test_reassign_arrival(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    store = (await setup_entry()).runtime_data
+    idea = await store.async_add_idea(
+        "Post", assignee="person.olaf", trigger={"zone": "zone.home", "person": "person.olaf"}
+    )
+    await store.async_mark_reminded(idea["id"], True)
+    await hass.services.async_call(
+        "brainstorm", "update_idea", {"id": idea["id"], "assignee": "person.frida"}, blocking=True
+    )
+    assert idea["trigger"]["person"] == "person.frida"
+    assert not idea.get("reminded_at") and not idea.get("escalated")

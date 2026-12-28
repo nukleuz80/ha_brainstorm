@@ -2575,6 +2575,8 @@ class BrainstormStore:
         habit: bool | None = None,
         habit_done: bool | None = None,
         habit_date: date | None = None,
+        assignee: str | None = None,
+        update_assignee: bool = False,
     ) -> dict[str, Any] | None:
         """Update an existing idea.
 
@@ -2662,14 +2664,13 @@ class BrainstormStore:
             idea[ATTR_DEVICE] = device.strip() if device else None
         if order is not None:
             idea[ATTR_ORDER] = int(order)
+        if update_assignee:
+            self._assign(idea, assignee)
         if update_due:
             new_due = due.isoformat() if due else None
             if new_due != idea.get(ATTR_DUE):
                 idea[ATTR_DUE] = new_due
-                idea[ATTR_REMINDED_AT] = None
-                idea[ATTR_ESCALATED] = False
-                idea[ATTR_URGENT_SENT] = False
-                idea[ATTR_ALEXA_NATIVE] = False
+                self._reset_reminder(idea)
         if update_result:
             if result and result.strip():
                 idea[ATTR_RESULT] = result.strip()
@@ -2923,9 +2924,18 @@ class BrainstormStore:
         self.hass.async_create_task(self.async_wake_snoozed())
         self._notify_listeners()
 
-    def _assign(self, idea: dict[str, Any], person: str) -> None:
+    @staticmethod
+    def _reset_reminder(idea: dict[str, Any]) -> None:
+        idea[ATTR_REMINDED_AT] = None
+        idea[ATTR_ESCALATED] = False
+        idea[ATTR_URGENT_SENT] = False
+        idea[ATTR_ALEXA_NATIVE] = False
+
+    def _assign(self, idea: dict[str, Any], person: str | None) -> None:
         """Give an idea to a person, who may then see and edit it."""
         previous = idea.get(ATTR_ASSIGNEE)
+        if previous != person:
+            self._reset_reminder(idea)
         idea[ATTR_ASSIGNEE] = person
         trigger = idea.get(ATTR_TRIGGER)
         if isinstance(trigger, dict) and trigger.get("person") in (None, previous):
