@@ -404,6 +404,7 @@ class BrainstormStore:
         self.options = options or {}
         self._store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._ideas: dict[str, dict[str, Any]] = {}
+        self._pending_uploads: dict[str, int] = {}
         # Ideas deleted since the start, so a dashboard can undo the deletion
         self._deleted: dict[str, dict[str, Any]] = {}
         # Device commands the Alexa skill did not store, newest last
@@ -3162,7 +3163,8 @@ class BrainstormStore:
                 },
             )
         attachments = list(idea.get(ATTR_ATTACHMENTS) or [])
-        if len(attachments) >= ATTACHMENT_MAX_COUNT:
+        pending = self._pending_uploads.get(idea_id, 0)
+        if len(attachments) + pending >= ATTACHMENT_MAX_COUNT:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="attachment_too_many",
@@ -3183,6 +3185,7 @@ class BrainstormStore:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
+        self._pending_uploads[idea_id] = pending + 1
         try:
             await self.hass.async_add_executor_job(_write)
         except OSError as err:
@@ -3191,6 +3194,10 @@ class BrainstormStore:
                 translation_key="attachment_write_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+        finally:
+            self._pending_uploads[idea_id] -= 1
+            if not self._pending_uploads[idea_id]:
+                del self._pending_uploads[idea_id]
         # The idea may have changed while the file was written
         idea = self._ideas.get(idea_id)
         if idea is None:
