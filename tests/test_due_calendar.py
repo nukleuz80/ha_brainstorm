@@ -45,6 +45,8 @@ def test_elapsed_time(
         ("de", "am 29.02.2027 um 10 Uhr feiern"),
         ("en", "on February 31 at 1 pm celebrate"),
         ("en", "on 2/29/2027 at 10 am celebrate"),
+        ("de", "heute um 24:01 feiern"),
+        ("en", "tomorrow at 24:59 celebrate"),
     ],
 )
 def test_invalid_due(language: str, spoken: str) -> None:
@@ -66,4 +68,19 @@ def test_leap_day(language: str, spoken: str) -> None:
     rule, due, rest = get_pack(language).extract_repeat(spoken, NOW)
     assert rule == "yearly"
     assert due == datetime(2028, 2, 29, 10, tzinfo=BERLIN)
+    assert rest == spoken.split()[-1]
+
+
+@pytest.mark.parametrize(
+    ("language", "spoken", "day"),
+    [
+        ("de", "heute um 24 Uhr abschließen", 26),
+        ("de", "morgen um 24 Uhr abschließen", 27),
+        ("en", "today at 24:00 lock", 26),
+        ("en", "tomorrow at 24:00 lock", 27),
+    ],
+)
+def test_end_of_day(language: str, spoken: str, day: int) -> None:
+    due, rest = get_pack(language).parse_due(spoken, NOW)
+    assert due == datetime(2026, 12, day, tzinfo=BERLIN)
     assert rest == spoken.split()[-1]

@@ -1512,6 +1512,8 @@ def _combine(
         minute_text = match.group(2) or match.group(5) or match.group(3) or match.group(6)
         if minute_text:
             minute = _number(minute_text)
+    if hour == 24 and minute:
+        raise InvalidDue
     if hour is not None and (hour > 24 or minute > 59):
         return None
 
@@ -1547,7 +1549,10 @@ def _combine(
         return None
     if hour is None:
         return default_due(day, _DEFAULT_DUE_TIME, now)
-    due = datetime.combine(day or now.date(), time(hour % 24, minute), now.tzinfo) + offset
+    if hour == 24:
+        midnight = datetime.combine(day or now.date(), time(), now.tzinfo)
+        return midnight + timedelta(days=1) + offset
+    due = datetime.combine(day or now.date(), time(hour, minute), now.tzinfo) + offset
     if tomorrow_night and name is not None and name.startswith("nacht") and hour % 24 < 6:
         # 'morgen nacht um drei' is the night after tomorrow, like 'heute nacht'
         # is the coming one

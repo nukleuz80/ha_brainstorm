@@ -577,6 +577,8 @@ def _combine(
         meridiem = match.group(4) or match.group(7)
         if meridiem and meridiem.lower() == "o'clock":
             meridiem = None
+    if hour == 24 and minute:
+        raise InvalidDue
     if hour is not None and (hour > 24 or minute > 59):
         return None
 
@@ -614,7 +616,12 @@ def _combine(
         return None
     if day is None:
         return _next_time(now, resolved, minute, offset)
-    return datetime.combine(day, time(resolved % 24, minute), now.tzinfo) + timedelta(minutes=offset)
+    if resolved == 24:
+        day += timedelta(days=1)
+        resolved = 0
+    return datetime.combine(day, time(resolved, minute), now.tzinfo) + timedelta(
+        minutes=offset
+    )
 
 
 _ROUGH_HOUR = rf"(?:(?:half\s+past|quarter\s+(?:to|past))\s+)?({_NUMBER})(?=\b|(?:am|pm)\b)"
