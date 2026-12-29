@@ -218,6 +218,7 @@ from .ai import (
     MAX_BRANCH_LINES,
     MAX_LOOSE_IDEAS,
     MAX_PARENT_CANDIDATES,
+    MAX_SUBTASK_SUGGESTIONS,
     SPEECH_INPUT_MAX_LENGTH,
     AIUnavailableError,
     async_generate_text,
@@ -228,6 +229,7 @@ from .ai import (
     parse_map_outline,
     parse_speech_tasks,
     parse_parent_suggestions,
+    parse_plan,
     parse_subtask_suggestions,
 )
 from .battery_notes import battery_type, needed_batteries
@@ -1124,6 +1126,35 @@ class BrainstormStore:
         """Return whether an AI task entity can suggest subtasks."""
         return bool(self.options.get(CONF_AI_ENTITY))
 
+    def _active_subtask_texts(self, idea: dict[str, Any]) -> list[str]:
+        """Collect the existing steps for the AI."""
+        return [
+            item.get(ATTR_TEXT) or ""
+            for item in self._ideas.values()
+            if item.get(ATTR_PARENT_ID) == idea.get(ATTR_ID)
+            and item.get(ATTR_STATUS) == "active"
+        ]
+
+    async def async_make_plan(
+        self, idea: dict[str, Any], start: date, end: date, language: str | None
+    ) -> list[dict[str, str]]:
+        """Preview dated subtasks without writing any ideas."""
+        children = self._active_subtask_texts(idea)
+        text = idea.get(ATTR_TEXT) or ""
+        instructions = self._pack(language).msg(
+            "plan_prompt",
+            text=text,
+            category=idea.get(ATTR_CATEGORY) or "",
+            existing=", ".join(children) or "–",
+            start=start.isoformat(),
+            end=end.isoformat(),
+            count=min(MAX_SUBTASK_SUGGESTIONS, (end - start).days + 1),
+        )
+        answer = await async_request_text_with_retry(
+            self.hass, self.options[CONF_AI_ENTITY], instructions
+        )
+        return parse_plan(answer, [text, *children], start, end)
+
     async def async_suggest_subtasks(
         self, idea: dict[str, Any], language: str | None = None
     ) -> list[str] | None:
@@ -1136,12 +1167,7 @@ class BrainstormStore:
         if not entity:
             return None
         pack = self._pack(language)
-        children = [
-            item.get(ATTR_TEXT) or ""
-            for item in self._ideas.values()
-            if item.get(ATTR_PARENT_ID) == idea.get(ATTR_ID)
-            and item.get(ATTR_STATUS) == "active"
-        ]
+        children = self._active_subtask_texts(idea)
         instructions = pack.msg(
             "subtasks_prompt",
             text=idea.get(ATTR_TEXT) or "",

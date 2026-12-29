@@ -2530,6 +2530,14 @@ MESSAGES: dict[str, str] = {
         "Wochenrückblick: {count} Einträge sind seit über {days} Tagen offen. "
         "Die ältesten sind: {items}. Kann davon etwas weg?"
     ),
+    "plan_prompt": (
+        "Plane 3 bis {count} kurze, konkrete deutsche Unteraufgaben. Berücksichtige "
+        "Aufwand und Abhängigkeiten. Wähle aufsteigende Fälligkeitstage zwischen "
+        "{start} und {end}, höchstens eine Aufgabe pro Tag. Wiederhole keine "
+        "vorhandenen Aufgaben. Antworte nur mit einer Zeile pro Schritt im Format "
+        "Aufgabe | YYYY-MM-DD.\nAufgabe: {text}\nKategorie: {category}\n"
+        "Vorhandene Unteraufgaben: {existing}"
+    ),
     "subtasks_prompt": (
         "Zerlege diese Aufgabe aus einer Aufgabenliste in drei bis sechs kurze, "
         "konkrete Unteraufgaben in sinnvoller Reihenfolge. Antworte nur mit den "

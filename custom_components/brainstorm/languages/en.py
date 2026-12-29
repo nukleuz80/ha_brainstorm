@@ -1243,6 +1243,13 @@ MESSAGES: dict[str, str] = {
         "Weekly review: {count} entries have been open for more than {days} days. "
         "The oldest are: {items}. Can any of them go?"
     ),
+    "plan_prompt": (
+        "Plan 3 to {count} short, concrete subtasks in English. Consider effort "
+        "and dependencies. Choose increasing due dates between {start} and {end}, "
+        "at most one task per day. Do not repeat existing tasks. Reply only with "
+        "one line per step in the format Task | YYYY-MM-DD.\nTask: {text}\n"
+        "Category: {category}\nExisting subtasks: {existing}"
+    ),
     "subtasks_prompt": (
         "Break this task from a to-do list down into three to six short, concrete "
         "subtasks in a sensible order. Answer only with the subtasks, one per "
