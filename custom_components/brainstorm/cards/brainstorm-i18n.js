@@ -275,6 +275,8 @@ const DICTIONARIES = {
     "Erinnern: heute Abend": "Remind: this evening",
     "Erinnern: morgen früh": "Remind: tomorrow morning",
     "Erinnern: nächste Woche": "Remind: next week",
+    "Bei Ankunft erinnern": "Remind on arrival",
+    "Ohne Ort": "No place",
     "Erinnert an diesem Ort": "Reminds at this place",
     "Erinnerung": "Reminder",
     "Erinnerung entfernen": "Remove reminder",

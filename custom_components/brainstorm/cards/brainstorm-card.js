@@ -1391,14 +1391,29 @@ class BrainstormCard extends HTMLElement {
     list.appendChild(button);
   }
 
+  _placeField(current) {
+    const states = this._hass.states || {};
+    const zones = Object.keys(states).filter((id) => id.startsWith("zone."));
+    // Keep a temporarily missing zone selected when editing other fields.
+    if (current && !zones.includes(current)) zones.push(current);
+    if (!zones.length) return "";
+    const name = (id) => states[id]?.attributes.friendly_name || id;
+    zones.sort((a, b) => name(a).localeCompare(name(b)));
+    return `<label class="action-dialog-label" for="editPlace">${t("Bei Ankunft erinnern")}</label>
+      <select class="action-dialog-input" id="editPlace">
+        <option value="">${t("Ohne Ort")}</option>
+        ${zones.map((id) => `<option value="${this._escapeHtml(id)}"${id === current ? " selected" : ""}>${this._escapeHtml(name(id))}</option>`).join("")}
+      </select>`;
+  }
+
   _formatTargetBadges(item) {
     const name = (entityId) => {
       const state = entityId && this._hass && this._hass.states[entityId];
       return state ? state.attributes.friendly_name || entityId : entityId;
     };
     let badges = "";
-    if (item.trigger && item.trigger.zone) {
-      const place = item.trigger.zone === "zone.home" ? t("Zuhause") : name(item.trigger.zone);
+    for (const zone of new Set([item.place, item.trigger?.zone].filter(Boolean))) {
+      const place = zone === "zone.home" ? t("Zuhause") : name(zone);
       badges += `<span class="due-badge" title="${t("Erinnert an diesem Ort")}">📍 ${this._escapeHtml(place)}</span>`;
     }
     if (item.assignee) {
@@ -1891,6 +1906,7 @@ class BrainstormCard extends HTMLElement {
           <button class="action-dialog-btn action-dialog-btn-cancel action-dialog-due-clear" id="editDueClear" title="${t("Termin entfernen")}" aria-label="${t("Termin entfernen")}">✕</button>
         </div>
         <div class="action-dialog-hint">${t("Ohne Uhrzeit erinnert Brainstorm um 9:00.")}</div>
+        ${this._placeField(idea.place)}
         ${calendarOn ? `<div class="action-dialog-label" style="margin-top: 6px;">${t("Kalender:")}</div>
         <select class="action-dialog-input" id="editCalendar">${calendarOptions(idea.calendar)}</select>` : ""}
         <div class="lvl" data-lvl="normal"><div class="action-dialog-label" style="margin-top: 6px;">${t("Wiederholen:")}</div>
@@ -2140,6 +2156,8 @@ class BrainstormCard extends HTMLElement {
           const newCalendar = readCalendar(calendarSelect.value, idea.calendar);
           if (newCalendar !== undefined) payload.calendar = newCalendar;
         }
+        const place = body.querySelector("#editPlace");
+        if (place && place.value !== (idea.place || "")) payload.place = place.value || null;
         const newRepeat = body.querySelector("#editRepeat").value || "";
         if (newRepeat !== (idea.repeat || "")) {
           payload.repeat = newRepeat;
