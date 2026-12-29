@@ -34,6 +34,7 @@ from .bring import (
 from .const import (
     SENTENCE_TEST_AUTO,
     SENTENCE_TEST_MODES,
+    SERVICE_DAILY_OVERVIEW,
     SERVICE_DONE_BY_TEXT,
     SERVICE_TEST_SENTENCE,
     ATTR_CALENDAR,
@@ -144,6 +145,7 @@ from .mail import MailWatcher
 from .telegram import TelegramWatcher
 from .whatsapp import WhatsAppWatcher
 from . import voice_dialog, voice_done
+from .daily_overview import daily_overview
 from .languages import get_pack
 from .store import BrainstormConfigEntry, BrainstormStore, get_loaded_store
 from .todo_sync import TodoSyncManager
@@ -498,6 +500,13 @@ SERVICE_DELETE_DONE_SCHEMA = vol.Schema(
         vol.Optional("older_than_days", default=0): vol.All(
             vol.Coerce(int), vol.Range(min=0, max=3650)
         ),
+    }
+)
+
+SERVICE_DAILY_OVERVIEW_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_CATEGORY): cv.string,
+        vol.Optional("date", default="today"): vol.In(("today", "tomorrow")),
     }
 )
 
@@ -1382,6 +1391,18 @@ def _register_services(hass: HomeAssistant) -> None:
             )
         return {"success": True, "idea": idea}
 
+    async def handle_daily_overview(call: ServiceCall) -> dict[str, str]:
+        """Return the caller's daily overview as speech."""
+        store = _require_store(hass)
+        speech = daily_overview(
+            store,
+            call.context.user_id or store.voice_user_for(None),
+            get_pack(hass.config.language),
+            call.data.get(ATTR_CATEGORY),
+            call.data["date"],
+        )
+        return {"speech": speech}
+
     async def handle_test_sentence(call: ServiceCall) -> dict[str, Any]:
         """Show what Brainstorm would make of a sentence, storing nothing."""
         store = _require_store(hass)
@@ -1716,6 +1737,14 @@ def _register_services(hass: HomeAssistant) -> None:
         SERVICE_GET_IDEAS,
         handle_get_ideas,
         schema=SERVICE_GET_IDEAS_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DAILY_OVERVIEW,
+        handle_daily_overview,
+        schema=SERVICE_DAILY_OVERVIEW_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
 

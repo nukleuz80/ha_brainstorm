@@ -41,7 +41,7 @@ from .const import (
     SOURCE_WASTE,
     WASTE_DOMAIN,
 )
-from .languages import get_pack
+from .languages import PACKS, get_pack
 from .languages.common import LanguagePack
 
 if TYPE_CHECKING:
@@ -83,6 +83,21 @@ def waste_name(summary: str, pack: LanguagePack) -> str:
     while len(words) > 1 and words[0].casefold().rstrip(":") in pack.waste_prefixes:
         words.pop(0)
     return " ".join(words) or summary.strip()
+
+
+def pickup_name(title: str, key: str) -> str:
+    """Recover the original spelling from a generated task, even across languages."""
+    icon = title.partition(" ")[0]
+    for pack in PACKS.values():
+        prefix, _, suffix = pack.msg("waste_task", icon=icon, name="{name}").partition(
+            "{name}"
+        )
+        if not title.startswith(prefix) or not title.endswith(suffix):
+            continue
+        name = title.removeprefix(prefix).removesuffix(suffix)
+        if slugify(name) == key:
+            return name
+    return key.replace("_", " ").strip()
 
 
 def waste_icon(name: str, pack: LanguagePack) -> str:

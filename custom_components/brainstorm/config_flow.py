@@ -172,6 +172,7 @@ from .const import (
     RULE_ZONE_ENABLED,
     SENTENCE_TEST_AUTO,
     SENTENCE_TEST_MAX_LENGTH,
+    SERVICE_DAILY_OVERVIEW,
     SENTENCE_TEST_DONE,
     SENTENCE_TEST_MODES,
     SHARE_ALL,
@@ -185,6 +186,7 @@ from .brand import brand_strip
 from .choreops import choreops_available
 from .echo_locks import LOCK_DND, LOCK_ECHOS, LOCK_END, LOCK_SLOTS, LOCK_START
 from . import voice_dialog, voice_done
+from .daily_overview import daily_overview
 from .languages import get_pack
 from .local_todo import CHOICE_NEW, CHOICE_NONE, LocalList, async_create_list, local_lists
 from .waste import waste_available, waste_calendars
@@ -2502,7 +2504,12 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                 :SENTENCE_TEST_MAX_LENGTH
             ]
             self._sentence_mode = user_input.get("mode") or SENTENCE_TEST_AUTO
-            if self._sentence and self._sentence_mode == SENTENCE_TEST_DONE:
+            if self._sentence_mode == SERVICE_DAILY_OVERVIEW:
+                # The options flow has no verified speaker identity.
+                self._sentence_result = daily_overview(
+                    await self._async_store(), None, get_pack(self.hass.config.language)
+                )
+            elif self._sentence and self._sentence_mode == SENTENCE_TEST_DONE:
                 store = await self._async_store()
                 self._sentence_result = self._format_done_preview(store)
             elif self._sentence:
@@ -2526,7 +2533,11 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
                         "mode", default=self._sentence_mode
                     ): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=[*SENTENCE_TEST_MODES, SENTENCE_TEST_DONE],
+                            options=[
+                                *SENTENCE_TEST_MODES,
+                                SENTENCE_TEST_DONE,
+                                SERVICE_DAILY_OVERVIEW,
+                            ],
                             translation_key="sentence_test_mode",
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )

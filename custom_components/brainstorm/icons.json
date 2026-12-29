@@ -114,6 +114,9 @@
     "send_reward_to_choreops": {
       "service": "mdi:gift"
     },
+    "daily_overview": {
+      "service": "mdi:calendar-today"
+    },
     "done_by_text": {
       "service": "mdi:check-circle-outline"
     },
