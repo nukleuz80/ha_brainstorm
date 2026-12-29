@@ -1,4 +1,4 @@
-import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.73";
+import { LEVEL_CSS, SOCIAL_CSS, BRING_SEND_CSS, bringBadge, bringSentText, unblockedText, canSendToBring, renderBringSend, canHandOver, canHandOverProject, canMakeReward, choreopsBadge, choreopsRewardBadge, renderChoreHandover, renderChoreProject, renderChoreReward, commentBadge, renderComments, renderTrash, renderSpeech, renderTemplates, saveAsTemplate, needsPersonalData, reactionBadges, voteBadge, addMoreFields, levelLabel, uiLevel, MARKERS, NODE_SHAPES, NUMBERING, numberingLabel, parentOptions, shapeLabel, sortChoices, alexaEchos, habitBadge, habitField, readHabit, snoozeBadge, snoozeField, readSnooze, SNOOZE_CHOICES, snoozeDay, snoozeLabel, parseSnoozeInput, renderHabit, myDayBadge, myDayOptions, myDayRank, repeatBadge, repeatOptions, readRotation, rotationFields, rotationInvalid, wireRotation, emptyFilter, ideaMatches, loadRules, ruleFor, numberLabels, attachmentBadge, blockedBadge, dateLocale, dueFromInputValues, dueInputFormat, dueInputValues, formatDueInput, formatText, ideaMarkers, inProgressBadge, timeBadge, markerBadges, markerIcon, markerLabel, nextProgress, parseDueInput, progressBadge, renderAttachments, setLanguage, shortDate, t, linkedListMark, linkedListOf, linkedListSign, linkedListText, batteriesBringText, batteriesNeeded, calendarBadge, calendarOptions, readCalendar, renderStatistics, MIC_CSS, loadSessionLinks, sendToSession, micAvailable, micTextarea, startDictation, wireMics } from "./brainstorm-i18n.js?v=2.0.0-beta.74";
 
 // Same check as isSample() in brainstorm-onboarding.js, without loading it
 const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
@@ -7,7 +7,7 @@ const hasSampleTag = (idea) => Array.isArray(idea && idea.tags)
 /**
  * Brainstorm Card for Home Assistant
  * Modern, sleek quick capture and idea manager
- * Version 2.0.0-beta.73 - Fixes aus dem Codex-Review (Wiederholung, Zeiten, Store, Karte)
+ * Version 2.0.0-beta.74 - Fixes aus dem Codex-Review (Wiederholung, Zeiten, Store, Karte)
  */
 // The bulb lies next to this file, wherever Home Assistant serves it from
 const BULB_URL = new URL("./brainstorm-bulb.svg", import.meta.url).href;
@@ -6106,6 +6106,7 @@ class BrainstormCard extends HTMLElement {
 
     const scrollTop = previousCategory === this._selectedCategory
       ? this.shadowRoot.getElementById("ideasList")?.scrollTop || 0 : 0;
+    const outerScroll = previousCategory === this._selectedCategory ? this._scrollParents() : [];
     const focusedList = this.shadowRoot.activeElement?.closest(".category-list-toggle")?.dataset.category;
     this.shadowRoot.querySelector(".touch-drag-ghost")?.remove();
     const ideasList = this._renderCategoryTabs(sensorEntity, visibleCategories, counts, activeCount, completedCount);
@@ -6737,11 +6738,26 @@ class BrainstormCard extends HTMLElement {
       }
     }
     ideasList.scrollTop = scrollTop;
+    // The grid list has no height limit, so the page scrolls instead of the list;
+    // rebuilding it would otherwise throw the page back to the top.
+    outerScroll.forEach(({ el, top }) => { if (el.scrollTop !== top) el.scrollTop = top; });
     this._applySelectionMode();
   } catch (err) {
     console.error("Brainstorm card _updateContent error:", err);
   }
 }
+
+  _scrollParents() {
+    const result = [];
+    let node = this;
+    while (node) {
+      if (node.nodeType === 1 && node.scrollTop > 0) result.push({ el: node, top: node.scrollTop });
+      node = node.assignedSlot || node.parentElement || (node.getRootNode && node.getRootNode().host) || null;
+    }
+    const root = document.scrollingElement;
+    if (root && root.scrollTop > 0 && !result.some(({ el }) => el === root)) result.push({ el: root, top: root.scrollTop });
+    return result;
+  }
 
   _shadowRootReady() {
     return this.shadowRoot && this.shadowRoot.getElementById("ideaInput") !== null;
@@ -7241,7 +7257,7 @@ if (!window.customCards.some((c) => c.type === "brainstorm-card")) {
 }
 
 console.info(
-  "%c BRAINSTORM-CARD %c v2.0.0-beta.73 ",
+  "%c BRAINSTORM-CARD %c v2.0.0-beta.74 ",
   "color: #07070e; background: #00f5ff; font-weight: bold; border-radius: 4px 0 0 4px; padding: 2px 4px;",
   "color: #ffffff; background: #9d4edd; font-weight: bold; border-radius: 0 4px 4px 0; padding: 2px 4px;"
 );

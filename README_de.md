@@ -9,7 +9,7 @@
 [![Im Marketplace öffnen](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Integration%20hinzuf%C3%BCgen-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-2.0.0--beta.73-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0--beta.74-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20Selbsteinsch%C3%A4tzung-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ Die letzten Versionen; alle stehen in [CHANGELOG_de.md](CHANGELOG_de.md).
 
 | Version | Datum | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.74`** | 2026-12-29 | **🐛 Liste springt nicht mehr nach oben.** Beim Ändern der Priorität (oder jeder Änderung, die die Liste neu zeichnet) sprang die Seite nach oben; jetzt bleibt die Scrollposition erhalten. |
 | **`v2.0.0-beta.73`** | 2026-12-28 | **🛠️ 24 Fixes aus einem unabhängigen Review.** Werktags-Wiederholungen beginnen nicht mehr am Wochenende, *„jeden Abend um acht“* bleibt abends, ungültige Daten (*31. Februar*) und *24 Uhr* werden richtig behandelt, relative Zeiten stimmen bei der Zeitumstellung, der Monatsend-Tag bleibt bei Wiederholungen. Beim Wiederöffnen einer Serie bleibt eine geänderte Folgerunde erhalten (der Rest geht in den Papierkorb). Zurückgestellte Notizen bleiben still, eine Wiederholung überlebt das Zerlegen eines Satzes und die Duplikatprüfung, *An Session senden* schickt den aktuellen Text an die angezeigte Session, und die Kalendersynchronisierung überschreibt nach einem Reload keine neueren Daten mehr. Der Bilder-Upload bietet nur unterstützte Formate an und meldet Teilerfolge. |
 | **`v2.0.0-beta.72`** | 2026-12-28 | **🗓️ Mehr grobe Datumsangaben.** *„in einem Monat“*, *„in 2 Jahren“*, *„übernächsten Monat“*, *„Ende des nächsten Monats“*, *„Anfang des nächsten Jahres“*, *„Mitte Januar“* und *„Ende Februar“* werden als Datum gelesen. *„Anfang des Jahres“* im Dezember gesagt meint das nächste Jahr statt eines vergangenen Tages. *„diese Nacht“* gilt wie *„heute Nacht“*, und *„morgen Nacht um drei“* nach Mitternacht trifft wieder die richtige Nacht. |
 | **`v2.0.0-beta.71`** | 2026-12-25 | **↕️ Liste sortieren (Merge von v1.31.0).** Die Listenkarte hat ein Menü *Liste sortieren*: Priorität, älteste oder neueste zuerst oder manuell. Unteraufgaben bleiben bei ihrer Hauptaufgabe, die Auswahl merkt sich die Karte, in der Ansicht *Erledigt* ist das Menü ausgeblendet. Von [@mariobrosch](https://github.com/mariobrosch) (#2). |

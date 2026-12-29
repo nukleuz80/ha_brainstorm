@@ -9,7 +9,7 @@
 [![Open in the Marketplace](https://img.shields.io/badge/Marketplace-Open%20Repository-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nukleuz80&repository=ha_brainstorm&category=integration)
 [![Marketplace Default](https://img.shields.io/badge/Marketplace%20(HACS)-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Start Config Flow](https://img.shields.io/badge/Home%20Assistant-Add%20Integration-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainstorm)
-[![Version](https://img.shields.io/badge/version-2.0.0--beta.73-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0--beta.74-blue.svg)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/nukleuz80/ha_brainstorm)](https://github.com/nukleuz80/ha_brainstorm/releases)
 [![Quality Scale](https://img.shields.io/badge/Quality%20Scale-Gold%20self--assessed-FFD700.svg)](https://contributors.home-assistant.io/core/quality-scale/)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-6f42c1.svg)](https://github.com/nukleuz80/ha_brainstorm/wiki)
@@ -270,6 +270,7 @@ The latest versions; every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Status & Highlights |
 | :--- | :--- | :--- |
+| **`v2.0.0-beta.74`** | 2026-12-29 | **🐛 List no longer jumps to the top.** Changing a priority (or any change that redraws the list) kept the page at the top; now your scroll position stays. |
 | **`v2.0.0-beta.73`** | 2026-12-28 | **🛠️ 24 fixes from an independent review.** Weekday repeats no longer start on a weekend; *„jeden Abend um acht“* keeps its evening; invalid dates (*31 February*) and *24 Uhr* are handled; relative times are right across the clock change; the month-end day survives repeats. Reopening a repeating note keeps a changed next round (the rest goes to the trash, not away). Snoozed notes stay quiet, a repeat survives splitting a sentence and the duplicate check, *Send to session* sends the current text to the session shown, and the calendar sync can no longer overwrite newer data after a reload. Image upload offers only supported formats and reports partial success. |
 | **`v2.0.0-beta.72`** | 2026-12-28 | **🗓️ More rough dates (German).** *„in einem Monat“*, *„in 2 Jahren“*, *„übernächsten Monat“*, *„Ende des nächsten Monats“*, *„Anfang des nächsten Jahres“*, *„Mitte Januar“* and *„Ende Februar“* are read as dates. *„Anfang des Jahres“* said in December means the next year, not one already gone. *„diese Nacht“* is read like *„heute Nacht“*, and *„morgen Nacht um drei“* said after midnight is the right night again. |
 | **`v2.0.0-beta.71`** | 2026-12-25 | **↕️ Sort the list (merge of v1.31.0).** The list card has a *Sort list* menu: priority, oldest or newest first, or manual. Subtasks stay with their parent, the choice is remembered per card, the menu is hidden in the *Done* view. By [@mariobrosch](https://github.com/mariobrosch) (#2). |
