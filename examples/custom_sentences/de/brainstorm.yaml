@@ -21,7 +21,13 @@ intents:
           - "was steht in [kategorie] {brainstorm_category} [in brainstorm]"
           - "was habe ich in [kategorie] {brainstorm_category} [notiert]"
           - "was habe ich in [kategorie] {brainstorm_category} auf brainstorm"
-  # Ab 2.0 bringt Brainstorm diese drei Intents selbst mit, ohne intent_script.
+  # Ab 2.0 bringt Brainstorm diese Intents selbst mit, ohne intent_script.
+  BrainstormDailyOverview:
+    data:
+      - sentences:
+          - "was steht heute an"
+          - "was liegt heute an"
+          - "tagesübersicht"
   BrainstormDone:
     data:
       - sentences:

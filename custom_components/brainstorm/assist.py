@@ -16,6 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import intent
 
 from . import voice_dialog, voice_done
+from .daily_overview import daily_overview
 from .languages import get_pack
 
 if TYPE_CHECKING:
@@ -24,7 +25,8 @@ if TYPE_CHECKING:
 INTENT_DONE = "BrainstormDone"
 INTENT_UNDO = "BrainstormUndo"
 INTENT_ANSWER = "BrainstormAnswer"
-INTENTS = (INTENT_DONE, INTENT_UNDO, INTENT_ANSWER)
+INTENT_DAILY_OVERVIEW = "BrainstormDailyOverview"
+INTENTS = (INTENT_DONE, INTENT_UNDO, INTENT_ANSWER, INTENT_DAILY_OVERVIEW)
 
 SLOT_TEXT = "text"
 SLOT_ANSWER = "answer"
@@ -46,7 +48,7 @@ class _BrainstormIntent(intent.IntentHandler):
     """Common ground: the dialog, the language and who is speaking."""
 
     def __init__(self, store: BrainstormStore, dialog: voice_dialog.DoneDialog) -> None:
-        """Keep the store and the dialog shared by all three intents."""
+        """Keep the store and the dialog shared by all intents."""
         self._store = store
         self._dialog = dialog
 
@@ -81,6 +83,20 @@ class _BrainstormIntent(intent.IntentHandler):
         response = intent_obj.create_response()
         response.async_set_speech(reply.text)
         return response
+
+
+class DailyOverviewIntent(_BrainstormIntent):
+    """Read the day for the logged-in user or assigned satellite."""
+
+    intent_type = INTENT_DAILY_OVERVIEW
+    description = "Reads today's Brainstorm tasks and reminders"
+
+    async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
+        """Return a short spoken overview."""
+        speech = daily_overview(
+            self._store, self._user(intent_obj), get_pack(intent_obj.language)
+        )
+        return self._respond(intent_obj, voice_dialog.Reply(speech))
 
 
 class DoneIntent(_BrainstormIntent):
@@ -149,7 +165,7 @@ class AnswerIntent(_BrainstormIntent):
 def async_register_intents(hass: HomeAssistant, store: BrainstormStore) -> None:
     """Register the intents for ticking off by voice."""
     dialog = voice_dialog.DoneDialog(store)
-    for handler in (DoneIntent, UndoIntent, AnswerIntent):
+    for handler in (DoneIntent, UndoIntent, AnswerIntent, DailyOverviewIntent):
         intent.async_register(hass, handler(store, dialog))
 
 

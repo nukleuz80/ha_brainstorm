@@ -47,6 +47,11 @@ def _intents(language: str) -> Intents:
         ("de", "brainstorm zahnarzt erledigt", "BrainstormDone", {"text": "zahnarzt"}),
         ("de", "erledige den müll", "BrainstormDone", {"text": "den müll"}),
         ("de", "rückgängig", "BrainstormUndo", {}),
+        ("de", "was steht heute an", "BrainstormDailyOverview", {}),
+        ("de", "was liegt heute an", "BrainstormDailyOverview", {}),
+        ("de", "tagesübersicht", "BrainstormDailyOverview", {}),
+        ("en", "what's on today", "BrainstormDailyOverview", {}),
+        ("en", "what is on today", "BrainstormDailyOverview", {}),
         ("de", "erledigt", "BrainstormDone", {}),
         ("de", "brainstorm erledigt", "BrainstormDone", {}),
         ("en", "done", "BrainstormDone", {}),
@@ -313,3 +318,26 @@ async def test_two_satellites_keep_their_own_questions(
     # The kitchen still waits for its own answer
     await _say(hass, assist.INTENT_ANSWER, brainstorm_category="Alltag")
     assert store.get_idea(home["id"])["status"] == "completed"
+
+
+async def test_daily_overview_uses_assist_identity(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Assist respects the logged-in user and the satellite's default owner."""
+    entry = await setup_entry(options={"privacy_enabled": True, "privacy_owner": "a"})
+    store = entry.runtime_data
+    assert "Nothing on today" in await _say(hass, assist.INTENT_DAILY_OVERVIEW, "en")
+    await store.async_add_idea("Anna", due=dt_util.now(), owner="a")
+    await store.async_add_idea("Ben", due=dt_util.now(), owner="b")
+    speech = await _say(hass, assist.INTENT_DAILY_OVERVIEW)
+    assert "Anna" in speech and "Ben" not in speech
+    response = await intent.async_handle(
+        hass,
+        "conversation",
+        assist.INTENT_DAILY_OVERVIEW,
+        {},
+        context=Context(user_id="b"),
+        language="en",
+    )
+    speech = response.speech["plain"]["speech"]
+    assert "Ben" in speech and "Anna" not in speech and "Today at" in speech
