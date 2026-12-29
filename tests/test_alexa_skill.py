@@ -11,7 +11,7 @@ from typing import Any
 from unittest.mock import patch
 
 from homeassistant.components import persistent_notification
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DATA_ENTITY_SOURCE
@@ -2054,3 +2054,68 @@ async def test_whole_category_names(
     assert match("Hausaufgaben") is None
     assert match("Zeige Garten am See") == "Garten am See"
     assert match("im Garten") == "Haus & Garten"
+
+
+async def test_daily_overview_from_skill_model(
+    hass: HomeAssistant,
+    setup_entry: SetupEntry,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """A slotless request reaches the assigned Echo user's overview via Lambda."""
+    assert await async_setup_component(hass, "http", {})
+    entry = await setup_entry(
+        options={
+            "voice_mode": "skill",
+            "privacy_enabled": True,
+            "privacy_owner": "default",
+            "voice_owners": {ECHO_NAME: "kitchen"},
+        }
+    )
+    store = entry.runtime_data
+    skill = store.alexa_skill
+    skill._devices[DEVICE_ID] = {"name": ECHO_NAME, "custom": True}
+    await store.async_add_idea("Secret", owner="default", due=dt_util.now())
+    await store.async_add_idea("Lunch", owner="kitchen", due=dt_util.now())
+    for language, samples in (
+        ("de", {"was steht heute an", "was liegt heute an", "tagesübersicht"}),
+        ("en", {"what's on today"}),
+    ):
+        model = json.loads(skill.get_interaction_model(language))
+        intents = model["interactionModel"]["languageModel"]["intents"]
+        overview = next(i for i in intents if i["name"] == "DailyOverviewIntent")
+        assert samples.issubset(overview["samples"])
+        _, (request,) = _run_skill_code(
+            b'{"speech": "OK"}',
+            {
+                "type": "IntentRequest",
+                "locale": language,
+                "intent": {"name": overview["name"], "slots": {}},
+            },
+        )
+        payload = json.loads(request.data)
+        response = await _post(hass_client_no_auth, entry, payload)
+        speech = (await response.json())["speech"]
+        assert "Lunch" in speech and "Secret" not in speech
+        assert ("Heute um" if language == "de" else "Today at") in speech
+        assert payload["action"] == "daily_overview"
+        payload.update(action="intent", text="DailyOverviewIntent")
+        legacy = await _post(hass_client_no_auth, entry, payload)
+        assert (await legacy.json())["speech"] == speech
+    assert len(store.ideas) == 2
+    reminder = {
+        "application_id": SKILL_ID,
+        "device_id": DEVICE_ID,
+        "action": "remind",
+        "text": "morgen um 8 an die Mülltonnen",
+    }
+    await _post(hass_client_no_auth, entry, reminder)
+    result = await hass.services.async_call(
+        "brainstorm",
+        "daily_overview",
+        {"date": "tomorrow"},
+        blocking=True,
+        return_response=True,
+        context=Context(user_id="kitchen"),
+    )
+    assert result["speech"].count("Mülltonnen") == 1
+    assert "8 Uhr" in result["speech"]

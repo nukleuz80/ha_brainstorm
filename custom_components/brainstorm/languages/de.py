@@ -2316,6 +2316,14 @@ INTERACTION_MODEL: dict = {
                     ],
                 },
                 {
+                    "name": "DailyOverviewIntent",
+                    "samples": [
+                        "was steht heute an",
+                        "was liegt heute an",
+                        "tagesübersicht",
+                    ],
+                },
+                {
                     "name": "DoneIntent",
                     "slots": [{"name": "text", "type": "AMAZON.SearchQuery"}],
                     "samples": [

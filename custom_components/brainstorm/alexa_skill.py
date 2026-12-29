@@ -22,6 +22,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import voice_dialog, voice_done
+from .daily_overview import daily_overview
 from .alexa_display import build_directive
 from .const import (
     ATTR_ALEXA_NATIVE,
@@ -72,6 +73,7 @@ EVENT_LAST_CALLED = "alexa_media_last_called_event"
 ACTION_CAPTURE = "capture"
 ACTION_READ = "read"
 ACTION_READ_ALL = "read_all"
+ACTION_DAILY_OVERVIEW = "daily_overview"
 ACTION_SHOW = "show"
 ACTION_DISPLAY_DONE = "display_done"
 ACTION_LAUNCH = "launch"
@@ -91,6 +93,7 @@ ACTIONS = (
     ACTION_CAPTURE,
     ACTION_READ,
     ACTION_READ_ALL,
+    ACTION_DAILY_OVERVIEW,
     ACTION_SHOW,
     ACTION_DISPLAY_DONE,
     ACTION_LAUNCH,
@@ -351,6 +354,8 @@ def lambda_handler(event, context):
     if intent.get("name") == "ShowMapIntent":
         category = slots.get("category", {}).get("value") or ""
         return _call_home_assistant(event, "show", ("mindmap " + category).strip())
+    if intent.get("name") == "DailyOverviewIntent":
+        return _call_home_assistant(event, "daily_overview")
     if intent.get("name") == "ReadAllIdeasIntent":
         return _call_home_assistant(event, "read_all")
     if intent.get("name") == "AMAZON.FallbackIntent":
@@ -1458,6 +1463,9 @@ class AlexaSkill:
         aborted = action in (ACTION_REMIND, ACTION_DONE, ACTION_CAPTURE) and breaks_off(
             text, pack
         )
+        # Older Lambda code forwards new slotless intents by name.
+        if action == ACTION_INTENT and text == "DailyOverviewIntent":
+            action, text = ACTION_DAILY_OVERVIEW, ""
         if buffered or action in (ACTION_DISPLAY_DONE, ACTION_FALLBACK):
             # None of these has a sentence to match against the Alexa history,
             # a sentence kept by the skill is long gone from it
@@ -1527,6 +1535,8 @@ class AlexaSkill:
             if category is not None:
                 return self._read(category, wants_display, voice_user, pack)
             return await self._async_fallback(device_id, echo, pack)
+        if action == ACTION_DAILY_OVERVIEW:
+            return self._speech(daily_overview(self._ideas, voice_user, pack))
         if action == ACTION_INTENT:
             return self._speech(pack.msg("done_okay"))
         if action == ACTION_SNOOZE:
