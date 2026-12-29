@@ -18,6 +18,9 @@
     "add_from_speech": {
       "service": "mdi:account-voice"
     },
+    "make_plan": {
+      "service": "mdi:calendar-check-outline"
+    },
     "add_idea": {
       "service": "mdi:lightbulb-on-outline"
     },

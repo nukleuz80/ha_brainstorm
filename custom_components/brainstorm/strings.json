@@ -987,6 +987,18 @@
     }
   },
   "exceptions": {
+    "ai_not_configured": {
+      "message": "Select an AI task entity first."
+    },
+    "ai_unavailable": {
+      "message": "The AI is unavailable. Try again later."
+    },
+    "ai_failed": {
+      "message": "The AI did not return a usable plan."
+    },
+    "invalid_plan_window": {
+      "message": "Choose at least three days starting tomorrow or later."
+    },
     "not_loaded": {
       "message": "Brainstorm Hub is not loaded. Check the integration under Settings > Devices & services."
     },
@@ -1254,6 +1266,32 @@
         "language": {
           "name": "Language",
           "description": "Language of the text, for example de or en."
+        }
+      }
+    },
+    "make_plan": {
+      "name": "Create plan",
+      "description": "Returns an AI preview of 3 to 8 subtasks with due dates. Nothing is saved.",
+      "fields": {
+        "idea_id": {
+          "name": "Idea ID",
+          "description": "ID of the editable idea."
+        },
+        "start": {
+          "name": "Start",
+          "description": "First day, tomorrow at the earliest."
+        },
+        "end": {
+          "name": "End",
+          "description": "Last day instead of a week count. Allow at least three days."
+        },
+        "weeks": {
+          "name": "Weeks",
+          "description": "Duration in weeks when no end date is set (default 4)."
+        },
+        "language": {
+          "name": "Language",
+          "description": "Language of the plan, e.g. de or en."
         }
       }
     },

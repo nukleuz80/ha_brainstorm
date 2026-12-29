@@ -61,6 +61,28 @@ send_reward_to_choreops:
       selector:
         text:
 
+make_plan:
+  fields:
+    idea_id:
+      required: true
+      selector:
+        text:
+    start:
+      selector:
+        date:
+    end:
+      selector:
+        date:
+    weeks:
+      selector:
+        number:
+          min: 1
+          max: 52
+          mode: box
+    language:
+      selector:
+        text:
+
 add_idea:
   fields:
     text:
