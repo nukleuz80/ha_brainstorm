@@ -90,6 +90,7 @@ from .const import (
     ATTR_TAGS,
     ATTR_TEXT,
     ATTR_TRIGGER,
+    ATTR_PLACE,
     ATTR_ZONE,
     DOMAIN,
     PLATFORMS,
@@ -227,6 +228,7 @@ SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
         vol.Optional(ATTR_PARSE_DUE): cv.boolean,
         vol.Optional(ATTR_VERBATIM): cv.boolean,
         vol.Optional(ATTR_ASSIGNEE): vol.Any(None, cv.entity_id),
+        vol.Optional(ATTR_PLACE): vol.Any(None, "", cv.entity_domain("zone")),
         vol.Optional(ATTR_ZONE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_TRIGGER): {
             vol.Required("zone"): cv.entity_id,
@@ -279,6 +281,7 @@ SERVICE_UPDATE_IDEA_SCHEMA = vol.Schema(
         vol.Optional(ATTR_ORDER): vol.Coerce(int),
         vol.Optional(ATTR_DUE): vol.Any(None, cv.datetime),
         vol.Optional(ATTR_ASSIGNEE): vol.Any(None, cv.entity_id),
+        vol.Optional(ATTR_PLACE): vol.Any(None, "", cv.entity_domain("zone")),
         vol.Optional(ATTR_ZONE): vol.Any(None, cv.entity_id),
         vol.Optional(ATTR_ECHOS): vol.Any(None, cv.entity_ids),
         vol.Optional(ATTR_RESULT): vol.Any(
@@ -776,6 +779,7 @@ def _register_services(hass: HomeAssistant) -> None:
         if due is not None:
             due = dt_util.as_local(due)
         assignee = call.data.get(ATTR_ASSIGNEE)
+        place = call.data.get(ATTR_PLACE) or None
         zone = call.data.get(ATTR_ZONE)
         language = call.data.get(ATTR_LANGUAGE)
         trigger = (
@@ -787,7 +791,8 @@ def _register_services(hass: HomeAssistant) -> None:
             request = build_reminder_request(
                 hass, store.options, text, dt_util.now(), language
             )
-            if request.text and (request.due or request.trigger):
+            if request.text and (request.due or request.trigger or request.place):
+                place = place or request.place
                 due, trigger, text = request.due, request.trigger, request.text
                 assignee = request.assignee or assignee
                 repeat = request.repeat or repeat
@@ -805,6 +810,7 @@ def _register_services(hass: HomeAssistant) -> None:
             due=due,
             assignee=assignee,
             trigger=trigger,
+            place=place,
             owner=call.context.user_id or store.voice_user_for(device),
             language=language,
             spoken=spoken,
@@ -882,6 +888,7 @@ def _register_services(hass: HomeAssistant) -> None:
                     repeat=task.get(ATTR_REPEAT),
                     snoozed=task.get(ATTR_SNOOZED),
                     trigger=task.get(ATTR_TRIGGER),
+                    place=task.get(ATTR_PLACE),
                     owner=call.context.user_id or store.voice_user_for(device),
                     language=language,
                     spoken=False,
@@ -919,6 +926,8 @@ def _register_services(hass: HomeAssistant) -> None:
             update_due=ATTR_DUE in call.data,
             assignee=call.data.get(ATTR_ASSIGNEE),
             update_assignee=ATTR_ASSIGNEE in call.data,
+            place=call.data.get(ATTR_PLACE) or None,
+            update_place=ATTR_PLACE in call.data,
             result=call.data.get(ATTR_RESULT),
             update_result=ATTR_RESULT in call.data,
             description=call.data.get(ATTR_DESCRIPTION),

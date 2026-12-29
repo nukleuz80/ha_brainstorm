@@ -43,6 +43,8 @@ from .const import (
     ATTR_CREATED_BY,
     ATTR_MAP_POS,
     ATTR_OWNER,
+    ATTR_PLACE,
+    ATTR_PLACE_REMINDED_AT,
     ATTR_PIN,
     DRAW_COLORS,
     DRAW_KINDS,
@@ -288,6 +290,7 @@ IMPORT_FIELDS = (
     ATTR_RESULT,
     ATTR_ASSIGNEE,
     ATTR_TRIGGER,
+    ATTR_PLACE,
     ATTR_MAP_POS,
     ATTR_PIN,
     ATTR_CREATED_BY,
@@ -303,6 +306,7 @@ IMPORT_FIELDS = (
 )
 # Fields that belong to this Home Assistant and stay out of a JSON export
 EXPORT_SKIPPED_FIELDS = (
+    ATTR_PLACE_REMINDED_AT,
     # The files themselves are not part of an export
     ATTR_ATTACHMENTS,
     ATTR_IN_PROGRESS,
@@ -707,6 +711,8 @@ class BrainstormStore:
                 "parent_id": idea.get(ATTR_PARENT_ID),
                 "order": idea.get(ATTR_ORDER),
             }
+            if idea.get(ATTR_PLACE):
+                result[ATTR_PLACE] = idea[ATTR_PLACE]
             if note := idea.get(ATTR_BRING_LIST):
                 result[ATTR_BRING_LIST] = note.get("entity")
             if isinstance(sent := idea.get(ATTR_BRING_SENT), dict):
@@ -2206,6 +2212,7 @@ class BrainstormStore:
         verbatim: bool = False,
         description: str | None = None,
         list_named: bool = False,
+        place: str | None = None,
         snoozed: date | str | None = None,
         repeat: str | None = None,
     ) -> dict[str, Any]:
@@ -2312,6 +2319,7 @@ class BrainstormStore:
             and snoozed_until is None
             and due is None
             and trigger is None
+            and not place
             and not description
         ):
             items = self.items_of(clean_text, resolved_cat, pack.code, list_named)
@@ -2324,6 +2332,7 @@ class BrainstormStore:
             and not parent_id
             and snoozed_until is None
             and trigger is None
+            and not place
             and not description
         ):
             # a reminder said again for the same minute is the same note (v1.30.21)
@@ -2374,6 +2383,7 @@ class BrainstormStore:
             ATTR_DUE: due.isoformat() if due else None,
             ATTR_ASSIGNEE: assignee,
             ATTR_TRIGGER: trigger,
+            **({ATTR_PLACE: place} if place else {}),
             ATTR_OWNER: self.owner_for_new_idea(
                 author,
                 resolved_cat,
@@ -2491,6 +2501,7 @@ class BrainstormStore:
                 if idea.get(ATTR_STATUS) == "active"
                 and idea.get(ATTR_CATEGORY) == category
                 and not idea.get(ATTR_PARENT_ID)
+                and not idea.get(ATTR_PLACE)
                 and _twin_key(idea.get(ATTR_TEXT) or "") == wanted
                 and idea.get(ATTR_REPEAT) == repeat
                 and (
@@ -2581,6 +2592,8 @@ class BrainstormStore:
         habit_date: date | None = None,
         assignee: str | None = None,
         update_assignee: bool = False,
+        place: str | None = None,
+        update_place: bool = False,
     ) -> dict[str, Any] | None:
         """Update an existing idea.
 
@@ -2668,6 +2681,12 @@ class BrainstormStore:
             idea[ATTR_DEVICE] = device.strip() if device else None
         if order is not None:
             idea[ATTR_ORDER] = int(order)
+        if update_place and place != idea.get(ATTR_PLACE):
+            idea.pop(ATTR_PLACE_REMINDED_AT, None)
+            if place:
+                idea[ATTR_PLACE] = place
+            else:
+                idea.pop(ATTR_PLACE, None)
         if update_assignee:
             self._assign(idea, assignee)
         if update_due:
@@ -2840,7 +2859,7 @@ class BrainstormStore:
         now_iso = now.isoformat()
         copied = (
             ATTR_TEXT, ATTR_CATEGORY, ATTR_PRIORITY, ATTR_SOURCE, ATTR_DEVICE,
-            ATTR_TAGS, ATTR_ASSIGNEE, ATTR_TRIGGER, ATTR_OWNER, ATTR_DESCRIPTION,
+            ATTR_TAGS, ATTR_ASSIGNEE, ATTR_TRIGGER, ATTR_PLACE, ATTR_OWNER, ATTR_DESCRIPTION,
             ATTR_SHAPE, ATTR_MARKERS, ATTR_FRAME, ATTR_CALLOUT, ATTR_NUMBERING,
             ATTR_MAP_POS, ATTR_PIN, ATTR_ORDER, ATTR_CREATED_BY,
         )
@@ -2957,6 +2976,7 @@ class BrainstormStore:
         previous = idea.get(ATTR_ASSIGNEE)
         if previous != person:
             self._reset_reminder(idea)
+            idea.pop(ATTR_PLACE_REMINDED_AT, None)
         idea[ATTR_ASSIGNEE] = person
         trigger = idea.get(ATTR_TRIGGER)
         if isinstance(trigger, dict) and trigger.get("person") in (None, previous):
@@ -5389,6 +5409,11 @@ class BrainstormStore:
                     idea[ATTR_PIN] = pin
                 else:
                     idea.pop(ATTR_PIN)
+            if ATTR_PLACE in idea and not (
+                isinstance(idea[ATTR_PLACE], str)
+                and re.fullmatch(r"zone\.[a-z0-9_]+", idea[ATTR_PLACE])
+            ):
+                idea.pop(ATTR_PLACE)
             if idea.get(ATTR_TRIGGER) is not None:
                 trigger = idea[ATTR_TRIGGER]
                 if not (

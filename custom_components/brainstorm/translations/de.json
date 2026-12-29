@@ -1313,6 +1313,10 @@
           "name": "Für Person (Optional)",
           "description": "Wer erinnert werden soll."
         },
+        "place": {
+          "name": "Ortsbezogene Erinnerung",
+          "description": "Erinnert beim Betreten der Zone, frühestens nach sechs Stunden erneut."
+        },
         "zone": {
           "name": "An diesem Ort erinnern (Optional)",
           "description": "Erinnert beim Betreten dieser Zone."
@@ -1370,6 +1374,10 @@
         "assignee": {
           "name": "Für Person (Optional)",
           "description": "Wer erinnert werden soll."
+        },
+        "place": {
+          "name": "Ortsbezogene Erinnerung",
+          "description": "Erinnert beim Betreten der Zone, frühestens nach sechs Stunden erneut."
         },
         "zone": {
           "name": "An diesem Ort erinnern (Optional)",

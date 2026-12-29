@@ -12,7 +12,11 @@ from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import entity_sources
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import (
+    async_track_state_added_domain,
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util, slugify
 
@@ -28,6 +32,8 @@ from .const import (
     ATTR_ECHOS,
     ATTR_ESCALATED,
     ATTR_ID,
+    ATTR_PLACE,
+    ATTR_PLACE_REMINDED_AT,
     ATTR_PRIORITY,
     ATTR_REMINDED_AT,
     ATTR_STATUS,
@@ -178,6 +184,7 @@ class ReminderRequest:
     # "jeden Montag": how the reminder comes back, one of REPEAT_RULES
     repeat: str | None = None
     snoozed: str | None = None
+    place: str | None = None
 
 
 def _names_of(hass: HomeAssistant, domain: str) -> dict[str, str]:
@@ -324,6 +331,9 @@ class ReminderManager:
         self._last_lists: dict[str, str] = {}
         self._last_list_zones: dict[str, str] = {}
         self._unsubs: list[CALLBACK_TYPE] = []
+        self._place_targets: dict[str, set[str]] = {}
+        self._remove_people: CALLBACK_TYPE | None = None
+        self._remove_added: CALLBACK_TYPE | None = None
 
     @property
     def enabled(self) -> bool:
@@ -367,6 +377,8 @@ class ReminderManager:
             ),
             self.hass.bus.async_listen(EVENT_IDEA_UNBLOCKED, self._async_handle_unblocked),
         ]
+        self._unsubs.append(self._ideas.register_listener(self._refresh_places))
+        self._refresh_places()
         if self._uses_places:
             self._unsubs.append(
                 self.hass.bus.async_listen(
@@ -379,6 +391,13 @@ class ReminderManager:
     @callback
     def async_stop(self) -> None:
         """Stop watching for due ideas."""
+        self._place_targets.clear()
+        if self._remove_people:
+            self._remove_people()
+            self._remove_people = None
+        if self._remove_added:
+            self._remove_added()
+            self._remove_added = None
         while self._unsubs:
             self._unsubs.pop()()
 
@@ -727,6 +746,87 @@ class ReminderManager:
                 datetime.combine(tomorrow, TOMORROW_TIME, dt_util.DEFAULT_TIME_ZONE),
             )
 
+    @callback
+    def _refresh_places(self, *_: Any) -> None:
+        """Watch only people with active place reminders, including late arrivals."""
+        today = dt_util.now().date()
+        targets: dict[str, set[str]] = {}
+        owners: dict[str, set[str]] = {}
+        for idea in self._ideas.ideas:
+            if (
+                not idea.get(ATTR_PLACE)
+                or idea.get(ATTR_STATUS) != "active"
+                or is_snoozed(idea, today)
+            ):
+                continue
+            if person := idea.get(ATTR_ASSIGNEE):
+                if person.startswith("person."):
+                    targets.setdefault(person, set()).add(idea[ATTR_ID])
+            elif owner := self._ideas.owner_of(idea):
+                owners.setdefault(owner, set()).add(idea[ATTR_ID])
+
+        if owners:
+            for state in self.hass.states.async_all("person"):
+                if ids := owners.get(state.attributes.get("user_id")):
+                    targets.setdefault(state.entity_id, set()).update(ids)
+            if not self._remove_added:
+                self._remove_added = async_track_state_added_domain(
+                    self.hass, "person", self._refresh_places
+                )
+        elif self._remove_added:
+            self._remove_added()
+            self._remove_added = None
+
+        changed = targets.keys() != self._place_targets.keys()
+        self._place_targets = targets
+        if changed:
+            if self._remove_people:
+                self._remove_people()
+                self._remove_people = None
+            if targets:
+                self._remove_people = async_track_state_change_event(
+                    self.hass, list(targets), self._async_place_arrival
+                )
+
+    async def _async_place_arrival(self, event: Event) -> None:
+        """Deliver once per entry, reserving the cooldown before sending."""
+        new = event.data.get("new_state")
+        old = event.data.get("old_state")
+        if not new or not old or old.state == new.state:
+            return
+        if old.state in ("unknown", "unavailable") or new.state in (
+            "unknown", "unavailable", "not_home"
+        ):
+            return
+        zone = self._zone_of_state(new.state)
+        if not zone:
+            return
+        now = dt_util.now()
+        for idea_id in self._place_targets.get(new.entity_id, set()):
+            idea = self._ideas.get_idea(idea_id)
+            if (
+                not idea
+                or idea.get(ATTR_PLACE) != zone
+                or idea.get(ATTR_STATUS) != "active"
+                or is_snoozed(idea, now.date())
+            ):
+                continue
+            if person := idea.get(ATTR_ASSIGNEE):
+                if person != new.entity_id:
+                    continue
+            elif new.attributes.get("user_id") != self._ideas.owner_of(idea):
+                continue
+            last = dt_util.parse_datetime(idea.get(ATTR_PLACE_REMINDED_AT) or "")
+            if last and dt_util.as_utc(now) - dt_util.as_utc(last) < timedelta(hours=6):
+                continue
+            await self._ideas.async_mark_fields(
+                idea_id, {ATTR_PLACE_REMINDED_AT: now.isoformat()}
+            )
+            self._fire_due_event(idea)
+            if zone == ZONE_HOME and not self._is_quiet(now):
+                await self._async_speak_reminder(idea)
+            await self._async_notify_idea(idea)
+
     def _zone_of_state(self, state_value: str | None) -> str | None:
         """Return the zone a person's state stands for."""
         if state_value == "home":
@@ -762,6 +862,7 @@ class ReminderManager:
                 idea.get("status") != "active"
                 or is_snoozed(idea, now.date())
                 or not trigger
+                or idea.get(ATTR_PLACE) == zone
                 or idea.get(ATTR_REMINDED_AT)
                 or trigger.get("zone") != zone
                 or trigger.get("person") not in (None, person)
