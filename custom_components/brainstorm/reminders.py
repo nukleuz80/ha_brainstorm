@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from datetime import date, datetime, time, timedelta
 import logging
 import re
@@ -222,6 +223,45 @@ def find_mentions(hass: HomeAssistant, text: str) -> list[str]:
     return found
 
 
+def extract_place(
+    hass: HomeAssistant, pack: LanguagePack, text: str, *, reminder: bool = False
+) -> tuple[str | None, str]:
+    """Resolve an arrival clause or the trailing place of a reminder."""
+    words = pack.reminder_words
+    command = re.search(words.place_command, text, re.IGNORECASE)
+    match = re.search(words.place_clause, text, re.IGNORECASE)
+    if not match and (command or reminder):
+        match = re.search(
+            rf"\b{words.place_lead}\s+(?P<name>[^,!?]+?)\s*[.!?]?$",
+            text,
+            re.IGNORECASE,
+        )
+    if not match:
+        return None, text
+    content = f"{text[:match.start()]} {text[match.end():]}"
+    title = pack.strip_reminder_words(
+        re.sub(words.place_command, "", content, flags=re.IGNORECASE)
+    )
+    wanted = slugify(match["name"].strip(" ."))
+    if not title or not wanted:
+        return None, text
+
+    # Short names need an exact match. Never guess between similar zones.
+    scores = []
+    for zone in hass.states.async_all("zone"):
+        name = slugify(zone.name)
+        if name == wanted:
+            scores.append((1.0, zone.entity_id))
+        elif min(len(name), len(wanted)) >= 4:
+            scores.append((SequenceMatcher(None, wanted, name).ratio(), zone.entity_id))
+    scores.sort(reverse=True)
+    if not scores or scores[0][0] < 0.84:
+        return None, text
+    if len(scores) > 1 and scores[0][0] - scores[1][0] < 0.05:
+        return None, text
+    return scores[0][1], title
+
+
 def build_reminder_request(
     hass: HomeAssistant,
     options: dict[str, Any],
@@ -275,7 +315,14 @@ def build_reminder_request(
             trigger = {"zone": ZONE_HOME, "person": person_for(match.group(1))}
             remaining = f"{remaining[: match.start()]} {remaining[match.end() :]}"
 
-    if due is None and trigger is None and options.get(CONF_PLACES_ENABLED):
+    # Preserve the older one-shot arrival syntax unless the sentence includes
+    # an explicit "remind me" command.
+    if (
+        due is None
+        and trigger is None
+        and options.get(CONF_PLACES_ENABLED)
+        and not re.search(words.place_command, remaining, re.IGNORECASE)
+    ):
         zones = {
             name: entity
             for name, entity in _names_of(hass, "zone").items()
@@ -303,6 +350,10 @@ def build_reminder_request(
             if match:
                 remaining = f"{remaining[: match.start()]} {remaining[match.end() :]}"
 
+    if due is None and trigger is None:
+        zone, title = extract_place(hass, pack, remaining, reminder=True)
+        if zone:
+            return ReminderRequest(title, assignee=assignee, place=zone)
     return ReminderRequest(
         pack.strip_reminder_words(remaining), due, trigger, assignee, repeat, snoozed
     )

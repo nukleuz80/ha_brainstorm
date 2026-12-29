@@ -125,6 +125,7 @@ test("speech preview submits recurrence and arrival details", async () => {
   const tasks = [
     {text: "Sport", repeat: "weekly", due: "2027-03-01T09:00:00"},
     {text: "Post", trigger: {person: "person.anna", zone: "zone.home"}},
+    {text: "Milch", place: "zone.shop"},
   ];
   const rows = tasks.map((task, index) => {
     const field = controls();
@@ -142,6 +143,7 @@ test("speech preview submits recurrence and arrival details", async () => {
   await control("#bsSpeechCreate").click();
   assert.equal(calls[0].repeat, "weekly");
   assert.deepEqual(calls[1].trigger, tasks[1].trigger);
+  assert.equal(calls[2].place, "zone.shop");
 });
 
 test("partial upload shows both the saved file and the error", async () => {

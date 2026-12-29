@@ -1703,6 +1703,11 @@ PACK = LanguagePack(
     format_due=format_due,
     count_entries=count_entries,
     reminder_words=ReminderWords(
+        place_command=r"\b(?:please\s+)?remind\s+me\b",
+        place_clause=(
+            r"\b(?:when|once)\s+i(?:\s+am|['’]m|\s+arrive|\s+get)\s+"
+            r"(?:at|in|to)(?:\s+the)?\s+(?P<name>[^,!?]+)"
+        ),
         me=("i",),
         others=("she", "he", "they"),
         when=r"(?:when|once|as\s+soon\s+as)",

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-import pytest
 from pytest_homeassistant_custom_component.common import async_mock_service
-import voluptuous as vol
+
+from custom_components.brainstorm.reminders import build_reminder_request
 
 from .conftest import SetupEntry
 
@@ -123,3 +125,74 @@ async def test_place_assignment_and_visibility(
     assert len(push) == 1
     await store.async_update_idea(idea["id"], status="completed")
     assert not store.reminders._remove_people
+
+
+@pytest.mark.parametrize(
+    ("language", "text", "zone", "title"),
+    [
+        ("de", "erinnere mich an Milch beim Supermarkt", "Supermarkt", "Milch"),
+        (
+            "de",
+            "Milch erinnere mich, wenn ich beim Supermarkt bin",
+            "Supermarkt",
+            "Milch",
+        ),
+        ("de", "wenn ich im Büro bin an Post", "Büro", "Post"),
+        ("de", "Post wenn ich im Buro bin", "Büro", "Post"),
+        ("de", "Milch beim Supermakt", "Supermarkt", "Milch"),
+        ("en", "remind me about milk at the supermarket", "Supermarket", "milk"),
+        ("en", "mail when I'm at the office", "Office", "mail"),
+        ("en", "when I am at the office, remind me to call", "Office", "call"),
+    ],
+)
+async def test_place_phrases(
+    hass: HomeAssistant, language: str, text: str, zone: str, title: str
+) -> None:
+    """A spoken zone must resolve before removing reminder words."""
+    hass.states.async_set("zone.target", "0", {"friendly_name": zone})
+    request = build_reminder_request(hass, {}, text, dt_util.now(), language)
+    assert request.place == "zone.target"
+    assert request.text == title
+    assert request.trigger is None
+
+
+async def test_spoken_place_capture(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """Recognize place requests in regular speech and the reminder action."""
+    entry = await setup_entry()
+    store = entry.runtime_data
+    hass.states.async_set("zone.shop", "0", {"friendly_name": "Supermarkt"})
+    text = "Milch erinnere mich, wenn ich beim Supermarkt bin"
+    request = build_reminder_request(
+        hass, {"places_enabled": True}, text, dt_util.now(), "de"
+    )
+    assert request.place == "zone.shop"
+    assert request.trigger is None
+    assert store.preview_idea(text, "voice", "de")["zone"] == "zone.shop"
+    split = await store.async_split_speech(text, "de")
+    assert split["tasks"][0]["place"] == "zone.shop"
+    idea = await store.async_add_idea(text, source="alexa_skill", language="de")
+    assert idea["text"] == "Milch"
+    assert idea["place"] == "zone.shop"
+    response = await hass.services.async_call(
+        "brainstorm",
+        "add_idea",
+        {
+            "text": "erinnere mich an Milch beim Supermarkt",
+            "parse_due": True,
+            "language": "de",
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert response["idea"]["place"] == "zone.shop"
+    assert response["idea"]["text"] == "Milch"
+    for phrase in ("Milch beim Supermarkt", "Milch wenn ich im Garten bin"):
+        note = await store.async_add_idea(phrase, spoken=True, language="de")
+        assert not note.get("place")
+        assert phrase.split()[-2] in note["text"]
+    hass.states.async_set("zone.other", "0", {"friendly_name": "Supermarkt"})
+    note = await store.async_add_idea(text, spoken=True, language="de")
+    assert not note.get("place")
+    assert "Supermarkt" in note["text"]

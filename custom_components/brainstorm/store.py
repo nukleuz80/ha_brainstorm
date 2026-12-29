@@ -1245,6 +1245,7 @@ class BrainstormStore:
                     ATTR_ASSIGNEE: request.assignee,
                     **({ATTR_SNOOZED: request.snoozed} if request.snoozed else {}),
                     **({ATTR_REPEAT: request.repeat} if request.repeat else {}),
+                    **({ATTR_PLACE: request.place} if request.place else {}),
                     **({ATTR_TRIGGER: request.trigger} if request.trigger else {}),
                 }
             )
@@ -1266,7 +1267,7 @@ class BrainstormStore:
             is_device_command,
             names_shopping_list,
         )
-        from .reminders import build_reminder_request
+        from .reminders import build_reminder_request, extract_place
 
         pack = self._pack(language)
         original = " ".join((text or "").split())[:SENTENCE_TEST_MAX_LENGTH]
@@ -1294,6 +1295,7 @@ class BrainstormStore:
         )
         due: datetime | None = None
         trigger: dict[str, str | None] | None = None
+        place: str | None = None
         assignee: str | None = None
         snoozed: str | None = None
         repeat: str | None = None
@@ -1306,6 +1308,7 @@ class BrainstormStore:
                 self.hass, self.options, REMINDER_START.sub("", work), now, pack.code
             )
             due, trigger, assignee = request.due, request.trigger, request.assignee
+            place = request.place
             repeat = request.repeat
             snoozed = request.snoozed
             work = request.text or work
@@ -1321,6 +1324,8 @@ class BrainstormStore:
                 snoozed is None or spoken_due.date() >= date.fromisoformat(snoozed)
             ):
                 due, work = spoken_due, remaining
+            if due is None:
+                place, work = extract_place(self.hass, pack, work)
         reasons: dict[str, Any] = {}
         title, category, tags, priority = self.parse_text_and_category(
             work, shopping, None, spoken=spoken, language=pack.code, reasons=reasons
@@ -1329,7 +1334,7 @@ class BrainstormStore:
             reasons["category"] = ("list", pack.shopping_list)
         items = (
             self.items_of(title, category, pack.code, bool(shopping))
-            if spoken and due is None and trigger is None and snoozed is None
+            if spoken and not (due or trigger or place or snoozed)
             else [title]
         )
         return {
@@ -1345,7 +1350,7 @@ class BrainstormStore:
             ATTR_SNOOZED: snoozed,
             ATTR_TAGS: tags,
             ATTR_ASSIGNEE: assignee,
-            "zone": (trigger or {}).get("zone"),
+            "zone": place or (trigger or {}).get("zone"),
             "device_command": device_command,
             # The AI only polishes the wording later, it is not part of this test
             "ai_cleanup": bool(
@@ -2303,6 +2308,15 @@ class BrainstormStore:
                 raw_text = text.strip()
         else:
             raw_text = text.strip()
+        if (
+            spoken
+            and self._smart_formatting
+            and self._voice_due
+            and not (due or trigger or place)
+        ):
+            from .reminders import extract_place
+
+            place, text = extract_place(self.hass, pack, text)
         if repeat_raw:
             raw_text = repeat_raw
         if snoozed_until is not None:

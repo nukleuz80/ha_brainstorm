@@ -1132,6 +1132,7 @@ class AlexaSkill:
                 due=request.due if request else None,
                 assignee=request.assignee if request else None,
                 trigger=request.trigger if request else None,
+                place=request.place if request else None,
                 repeat=request.repeat if request else None,
                 snoozed=request.snoozed if request else None,
                 owner=self._ideas.voice_user_for(echo.name if echo else None),
@@ -1240,7 +1241,7 @@ class AlexaSkill:
 
     def _place_name(self, request: ReminderRequest, pack: LanguagePack) -> str:
         """Say where a reminder is meant for."""
-        zone = (request.trigger or {}).get("zone")
+        zone = request.place or (request.trigger or {}).get("zone")
         if zone == ZONE_HOME:
             return pack.msg("skill_at_home")
         state = self.hass.states.get(zone) if zone else None
@@ -1263,7 +1264,7 @@ class AlexaSkill:
         request = build_reminder_request(
             self.hass, options, clean_voice_text(text, pack), now, pack.code
         )
-        if request.due is None and request.trigger is None:
+        if request.due is None and request.trigger is None and not request.place:
             return await self._async_capture(
                 text, echo, pending, pack, no_time_found=True
             )

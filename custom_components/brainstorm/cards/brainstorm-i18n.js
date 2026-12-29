@@ -3176,7 +3176,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
           <div class="bs-speech-meta">
             <input type="date" class="${c("input")} bs-speech-date" value="${due.date}" aria-label="${escapeHtml(t("Datum"))}">
             <input type="time" class="${c("input")} bs-speech-time" value="${due.time}" aria-label="${escapeHtml(t("Uhrzeit"))}">
-            ${repeatBadge(task)}${task.trigger ? `📍 ${escapeHtml(task.trigger.zone)}` : ""}
+            ${repeatBadge(task)}${task.place || task.trigger ? `📍 ${escapeHtml(task.place || task.trigger.zone)}` : ""}
             ${people.length ? `<select class="${c("input")} bs-speech-person" aria-label="${escapeHtml(t("Zuständig"))}">${personOptions(task.assignee)}</select>` : ""}
           </div>
         </div>`;
@@ -3212,6 +3212,7 @@ export function renderSpeech(body, { hass, category = null, text = "", close, cr
         const assignee = person ? person.value : task.assignee;
         if (assignee) payload.assignee = assignee;
         if (task.repeat) payload.repeat = task.repeat;
+        if (task.place) payload.place = task.place;
         if (task.snoozed_until) payload.snoozed_until = task.snoozed_until;
         if (task.trigger) {
           payload.trigger = { ...task.trigger };
