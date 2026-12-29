@@ -752,13 +752,7 @@ class ReminderManager:
         today = dt_util.now().date()
         targets: dict[str, set[str]] = {}
         owners: dict[str, set[str]] = {}
-        for idea in self._ideas.ideas:
-            if (
-                not idea.get(ATTR_PLACE)
-                or idea.get(ATTR_STATUS) != "active"
-                or is_snoozed(idea, today)
-            ):
-                continue
+        for idea in self._ideas.open_place_ideas(today):
             if person := idea.get(ATTR_ASSIGNEE):
                 if person.startswith("person."):
                     targets.setdefault(person, set()).add(idea[ATTR_ID])
@@ -795,22 +789,29 @@ class ReminderManager:
         if not new or not old or old.state == new.state:
             return
         if old.state in ("unknown", "unavailable") or new.state in (
-            "unknown", "unavailable", "not_home"
+            "unknown",
+            "unavailable",
+            "not_home",
         ):
-            return
-        zone = self._zone_of_state(new.state)
-        if not zone:
             return
         now = dt_util.now()
         for idea_id in self._place_targets.get(new.entity_id, set()):
             idea = self._ideas.get_idea(idea_id)
             if (
                 not idea
-                or idea.get(ATTR_PLACE) != zone
+                or not idea.get(ATTR_PLACE)
                 or idea.get(ATTR_STATUS) != "active"
                 or is_snoozed(idea, now.date())
             ):
                 continue
+            zone = idea[ATTR_PLACE]
+            if zone == ZONE_HOME:
+                if new.state != "home":
+                    continue
+            else:
+                state = self.hass.states.get(zone)
+                if not state or state.name != new.state:
+                    continue
             if person := idea.get(ATTR_ASSIGNEE):
                 if person != new.entity_id:
                     continue

@@ -922,6 +922,16 @@ class BrainstormStore:
         unordered.sort(key=lambda x: x.get(ATTR_CREATED_AT, ""), reverse=True)
         return ordered + unordered
 
+    def open_place_ideas(self, today: date) -> list[dict[str, Any]]:
+        """Find arrival reminders without sorting the whole store on each edit."""
+        return [
+            idea
+            for idea in self._ideas.values()
+            if idea.get(ATTR_PLACE)
+            and idea.get(ATTR_STATUS) == "active"
+            and not is_snoozed(idea, today)
+        ]
+
     def register_listener(self, listener: Callable[..., Any]) -> Callable[[], None]:
         """Register a callback for updates."""
         self._listeners.append(listener)
@@ -2212,9 +2222,9 @@ class BrainstormStore:
         verbatim: bool = False,
         description: str | None = None,
         list_named: bool = False,
-        place: str | None = None,
         snoozed: date | str | None = None,
         repeat: str | None = None,
+        place: str | None = None,
     ) -> dict[str, Any]:
         """Add a new brainstorm idea.
 
