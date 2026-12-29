@@ -12,7 +12,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import AbortFlow, FlowResult
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import selector
+from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.network import NoURLAvailableError
 from homeassistant.util import dt as dt_util
@@ -213,6 +213,7 @@ from .mealie import (
 from .reminders import format_due, phone_service_for
 from .sensor_rules import to_number
 from .store import BrainstormStore, get_loaded_store
+from .todo_sync import is_alexa_list, list_available, sync_targets
 
 BACK_FIELD = "go_back"
 # A one-off action on the Battery Notes page, not stored
@@ -2768,11 +2769,30 @@ class BrainstormOptionsFlowHandler(config_entries.OptionsFlow):
             # Bring lists are synced by their own setting
             own_lists.extend(bring.entity_id for bring in bring_lists(self.hass))
         own_lists.extend(sorted(local))
+        alexa = []
+        missing = {
+            entity_id
+            for entity_id in sync_targets(options).values()
+            if entity_id not in local and not list_available(self.hass, entity_id)
+        }
+        for entry in er.async_get(self.hass).entities.values():
+            if not is_alexa_list(entry):
+                continue
+            if entry.disabled_by is not None or not list_available(
+                self.hass, entry.entity_id
+            ):
+                missing.add(entry.entity_id)
+            else:
+                alexa.append(entry.entity_id)
         field = selector.EntitySelector(
             selector.EntitySelectorConfig(domain="todo", exclude_entities=own_lists)
         )
         return self.async_show_form(
             step_id="todo_sync",
+            description_placeholders={
+                "alexa_lists": ", ".join(sorted(alexa)) or "—",
+                "missing_lists": ", ".join(sorted(missing)) or "—",
+            },
             data_schema=vol.Schema(
                 _with_back(
                     {

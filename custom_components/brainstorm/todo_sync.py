@@ -106,6 +106,25 @@ class SyncTarget:
     adopts: bool = False
 
 
+def list_available(hass: HomeAssistant, entity_id: str) -> bool:
+    """A restored state can stand in for a list that has not loaded yet."""
+    state = hass.states.get(entity_id)
+    return (
+        state is not None
+        and state.state != "unavailable"
+        and not state.attributes.get(ATTR_RESTORED)
+    )
+
+
+def is_alexa_list(entry: er.RegistryEntry | None) -> bool:
+    """Recognize Alexa lists even when the user has renamed the entity."""
+    return (
+        entry is not None
+        and entry.domain == TODO_DOMAIN
+        and entry.platform == "alexa_media"
+    )
+
+
 def sync_targets(options: dict[str, Any]) -> dict[str, str]:
     """Return the linked to-do entity of each category from the options."""
     targets = options.get(CONF_TODO_SYNC) or {}
@@ -409,13 +428,7 @@ class TodoSyncManager:
 
     async def _async_get_items(self, entity_id: str) -> dict[str, dict[str, Any]]:
         """Return the items of a list by their ID."""
-        state = self.hass.states.get(entity_id)
-        # A restored state stands in for a list its integration has not added yet
-        if (
-            state is None
-            or state.state == "unavailable"
-            or state.attributes.get(ATTR_RESTORED)
-        ):
+        if not list_available(self.hass, entity_id):
             raise HomeAssistantError(f"{entity_id} is not available")
         response = await self.hass.services.async_call(
             TODO_DOMAIN,
