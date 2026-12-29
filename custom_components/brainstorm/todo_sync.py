@@ -23,14 +23,13 @@ where a change came from, and a sync that finds nothing new calls nothing.
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-import logging
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components.todo import TodoListEntityFeature
 from homeassistant.const import ATTR_RESTORED, ATTR_SUPPORTED_FEATURES
 from homeassistant.core import Event, HomeAssistant, callback
@@ -491,6 +490,21 @@ class TodoSyncManager:
         links: dict[str, dict[str, Any] | None] = {}
         specs: dict[str, str | None] = {}
         claimed: set[str] = set()
+        # Alexa can write the same shopping item independently of Brainstorm.
+        # Reserve each open name once, including writes still waiting for a UID.
+        alexa = is_alexa_list(er.async_get(self.hass).async_get(entity_id))
+        open_names: set[str] = set()
+
+        def reserve_name(summary: str) -> bool:
+            """Only Alexa lists treat open items with equal names as one."""
+            if not alexa:
+                return True
+            name = summary.strip().casefold()
+            if name in open_names:
+                return False
+            open_names.add(name)
+            return True
+
         to_add: list[dict[str, Any]] = []
         renamed: list[str] = []
         # Items of ideas ticked off, which a new idea with the same text takes over
@@ -525,6 +539,7 @@ class TodoSyncManager:
                 shown = link.get(LINK_SUMMARY) or self._list_text(idea, target)
                 match = self._find_unclaimed(items, claimed, shown)
                 if match is None:
+                    reserve_name(shown)
                     continue
                 uid = match
                 link = {**link, LINK_UID: uid}
@@ -539,12 +554,16 @@ class TodoSyncManager:
                 bought.setdefault(idea[ATTR_TEXT].strip().casefold(), (idea[ATTR_ID], uid))
             new_link = await self._async_settle(target, idea, link, items[uid])
             links[idea[ATTR_ID]] = new_link
+            if new_link[LINK_STATUS] == NEEDS_ACTION:
+                reserve_name(new_link[LINK_SUMMARY])
             specs[idea[ATTR_ID]] = items[uid].get("description")
             if new_link[LINK_SUMMARY] != (items[uid].get("summary") or ""):
                 renamed.append(idea[ATTR_ID])
 
         for idea in to_add:
             shown = self._list_text(idea, target)
+            if not reserve_name(shown):
+                continue
             # An item bought before comes back instead of being added twice
             match = (
                 self._find_unclaimed(items, claimed, shown, NEEDS_ACTION)
@@ -607,6 +626,8 @@ class TodoSyncManager:
             if uid in claimed or item.get("status") != NEEDS_ACTION:
                 continue
             if not (item.get("summary") or "").strip():
+                continue
+            if not reserve_name(item["summary"]):
                 continue
             parent_id, text = self._new_parent(item["summary"], target)
             idea = await self.store.async_add_idea(
