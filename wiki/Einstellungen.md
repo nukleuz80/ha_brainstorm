@@ -211,6 +211,12 @@ Ein Feld pro Kategorie. Wähle eine To-do-Liste einer anderen Integration, etwa 
 - Jede Liste lässt sich nur mit einer Kategorie koppeln, und die eigenen Listen von Brainstorm stehen nicht zur Wahl.
 - Listen von Local To-do werden seit v1.13.13 unter *🔗 Verbundene Integrationen › 📋 Lokale To-do* verbunden und erscheinen hier nicht.
 
+#### Alexa-Listen
+
+Wähle unter *To-do-Listen koppeln* bei der gewünschten Kategorie die Einkaufs- oder Aufgabenliste aus Alexa Media Player aus und speichere. Einträge, die du Alexa diktierst, erscheinen als Notizen. Neue Notizen und Änderungen werden auch zurück zur Liste übertragen. Gleichlautende offene Einträge zählen beim Abgleich einmal, unabhängig von Groß- und Kleinschreibung.
+
+Fehlt die Liste? Prüfe in Alexa Media Player ab 5.25 für das jeweilige Konto die standardmäßig aktive Option `include_alexa_lists` und aktiviere die zugehörige `todo.*`-Entität in Home Assistant.
+
 ### Brainstorm › 🔗 Verbundene Integrationen
 
 Seit v1.13.3 haben die Integrationen, mit denen Brainstorm zusammenarbeitet, eine eigene Seite. Im Hauptmenü zeigt der Eintrag für jede 🟢, wenn sie verbunden (eingeschaltet) ist, und ⚪ (grau), wenn nicht; die Logos stehen seit v1.13.22 nur noch auf ihrer eigenen Seite. Sie erscheint nur, wenn mindestens eine davon installiert ist, und zeigt nur die installierten, jeweils mit Status (an/aus und wichtigste Einstellung).
