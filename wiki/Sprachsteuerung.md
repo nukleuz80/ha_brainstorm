@@ -274,6 +274,8 @@ Ohne Angabe gilt **Mittel**. Verneinungen und Fragen zählen nicht: *„nicht so
 
 **Wiederholen:** *Wiederholen* im Bearbeiten-Dialog lässt eine Notiz jeden Tag, Werktag, jede Woche, alle 2 Wochen, jeden Monat oder jedes Jahr wiederkommen. Beim Abhaken erscheint sofort die nächste Runde mit dem nächsten Termin und wieder offenen Unteraufgaben; die erledigte bleibt unter *Erledigt*. Spät abgehakt überspringt sie verpasste Termine. Wird die erledigte wieder aktiviert, verschwindet die neue Runde, solange sie noch offen ist. 🔁 kennzeichnet solche Notizen. Mit *Zuständig im Wechsel* geht jede neue Runde an eine andere Person: reihum, an wen am wenigsten erledigt hat, oder zufällig.
 
+**Wiederholen per Sprache (ab 2.0):** Sag den Rhythmus im Satz, und die Notiz wiederholt sich: *„jeden Montag Müll raus“* (jeden Montag, erste Runde am kommenden Montag 9 Uhr), *„jeden Abend Tabletten“* (täglich 19 Uhr), *„jeden Montagabend Training“*, *„erinnere mich jeden Freitag um 8 Uhr an …“* oder *„jede Woche“*. Der Rhythmus verschwindet aus dem Text. Ein Satz nur aus dem Rhythmus (*„jeden Montag“*) wird nicht als Notiz gespeichert. Alexa und Assist sagen, wann die nächste Runde kommt. Bei Alexa passt *„jede Woche“* auch als Antwort auf die Frage nach einem Termin.
+
 Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach **„erinnere mich (daran)“**, **„vergiss nicht“**, **„denk dran“** oder bei einem **„Termin“**. Abschalten kannst du das unter **Allgemeine Einstellungen ➔ Datum aus gesprochenem Text als Termin übernehmen**. Liegt der Zeitpunkt schon in der Vergangenheit, bleibt der Satz unverändert.
 
 | Du sagst | Fällig am |
@@ -293,6 +295,8 @@ Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach *
 | „… in einer halben Stunde“, „in einer Viertelstunde“, „in anderthalb Stunden“ | jetzt + 30 / 15 / 90 Minuten (seit v1.30.29) |
 | „… in 20 Minuten“, „in 2 Stunden“, „in 3 Tagen“ | jetzt + Zeitraum |
 | „… heute in 2 Stunden“, „… in 3 Tagen am Freitag“ | jetzt + 2 Stunden, der Freitag in 3 Tagen; *heute* und ein Wochentag, der nur das Datum wiederholt, verschwinden aus dem Text (seit v1.30.33) |
+
+| „… in einem Monat“, „in 2 Jahren“, „übernächsten Monat“, „Ende des nächsten Monats“, „Mitte Januar“, „Ende Februar“ | grobe Angaben werden als Datum gelesen; „Anfang des Jahres“ im Dezember meint das nächste Jahr; „diese Nacht“ gilt wie „heute Nacht“ (ab 2.0) |
 | „… bis/ab (dem) Freitag“, „… Kuchen für Samstag backen, morgen“ | Freitag 09:00 und *bis/ab (dem)* verschwindet; ist der Wochentag nicht das Datum, bleibt *für Samstag* in der Notiz (seit v1.30.34) |
 | „Kuchen für Freitag backen bis Freitag“ | Freitag 09:00, Text *„Kuchen für Freitag backen“*: Kommt derselbe Wochentag zweimal, gehört *für Freitag* zur Notiz und der andere ist das Datum (seit v1.30.36) |
 | „Kuchen für Freitag und Brot für Montag backen bis Freitag“ | Freitag 09:00, Text *„Kuchen für Freitag und Brot für Montag backen“*: Steht ein Wochentag allein als Datum, gehören alle *für <Wochentag>* zur Notiz (seit v1.30.37) |

@@ -249,6 +249,8 @@ Without any of these, **Medium** applies. Negations and questions do not count: 
 
 **Repeating:** *Repeat* in the edit dialog lets a note come back every day, weekday, week, 2 weeks, month or year. When you tick it off, the next round appears at once with the next due date and its subtasks open again; the done one stays under *Done*. Ticked off late, it skips the dates that passed. Reopening the done one removes the new round while it is still open. 🔁 marks such notes. With *Changing assignee* every new round goes to someone else: taking turns, whoever did the least, or at random.
 
+**Repeating by voice (from 2.0):** Say the rhythm in the sentence and the note repeats: *„jeden Montag Müll raus“* (every Monday, first round the coming Monday 9:00), *„jeden Abend Tabletten“* (daily at 19:00), *„jeden Montagabend Training“*, *„erinnere mich jeden Freitag um 8 Uhr an …“* or *„jede Woche“*. The rhythm leaves the text. A sentence of only the rhythm (*„jeden Montag“*) is not saved as a note. Alexa and Assist then say when the next round comes. On Alexa, say *„jede Woche“* as an answer to the question for a due date as well.
+
 A spoken sentence with a point in time gets a due date, for example after **"remind me (to)"**, **"don't forget (to)"** or **"remember to"**. Turn this off under **General Settings ➔ Take dates from spoken text as a due date**. A time that has already passed leaves the sentence unchanged.
 
 | You say | Due |
@@ -268,6 +270,8 @@ A spoken sentence with a point in time gets a due date, for example after **"rem
 | German *„in einer halben Stunde“*, *„in einer Viertelstunde“*, *„in anderthalb Stunden“* | now + 30 / 15 / 90 minutes (since v1.30.29) |
 | "… in 20 minutes", "in 2 hours", "in 3 days" | now + that time |
 | German *„heute in 2 Stunden“*, *„in 3 Tagen am Freitag“* | now + 2 hours, the Friday in 3 days; *heute* and a weekday that only repeats the date leave the text (since v1.30.33) |
+
+| German *„in einem Monat“*, *„in 2 Jahren“*, *„übernächsten Monat“*, *„Ende des nächsten Monats“*, *„Mitte Januar“*, *„Ende Februar“* | rough dates are read as a date; *„Anfang des Jahres“* said in December means the next year; *„diese Nacht“* counts like *„heute Nacht“* (from 2.0) |
 | German *„bis/ab (dem) Freitag“*, *„Kuchen für Samstag backen, morgen“* | Friday 09:00 and *bis/ab (dem)* leaves the text; a weekday that is not the date keeps its *für* in the note (since v1.30.34) |
 | German *„Kuchen für Freitag backen bis Freitag“* | Friday 09:00, text *„Kuchen für Freitag backen“*: when the same weekday comes twice, *für Freitag* belongs to the note and the other one is the date (since v1.30.36) |
 | German *„Kuchen für Freitag und Brot für Montag backen bis Freitag“* | Friday 09:00, text *„Kuchen für Freitag und Brot für Montag backen“*: when a weekday stands on its own as the date, every *für <weekday>* belongs to the note (since v1.30.37) |
