@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from datetime import date, datetime, time, timedelta
+from difflib import SequenceMatcher
 import logging
 import re
 from typing import TYPE_CHECKING, Any

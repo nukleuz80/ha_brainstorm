@@ -141,6 +141,8 @@ async def test_place_assignment_and_visibility(
         ("de", "Post wenn ich im Buro bin", "Büro", "Post"),
         ("de", "Milch beim Supermakt", "Supermarkt", "Milch"),
         ("en", "remind me about milk at the supermarket", "Supermarket", "milk"),
+        ("en", "remind me when I get to the office to call", "Office", "call"),
+        ("en", "when I am at the office remind me to call", "Office", "call"),
         ("en", "mail when I'm at the office", "Office", "mail"),
         ("en", "when I am at the office, remind me to call", "Office", "call"),
     ],
@@ -196,3 +198,33 @@ async def test_spoken_place_capture(
     note = await store.async_add_idea(text, spoken=True, language="de")
     assert not note.get("place")
     assert "Supermarkt" in note["text"]
+
+
+async def test_place_and_legacy_trigger(
+    hass: HomeAssistant, setup_entry: SetupEntry
+) -> None:
+    """One arrival sends once even if both fields name the same zone."""
+    push = async_mock_service(hass, "notify", "mobile_app_phone")
+    entry = await setup_entry(options={**OPTIONS, "places_enabled": True})
+    store = entry.runtime_data
+    hass.states.async_set("person.a", "not_home")
+    hass.states.async_set("zone.shop", "0", {"friendly_name": "Market"})
+    hass.states.async_set("zone.work", "0", {"friendly_name": "Office"})
+    idea = await store.async_add_idea(
+        "Mail",
+        assignee="person.a",
+        place="zone.shop",
+        trigger={"zone": "zone.shop", "person": "person.a"},
+    )
+    hass.states.async_set("person.a", "Market")
+    await hass.async_block_till_done()
+    assert len(push) == 1
+    assert not idea.get("reminded_at")
+
+    await store.async_update_idea(idea["id"], update_place=True, place="zone.work")
+    hass.states.async_set("person.a", "Office")
+    await hass.async_block_till_done()
+    assert len(push) == 2
+    await store.async_update_idea(idea["id"], update_place=True)
+    assert not store.reminders._remove_people
+    assert "place_reminded_at" not in idea
