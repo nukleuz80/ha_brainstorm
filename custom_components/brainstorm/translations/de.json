@@ -994,6 +994,18 @@
     }
   },
   "exceptions": {
+    "ai_not_configured": {
+      "message": "Wähle zuerst eine KI-Aufgaben-Entität."
+    },
+    "ai_unavailable": {
+      "message": "Die KI ist gerade nicht erreichbar. Versuche es später erneut."
+    },
+    "ai_failed": {
+      "message": "Die KI hat keinen verwendbaren Plan geliefert."
+    },
+    "invalid_plan_window": {
+      "message": "Wähle mindestens drei Tage ab morgen."
+    },
     "not_loaded": {
       "message": "Brainstorm Hub ist nicht geladen. Prüfe die Integration unter Einstellungen > Geräte & Dienste."
     },
@@ -1261,6 +1273,32 @@
         "language": {
           "name": "Sprache",
           "description": "Sprache des Textes, zum Beispiel de oder en."
+        }
+      }
+    },
+    "make_plan": {
+      "name": "Plan erstellen",
+      "description": "Gibt eine KI-Vorschau mit 3 bis 8 Unteraufgaben und Fälligkeitstagen zurück. Speichert nichts.",
+      "fields": {
+        "idea_id": {
+          "name": "Notiz-ID",
+          "description": "ID der bearbeitbaren Notiz."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Erster Tag, frühestens morgen."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Letzter Tag statt Wochenangabe. Mindestens drei Tage einplanen."
+        },
+        "weeks": {
+          "name": "Wochen",
+          "description": "Dauer in Wochen ohne Enddatum (Standard 4)."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Sprache des Plans, z. B. de oder en."
         }
       }
     },

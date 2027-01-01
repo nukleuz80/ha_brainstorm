@@ -1655,16 +1655,22 @@ class BrainstormCard extends HTMLElement {
   }
 
   // The AI suggests subtasks; nothing is stored until the person picks and saves
-  _showSubtaskSuggestions(item) {
+  _showSubtaskSuggestions(item, plan = false) {
     if (!this._hass) return;
-    this._openDialog(t("✨ Unteraufgaben vorschlagen"), (body) => {
+    const title = plan ? t("📅 Plan erstellen") : t("✨ Unteraufgaben vorschlagen");
+    this._openDialog(title, (body) => {
+      const emptyMessage = plan ? t("Die KI hat keinen verwendbaren Plan geliefert.") : t("Die KI hat keine Unteraufgaben geliefert.");
+      let start;
+      let loading;
       const render = (state, suggestions = []) => {
-        if (!this._isDialogOpen) return;
+        if (!this._isDialogOpen || (loading && !body.contains(loading))) return;
         const preview = `<div class="action-dialog-note-preview">${formatText(item.text)}</div>`;
         if (state === "loading") {
           body.innerHTML = `${preview}<div class="action-dialog-label suggest-status">${t("Die KI denkt nach …")}</div>`;
+          loading = body.querySelector(".suggest-status");
           return;
         }
+        loading = null;
         if (state === "error") {
           body.innerHTML = `
             ${preview}
@@ -1680,15 +1686,16 @@ class BrainstormCard extends HTMLElement {
         }
         body.innerHTML = `
           ${preview}
-          <div class="action-dialog-label">${t("Haken weg bei allem, was du nicht willst. Du kannst die Texte noch ändern.")}</div>
+          <div class="action-dialog-label">${plan ? t("Wähle die Schritte aus und passe Texte und Fälligkeitstage an. Die Uhrzeit ist 9 Uhr.") : t("Haken weg bei allem, was du nicht willst. Du kannst die Texte noch ändern.")}</div>
           <div class="suggest-list">
             ${suggestions
               .map(
-                (text, index) => `
+                (step, index) => `
               <label class="suggest-row">
                 <input type="checkbox" class="suggest-check" data-index="${index}" checked />
-                <input type="text" class="action-dialog-input suggest-text" data-index="${index}" maxlength="200" value="${this._escapeHtml(text)}" />
-              </label>`
+                <input type="text" class="action-dialog-input suggest-text" data-index="${index}" maxlength="200" value="${this._escapeHtml(plan ? step.text : step)}" />
+              </label>
+              ${plan ? `<input type="date" class="action-dialog-input suggest-due" data-index="${index}" aria-label="${t("Fälligkeit")}" required min="${this._escapeHtml(start)}" value="${this._escapeHtml(step.due)}" />` : ""}`
               )
               .join("")}
           </div>
@@ -1701,30 +1708,41 @@ class BrainstormCard extends HTMLElement {
         const picked = () =>
           [...body.querySelectorAll(".suggest-check")]
             .filter((box) => box.checked)
-            .map((box) => body.querySelector(`.suggest-text[data-index="${box.dataset.index}"]`).value.trim())
-            .filter(Boolean);
+            .map((box) => {
+              const selector = `[data-index="${box.dataset.index}"]`;
+              const text = body.querySelector(".suggest-text" + selector).value.trim();
+              if (!plan) return { text };
+              const date = body.querySelector(".suggest-due" + selector).value;
+              const due = date >= start && dueFromInputValues(date, "");
+              return { text, due, verbatim: true };
+            })
+            .filter((step) => step.text);
+        const canSave = (steps) => steps.length > 0 && (!plan ||
+          steps.every(({ due }) => due && Date.parse(due) > Date.now()));
         const updateSave = () => {
-          const count = picked().length;
+          const steps = picked();
+          const count = steps.length;
           saveBtn.textContent = t("{count} übernehmen", { count });
-          saveBtn.disabled = count === 0;
+          saveBtn.disabled = !canSave(steps);
         };
-        body.querySelectorAll(".suggest-check, .suggest-text").forEach((el) => el.addEventListener("input", updateSave));
+        body.querySelectorAll(".suggest-check, .suggest-text, .suggest-due").forEach((el) => el.addEventListener("input", updateSave));
         updateSave();
         body.querySelector("#retrySuggestBtn").addEventListener("click", load);
         saveBtn.addEventListener("click", async () => {
-          const texts = picked();
-          if (!texts.length) return;
+          const steps = picked();
+          if (!canSave(steps)) return;
           this._closeDialog();
-          for (const text of texts) {
+          for (const step of steps) {
             try {
               await this._hass.callService("brainstorm", "add_idea", {
-                text,
+                ...step,
                 category: item.category,
                 parent_id: item.id,
                 source: "dashboard",
               });
             } catch (err) {
               console.error("Failed to add subtask", err);
+              if (plan) this._notify(t("Die Idee konnte nicht gespeichert werden."));
             }
           }
         });
@@ -1732,25 +1750,32 @@ class BrainstormCard extends HTMLElement {
       const load = async () => {
         render("loading");
         try {
-          const result = await this._hass.callWS({
-            type: "brainstorm/suggest_subtasks",
-            idea_id: item.id,
-            ...(this._hass.language ? { language: this._hass.language } : {}),
-          });
+          const data = { idea_id: item.id };
+          if (this._hass.language) data.language = this._hass.language;
+          const result = plan
+            ? (await this._hass.callWS({
+                type: "call_service",
+                domain: "brainstorm",
+                service: "make_plan",
+                service_data: data,
+                return_response: true,
+              })).response
+            : await this._hass.callWS({ type: "brainstorm/suggest_subtasks", ...data });
+          start = result?.start;
           const suggestions = (result && result.suggestions) || [];
-          if (!suggestions.length) render("error", t("Die KI hat keine Unteraufgaben geliefert."));
+          if (!suggestions.length) render("error", emptyMessage);
           else render("list", suggestions);
         } catch (err) {
-          const code = err && err.code;
+          const code = err?.translation_key || err?.code;
           render(
             "error",
             code === "ai_not_configured"
               ? t("Wähle zuerst eine KI-Aufgaben-Entität unter Brainstorm Hub ➔ Konfigurieren ➔ KI.")
               : code === "ai_unavailable"
                 ? t("Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal.")
-                : code === "unauthorized"
+                : code === "unauthorized" || code === "no_access_idea"
                 ? t("Du darfst diese Notiz nicht ändern.")
-                : t("Die KI hat keine Unteraufgaben geliefert.")
+                : emptyMessage
           );
         }
       };
@@ -2936,6 +2961,10 @@ class BrainstormCard extends HTMLElement {
           <span class="btn-icon">✨</span>
           <div class="btn-content"><span>${t("Unteraufgaben von der KI vorschlagen lassen")}</span></div>
         </button>
+        <button class="apple-menu-btn" data-act="plan" data-lvl="normal">
+          <span class="btn-icon">📅</span>
+          <div class="btn-content"><span>${t("Plan erstellen")}</span></div>
+        </button>
       `;
     }
 
@@ -3089,8 +3118,8 @@ class BrainstormCard extends HTMLElement {
           return;
         }
 
-        if (act === "suggest") {
-          this._showSubtaskSuggestions(item);
+        if (act === "suggest" || act === "plan") {
+          this._showSubtaskSuggestions(item, act === "plan");
           return;
         }
 

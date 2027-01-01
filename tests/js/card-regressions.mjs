@@ -181,3 +181,86 @@ test("place picker lists zones, preserves missing selections and escapes badges"
   assert.match(badge, /📍 Shop &lt;West&gt;/);
   assert.equal(card._formatTargetBadges({}), "");
 });
+
+test("plan menu follows the AI switch and opens only on main notes", () => {
+  const card = new Card();
+  let click, opened;
+  const actions = {
+    querySelectorAll: selector => selector === ".apple-menu-btn" ? [{
+      getAttribute: () => "plan",
+      addEventListener: (_, fn) => click = fn,
+    }] : [],
+  };
+  card.shadowRoot = {getElementById: id => id === "appleMenuActions" ? actions : {style: {}}};
+  card._getSensorEntity = () => null;
+  card._refreshSessionLinks = () => {};
+  card._showSubtaskSuggestions = (...args) => opened = args;
+  const item = {id: "a", category: "Inbox", text: "Party"};
+  const open = note => card._openContextMenu(note, null, null, null, []);
+  open(item);
+  assert.doesNotMatch(actions.innerHTML, /data-act="plan"/);
+  card._aiSubtasks = true;
+  open({...item, isSubtask: true});
+  assert.doesNotMatch(actions.innerHTML, /data-act="plan"/);
+  open(item);
+  assert.match(actions.innerHTML, /data-act="plan"/);
+  click({stopPropagation() {}});
+  assert.deepEqual(opened, [item, true]);
+});
+
+test("plan preview retries, validates edits and saves only confirmed steps", async () => {
+  const card = new Card();
+  const calls = [], writes = [];
+  const item = {id: "a", category: "Inbox", text: "Party"};
+  const suggestions = ["Invite", "Shop", "Decorate"].map((text, i) =>
+    ({text, due: `2099-01-0${i + 1}`}));
+  card._hass = {
+    language: "en",
+    async callWS(request) {
+      calls.push(request);
+      if (calls.length === 1) throw {translation_key: "ai_unavailable"};
+      return {response: {start: "2099-01-01", suggestions}};
+    },
+    callService: (...args) => writes.push(args),
+  };
+  const button = () => ({addEventListener(event, fn) { this[event] = fn; }});
+  const save = button(), retry = button();
+  const checks = suggestions.map((_, index) => ({...button(), checked: true, dataset: {index}}));
+  const controls = {"#saveSuggestBtn": save, "#retrySuggestBtn": retry, "#cancelSuggestBtn": button()};
+  suggestions.forEach(({text, due}, i) => {
+    controls[`.suggest-text[data-index="${i}"]`] = {...button(), value: text};
+    controls[`.suggest-due[data-index="${i}"]`] = {...button(), value: due};
+  });
+  const body = {
+    contains: () => true,
+    querySelector: key => controls[key],
+    querySelectorAll: () => checks,
+  };
+  card._openDialog = (_, render) => { card._isDialogOpen = true; render(body); };
+  card._closeDialog = () => { card._isDialogOpen = false; };
+  card._showSubtaskSuggestions(item, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(body.innerHTML, /nicht erreichbar|unavailable|unreachable/);
+  await retry.click();
+  assert.deepEqual(calls[1], {
+    type: "call_service", domain: "brainstorm", service: "make_plan",
+    service_data: {idea_id: "a", language: "en"}, return_response: true,
+  });
+  assert.match(body.innerHTML, /type="date".*value="2099-01-02"/);
+  checks[0].checked = checks[2].checked = false;
+  controls['.suggest-text[data-index="1"]'].value = " Buy drinks ";
+  const date = controls['.suggest-due[data-index="1"]'];
+  date.value = "2000-01-01";
+  checks[1].input();
+  assert.equal(save.disabled, true);
+  await save.click();
+  date.value = "2099-01-07";
+  checks[1].input();
+  assert.equal(save.disabled, false);
+  assert.deepEqual(writes, []);
+  await save.click();
+  assert.deepEqual(writes, [["brainstorm", "add_idea", {
+    text: "Buy drinks", category: "Inbox", parent_id: "a", source: "dashboard",
+    due: new Date("2099-01-07T09:00").toISOString(), verbatim: true,
+  }]]);
+});

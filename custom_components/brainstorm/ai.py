@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from datetime import date, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -108,6 +109,43 @@ def parse_subtask_suggestions(text: str | None, known: list[str]) -> list[str]:
         if len(suggestions) >= MAX_SUBTASK_SUGGESTIONS:
             break
     return suggestions
+
+
+def parse_plan(
+    text: str | None, known: list[str], start: date, end: date
+) -> list[dict[str, str]]:
+    """Keep ordered AI dates or spread the steps across the inclusive window."""
+    seen = {item.strip().casefold() for item in known}
+    days = (end - start).days
+    steps: list[dict[str, str]] = []
+    previous = None
+    valid = True
+    for line in (text or "").splitlines():
+        task, separator, raw_due = line.partition("|")
+        if not separator or not (items := parse_subtask_suggestions(task, [])):
+            continue
+        task = items[0]
+        if task.casefold() in seen:
+            continue
+        seen.add(task.casefold())
+        try:
+            due = date.fromisoformat(raw_due.strip())
+        except ValueError:
+            valid = False
+            due = start
+        if not start <= due <= end or (previous and due <= previous):
+            valid = False
+        previous = due
+        steps.append({"text": task, "due": due.isoformat()})
+        if len(steps) >= min(MAX_SUBTASK_SUGGESTIONS, days + 1):
+            break
+    if len(steps) < 3:
+        return []
+    if not valid:
+        for index, step in enumerate(steps):
+            offset = index * days // (len(steps) - 1)
+            step["due"] = (start + timedelta(days=offset)).isoformat()
+    return steps
 
 
 # Free speech split into tasks: how much goes in and how many come back

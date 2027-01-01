@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -18,6 +19,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .ai import AIUnavailableError
 from .assist import async_register_intents, async_remove_intents
 from .alexa_skill import AlexaSkill
 from .attachments import AttachmentCleaner, async_register_views
@@ -156,6 +158,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+SERVICE_MAKE_PLAN = "make_plan"
 SERVICE_ADD_IDEA = "add_idea"
 SERVICE_ADD_FROM_SPEECH = "add_from_speech"
 SERVICE_SEND_TO_CHOREOPS = "send_to_choreops"
@@ -215,6 +218,16 @@ SERVICE_GET_ANNOUNCEMENT_SCHEMA = vol.Schema(
 
 IDEA_TEXT = vol.All(cv.string, str.strip, vol.Length(min=1))
 IDEA_REPEAT = vol.Any(None, "", vol.In(REPEAT_RULES))
+
+SERVICE_MAKE_PLAN_SCHEMA = vol.Schema(
+    {
+        vol.Required("idea_id"): cv.string,
+        vol.Optional("start"): cv.date,
+        vol.Exclusive("end", "duration"): cv.date,
+        vol.Exclusive("weeks", "duration"): vol.All(cv.positive_int, vol.Range(1, 52)),
+        vol.Optional(ATTR_LANGUAGE): cv.string,
+    }
+)
 
 SERVICE_ADD_IDEA_SCHEMA = vol.Schema(
     {
@@ -767,6 +780,48 @@ async def _check_admin(hass: HomeAssistant, call: ServiceCall) -> None:
 @callback
 def _register_services(hass: HomeAssistant) -> None:
     """Register brainstorm services."""
+
+    async def handle_make_plan(call: ServiceCall) -> dict[str, Any]:
+        """Return a preview for an editable idea without creating subtasks."""
+        store = _require_store(hass)
+        idea_id = call.data["idea_id"]
+        idea = store.get_idea(idea_id)
+        if idea is None or not store.can_access(idea, call.context.user_id):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="idea_not_found",
+                translation_placeholders={"id": idea_id},
+            )
+        _check_idea_edit(store, idea_id, call)
+        if not store.ai_subtasks_available:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="ai_not_configured"
+            )
+        tomorrow = dt_util.now().date() + timedelta(days=1)
+        start = max(tomorrow, call.data.get("start", tomorrow))
+        end = call.data.get("end")
+        if end is None:
+            try:
+                end = start + timedelta(weeks=call.data.get("weeks", 4), days=-1)
+            except OverflowError:
+                end = None
+        if end is None or (end - start).days < 2:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="invalid_plan_window"
+            )
+        try:
+            suggestions = await store.async_make_plan(
+                idea, start, end, call.data.get(ATTR_LANGUAGE)
+            )
+        except AIUnavailableError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="ai_unavailable"
+            ) from err
+        if not suggestions:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="ai_failed"
+            )
+        return {"suggestions": suggestions, "start": start.isoformat()}
 
     async def handle_add_idea(call: ServiceCall) -> dict[str, Any]:
         """Handle adding a new idea."""
@@ -1675,6 +1730,14 @@ def _register_services(hass: HomeAssistant) -> None:
         handle_share,
         schema=SERVICE_SHARE_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_MAKE_PLAN,
+        handle_make_plan,
+        schema=SERVICE_MAKE_PLAN_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
     )
 
     hass.services.async_register(

@@ -1,6 +1,7 @@
 """Tests for subtasks the AI suggests on the mind map."""
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import Any
 from unittest.mock import patch
 
@@ -15,11 +16,13 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.brainstorm.ai import (
     MAX_SUBTASK_SUGGESTIONS,
     AIUnavailableError,
+    parse_plan,
     parse_subtask_suggestions,
 )
 from custom_components.brainstorm.const import OVERVIEW_ENTITY_ID
@@ -155,6 +158,13 @@ async def test_websocket_suggests_for_editable_ideas_only(
         {"type": "brainstorm/suggest_subtasks", "idea_id": hidden["id"]}
     )
     assert (await client.receive_json())["error"]["code"] == "not_found"
+    for idea, key in ((viewed, "no_access_idea"), (hidden, "idea_not_found")):
+        with pytest.raises(HomeAssistantError) as error:
+            await hass.services.async_call(
+                "brainstorm", "make_plan", {"idea_id": idea["id"]},
+                blocking=True, return_response=True, context=Context(user_id=user.id),
+            )
+        assert error.value.translation_key == key
     # Neither the shared nor the private idea went to the AI
     assert len(calls) == 1
 
@@ -249,3 +259,84 @@ async def test_a_slow_ai_is_not_asked_twice(
         await store.async_suggest_subtasks(idea)
     assert err.value.timed_out is True
     assert len(calls) == 1
+
+
+def test_plan_limits_and_repairs_dates() -> None:
+    """Preserve step order even with invalid, past or repeated dates."""
+    start = date(2030, 1, 1)
+    answer = "\n".join(f"Step {n} | 1999-01-01" for n in range(10))
+    steps = parse_plan(answer, [], start, date(2030, 1, 15))
+    assert [step["due"] for step in steps] == [
+        (start + timedelta(days=n * 2)).isoformat() for n in range(8)
+    ]
+    for bad in ("invalid", "2030-01-01", "2030-01-06"):
+        answer = f"A | 2030-01-01\nB | {bad}\nC | 2030-01-04\nD | 2030-01-05"
+        steps = parse_plan(answer, [], start, date(2030, 1, 3))
+        assert [s["due"] for s in steps] == ["2030-01-01", "2030-01-02", "2030-01-03"]
+
+
+async def _plan(hass: HomeAssistant, idea_id: str, **fields: Any) -> ServiceResponse:
+    return await hass.services.async_call(
+        "brainstorm",
+        "make_plan",
+        {"idea_id": idea_id, **fields},
+        blocking=True,
+        return_response=True,
+    )
+
+
+async def test_plan_preview(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """Use only the selected idea and keep the AI's valid dates without saving."""
+    start = dt_util.now().date() + timedelta(days=10)
+    dates = [(start + timedelta(days=n)).isoformat() for n in (1, 4, 6)]
+    calls = _register_ai(
+        hass,
+        f"Fence | {dates[0]}\nWash | {dates[0]}\n1. Sand | {dates[0]}\n"
+        f"sand | {dates[1]}\nPrime | {dates[1]}\nPaint | {dates[2]}",
+    )
+    store = (await setup_entry(options=AI_OPTIONS)).runtime_data
+    idea = await store.async_add_idea("Fence", category="Inbox")
+    await store.async_add_idea("Wash", parent_id=idea["id"])
+    await store.async_add_idea("Secret")
+    result = await _plan(hass, idea["id"], start=start.isoformat(), weeks=1, language="en")
+    assert result["suggestions"] == [
+        {"text": "Sand", "due": dates[0]},
+        {"text": "Prime", "due": dates[1]},
+        {"text": "Paint", "due": dates[2]},
+    ]
+    assert len(store.ideas) == 3
+    assert calls[0].data["entity_id"] == AI_OPTIONS["ai_entity"]
+    prompt = calls[0].data["instructions"]
+    assert "Existing subtasks: Wash" in prompt and "Secret" not in prompt
+    assert start.isoformat() in prompt and dates[-1] in prompt
+
+
+async def test_plan_errors(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """Reject short windows, incomplete answers and unreachable providers."""
+    calls = _register_flaky_ai(hass, ["A | -\nB | -", HomeAssistantError("503")])
+    store = (await setup_entry(options=AI_OPTIONS)).runtime_data
+    idea = await store.async_add_idea("Reise")
+    today = dt_util.now().date()
+    with pytest.raises(HomeAssistantError) as error:
+        await _plan(hass, idea["id"], end=(today + timedelta(days=2)).isoformat())
+    assert error.value.translation_key == "invalid_plan_window"
+    assert not calls
+    with pytest.raises(HomeAssistantError) as error:
+        await _plan(hass, idea["id"], start="2000-01-01")
+    assert error.value.translation_key == "ai_failed"
+    prompt = calls[0].data["instructions"]
+    assert (today + timedelta(days=1)).isoformat() in prompt
+    assert (today + timedelta(days=28)).isoformat() in prompt
+    with patch("custom_components.brainstorm.ai.AI_RETRY_DELAY_SECONDS", 0):
+        with pytest.raises(HomeAssistantError) as error:
+            await _plan(hass, idea["id"])
+    assert error.value.translation_key == "ai_unavailable"
+    assert len(calls) == 3
+
+
+async def test_plan_requires_ai(hass: HomeAssistant, setup_entry: SetupEntry) -> None:
+    """An unconfigured AI returns the same error key as suggestions."""
+    idea = await (await setup_entry()).runtime_data.async_add_idea("Reise")
+    with pytest.raises(HomeAssistantError) as error:
+        await _plan(hass, idea["id"])
+    assert error.value.translation_key == "ai_not_configured"
