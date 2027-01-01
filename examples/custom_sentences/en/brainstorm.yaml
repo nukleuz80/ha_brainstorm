@@ -20,7 +20,12 @@ intents:
           - "[read] [me] [the] brainstorm [notes | ideas | entries] [in | from] [category] {brainstorm_category}"
           - "what is in [category] {brainstorm_category} [in brainstorm]"
           - "what did i note in [category] {brainstorm_category}"
-  # From 2.0 Brainstorm brings these three intents itself, without intent_script.
+  # From 2.0 Brainstorm brings these intents itself, without intent_script.
+  BrainstormDailyOverview:
+    data:
+      - sentences:
+          - "what's on today"
+          - "what is on today"
   BrainstormDone:
     data:
       - sentences:

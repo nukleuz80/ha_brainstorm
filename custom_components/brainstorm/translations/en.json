@@ -961,8 +961,15 @@
         "all": "Every mail of the allowed addresses"
       }
     },
+    "overview_date": {
+      "options": {
+        "today": "Today",
+        "tomorrow": "Tomorrow"
+      }
+    },
     "sentence_test_mode": {
       "options": {
+        "daily_overview": "Daily overview (public entries only)",
         "auto": "Automatic",
         "voice": "Spoken note (Alexa, Assist, Siri)",
         "reminder": "Reminder (“remind me …”)",
@@ -1934,6 +1941,20 @@
         "name": {
           "name": "Name",
           "description": "Name of the reward; empty takes the text of the note."
+        }
+      }
+    },
+    "daily_overview": {
+      "name": "Daily overview",
+      "description": "Returns a spoken summary of the day in the speech field.",
+      "fields": {
+        "category": {
+          "name": "Category",
+          "description": "Include only this category."
+        },
+        "date": {
+          "name": "Day",
+          "description": "Today including overdue entries, or tomorrow only."
         }
       }
     },

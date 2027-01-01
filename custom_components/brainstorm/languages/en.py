@@ -1061,6 +1061,13 @@ INTERACTION_MODEL: dict = {
                     ],
                 },
                 {
+                    "name": "DailyOverviewIntent",
+                    "samples": [
+                        "what's on today",
+                        "what is on today",
+                    ],
+                },
+                {
                     "name": "DoneIntent",
                     "slots": [{"name": "text", "type": "AMAZON.SearchQuery"}],
                     "samples": [
@@ -1433,6 +1440,13 @@ MESSAGES: dict[str, str] = {
     "done_not_understood": "I did not get that. {question}",
     "done_undone": "Okay, {text} is open again.",
     "done_nothing_to_undo": "There is nothing to undo right now.",
+    "daily_due": "{when} {title}.",
+    "daily_overdue": "Still overdue: {items}.",
+    "daily_more": "Additional entries: {count}.",
+    "daily_waste_today": "Today’s collection: {items}.",
+    "daily_waste_tomorrow": "Tomorrow’s collection: {items}.",
+    "daily_empty_today": "Nothing on today. Enjoy your day!",
+    "daily_empty_tomorrow": "Nothing on tomorrow. Enjoy your day!",
     "done_okay": "Okay.",
     "skill_here_is": "Here is {category}.",
     "skill_here_are": "Here are your lists.",

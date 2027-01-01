@@ -541,6 +541,7 @@ SENTENCE_TEST_MODES = (
 SENTENCE_TEST_DONE = "done"
 SENTENCE_TEST_MAX_LENGTH = 500
 SERVICE_TEST_SENTENCE = "test_sentence"
+SERVICE_DAILY_OVERVIEW = "daily_overview"
 SERVICE_DONE_BY_TEXT = "done_by_text"
 
 # Device commands the Alexa skill caught instead of storing, kept for the statistics

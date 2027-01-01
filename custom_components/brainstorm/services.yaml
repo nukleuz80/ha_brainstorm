@@ -416,6 +416,20 @@ test_sentence:
       selector:
         language:
 
+daily_overview:
+  fields:
+    category:
+      selector:
+        text:
+    date:
+      default: today
+      selector:
+        select:
+          translation_key: overview_date
+          options:
+            - today
+            - tomorrow
+
 done_by_text:
   fields:
     text:

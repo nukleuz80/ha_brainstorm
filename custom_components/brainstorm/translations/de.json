@@ -961,8 +961,15 @@
         "all": "Jede Mail der erlaubten Adressen"
       }
     },
+    "overview_date": {
+      "options": {
+        "today": "Heute",
+        "tomorrow": "Morgen"
+      }
+    },
     "sentence_test_mode": {
       "options": {
+        "daily_overview": "Tagesübersicht (nur öffentliche Einträge)",
         "auto": "Automatisch",
         "voice": "Gesprochene Notiz (Alexa, Assist, Siri)",
         "reminder": "Erinnerung („erinnere mich …“)",
@@ -1934,6 +1941,20 @@
         "name": {
           "name": "Name",
           "description": "Name der Belohnung; leer nimmt den Text der Notiz."
+        }
+      }
+    },
+    "daily_overview": {
+      "name": "Tagesübersicht",
+      "description": "Gibt die Tagesübersicht als vorlesbaren Text im Feld speech zurück.",
+      "fields": {
+        "category": {
+          "name": "Kategorie",
+          "description": "Nur diese Kategorie berücksichtigen."
+        },
+        "date": {
+          "name": "Tag",
+          "description": "Heute mit überfälligen Einträgen oder nur morgen."
         }
       }
     },
