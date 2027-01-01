@@ -211,6 +211,12 @@ One field per category. Pick a to-do list of another integration, such as Bring!
 - Each list can be linked to one category only, and Brainstorm's own lists cannot be chosen.
 - Lists of Local To-do are linked under *🔗 Connected integrations › 📋 Local To-do* since v1.13.13 and are not shown here.
 
+#### Alexa lists
+
+Under *Link To-do Lists*, select the Alexa Media Player shopping or to-do list for your category and save. Items you dictate to Alexa appear as notes. New notes and changes sync back to the list. Open items with the same text count once during sync, regardless of capitalization.
+
+Missing a list? In Alexa Media Player 5.25 or later, check that `include_alexa_lists` is enabled for that account (on by default) and enable the corresponding `todo.*` entity in Home Assistant.
+
 ### Brainstorm › 🔗 Connected integrations
 
 Since v1.13.3 the integrations Brainstorm works together with have their own page. In the main menu the entry shows 🟢 for each one that is connected (switched on) and ⚪ (grey) for one that is not; since v1.13.22 the logos are only on their own page. It is only shown when at least one of them is installed, and it lists only the installed ones, each with its status (on/off and the main setting).

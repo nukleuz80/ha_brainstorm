@@ -379,7 +379,7 @@
       },
       "todo_sync": {
         "title": "Brainstorm › Link To-do Lists",
-        "description": "Link a category to a to-do list of another integration, such as Bring!, Google Tasks, Todoist or a local to-do list. Both stay in step:\n\n• Active notes are added to the list, and items added there become notes.\n• Renaming or ticking off on one side does the same on the other.\n• Deleting a note removes its item. An item removed from the list ticks off its note.\n• Due times go to the list if it supports them.\n\nWith privacy on, only notes shared with everyone are synced, as everyone with access to the other list sees them. Clearing a field unlinks the list and leaves its items alone.",
+        "description": "Link a category to a to-do list of another integration, such as Alexa Media Player, Bring!, Google Tasks or Todoist. Both stay in step:\n\n• Active notes are added to the list, and items added there become notes.\n• Renaming or ticking off on one side does the same on the other.\n• Deleting a note removes its item. An item removed from the list ticks off its note.\n• Due times go to the list if it supports them.\n\nWith privacy on, only notes shared with everyone are synced, as everyone with access to the other list sees them. Clearing a field unlinks the list and leaves its items alone.\n\nAvailable Alexa lists: {alexa_lists}\nMissing or disabled lists: {missing_lists}\n\nMissing an Alexa list? Enable `include_alexa_lists` for that account in Alexa Media Player and check that the to-do entity is enabled in Home Assistant.",
         "data": {
           "go_back": "⬅️ Back without saving"
         },
