@@ -276,6 +276,10 @@ Ohne Angabe gilt **Mittel**. Verneinungen und Fragen zählen nicht: *„nicht so
 
 **Wiederholen per Sprache (ab 2.0):** Sag den Rhythmus im Satz, und die Notiz wiederholt sich: *„jeden Montag Müll raus“* (jeden Montag, erste Runde am kommenden Montag 9 Uhr), *„jeden Abend Tabletten“* (täglich 19 Uhr), *„jeden Montagabend Training“*, *„erinnere mich jeden Freitag um 8 Uhr an …“* oder *„jede Woche“*. Der Rhythmus verschwindet aus dem Text. Ein Satz nur aus dem Rhythmus (*„jeden Montag“*) wird nicht als Notiz gespeichert. Alexa und Assist sagen, wann die nächste Runde kommt. Bei Alexa passt *„jede Woche“* auch als Antwort auf die Frage nach einem Termin.
 
+**Tagesübersicht (ab 2.0):** *„Was steht heute an?“*, *„Was liegt heute an?“* oder *„Tagesübersicht“* (Alexa und Assist) liest vor, was heute fällig ist (mit Uhrzeit), was überfällig ist und die Müllabholung von heute oder morgen. Vorgelesen wird nur, was die sprechende Person sehen darf; verändert wird nichts. Aktion: `brainstorm.daily_overview` (optional `category`, `date: today` oder `tomorrow`), die Antwort steht in `speech`. Bei Alexa Sprachmodell und Skill-Code einmal neu kopieren.
+
+**Ortserinnerung (ab 2.0):** *„erinnere mich an Milch beim Supermarkt“* oder *„… wenn ich im Büro bin“* gibt der Notiz einen Ort, wenn der Name eindeutig zu einer deiner Zonen passt (bei ähnlichen Zonen wird nie geraten). Kommt die Person an, erinnert Brainstorm einmal und ruht dann 6 Stunden; erledigte und zurückgestellte Notizen erinnern nie. Die Zone lässt sich auch im Bearbeiten-Dialog wählen oder löschen (📍) oder mit `place` in `brainstorm.add_idea` und `update_idea` setzen.
+
 Ein gesprochener Satz mit einem Zeitpunkt bekommt eine Fälligkeit, z. B. nach **„erinnere mich (daran)“**, **„vergiss nicht“**, **„denk dran“** oder bei einem **„Termin“**. Abschalten kannst du das unter **Allgemeine Einstellungen ➔ Datum aus gesprochenem Text als Termin übernehmen**. Liegt der Zeitpunkt schon in der Vergangenheit, bleibt der Satz unverändert.
 
 | Du sagst | Fällig am |

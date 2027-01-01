@@ -251,6 +251,10 @@ Without any of these, **Medium** applies. Negations and questions do not count: 
 
 **Repeating by voice (from 2.0):** Say the rhythm in the sentence and the note repeats: *„jeden Montag Müll raus“* (every Monday, first round the coming Monday 9:00), *„jeden Abend Tabletten“* (daily at 19:00), *„jeden Montagabend Training“*, *„erinnere mich jeden Freitag um 8 Uhr an …“* or *„jede Woche“*. The rhythm leaves the text. A sentence of only the rhythm (*„jeden Montag“*) is not saved as a note. Alexa and Assist then say when the next round comes. On Alexa, say *„jede Woche“* as an answer to the question for a due date as well.
 
+**Daily overview (from 2.0):** *„Was steht heute an?“*, *„Was liegt heute an?“* or *„Tagesübersicht“* (Alexa and Assist; in English *"what's on today"*) reads what is due today with the time, what is overdue, and the waste pickup of today or tomorrow. Only entries the speaking person may see are read, and nothing is changed. Action: `brainstorm.daily_overview` (optional `category`, `date: today` or `tomorrow`), answers with `speech`. For Alexa, copy the voice model and the skill code once more.
+
+**Place reminders (from 2.0):** *„erinnere mich an Milch beim Supermarkt“* or *„… wenn ich im Büro bin“* gives the note a place when the name fits one of your zones clearly (never a guess between similar zones). When the person arrives, Brainstorm reminds once, then rests for 6 hours; done or put-off notes never remind. You can also pick or clear the zone in the edit dialog (📍) or with `place` in `brainstorm.add_idea` and `update_idea`.
+
 A spoken sentence with a point in time gets a due date, for example after **"remind me (to)"**, **"don't forget (to)"** or **"remember to"**. Turn this off under **General Settings ➔ Take dates from spoken text as a due date**. A time that has already passed leaves the sentence unchanged.
 
 | You say | Due |
