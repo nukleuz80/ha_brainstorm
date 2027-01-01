@@ -39,6 +39,8 @@ class ReminderWords:
     place: str
     place_lead: str
     place_end: str
+    place_command: str = r"(?!)"
+    place_clause: str = r"(?!)"
 
 
 # First month of a season, for "from spring"

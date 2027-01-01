@@ -125,6 +125,7 @@ test("speech preview submits recurrence and arrival details", async () => {
   const tasks = [
     {text: "Sport", repeat: "weekly", due: "2027-03-01T09:00:00"},
     {text: "Post", trigger: {person: "person.anna", zone: "zone.home"}},
+    {text: "Milch", place: "zone.shop"},
   ];
   const rows = tasks.map((task, index) => {
     const field = controls();
@@ -142,6 +143,7 @@ test("speech preview submits recurrence and arrival details", async () => {
   await control("#bsSpeechCreate").click();
   assert.equal(calls[0].repeat, "weekly");
   assert.deepEqual(calls[1].trigger, tasks[1].trigger);
+  assert.equal(calls[2].place, "zone.shop");
 });
 
 test("partial upload shows both the saved file and the error", async () => {
@@ -160,4 +162,22 @@ test("partial upload shows both the saved file and the error", async () => {
   assert.deepEqual(saved, added);
   assert.match(container.innerHTML, /photo.jpg/);
   assert.match(querySelector(".bs-att-error").textContent, /Unsupported file/);
+});
+
+test("place picker lists zones, preserves missing selections and escapes badges", () => {
+  const card = new Card();
+  card._hass = {states: {}};
+  assert.equal(card._placeField(null), "");
+  card._hass.states = {
+    "zone.market": {attributes: {friendly_name: "Shop <West>"}},
+    "person.someone": {attributes: {friendly_name: "Someone"}},
+  };
+  const field = card._placeField("zone.market");
+  assert.match(field, /value="">Ohne Ort/);
+  assert.match(field, /value="zone.market" selected>Shop &lt;West&gt;/);
+  assert.doesNotMatch(field, /Someone/);
+  assert.match(card._placeField("zone.missing"), /value="zone.missing" selected/);
+  const badge = card._formatTargetBadges({place: "zone.market"});
+  assert.match(badge, /📍 Shop &lt;West&gt;/);
+  assert.equal(card._formatTargetBadges({}), "");
 });

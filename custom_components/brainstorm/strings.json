@@ -1320,6 +1320,10 @@
           "name": "Assignee",
           "description": "The person to remind."
         },
+        "place": {
+          "name": "Place reminder",
+          "description": "Remind on entering this zone, at most once every six hours."
+        },
         "zone": {
           "name": "Zone",
           "description": "Reminds when entering this zone."
@@ -1377,6 +1381,10 @@
         "assignee": {
           "name": "Assignee",
           "description": "The person to remind."
+        },
+        "place": {
+          "name": "Place reminder",
+          "description": "Remind on entering this zone, at most once every six hours."
         },
         "zone": {
           "name": "Zone",

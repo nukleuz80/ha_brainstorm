@@ -138,6 +138,11 @@ add_idea:
       selector:
         entity:
           domain: zone
+    place:
+      required: false
+      selector:
+        entity:
+          domain: zone
     snoozed_until:
       required: false
       example: "2027-03-01"
@@ -207,6 +212,11 @@ update_idea:
         entity:
           domain: person
     zone:
+      required: false
+      selector:
+        entity:
+          domain: zone
+    place:
       required: false
       selector:
         entity:

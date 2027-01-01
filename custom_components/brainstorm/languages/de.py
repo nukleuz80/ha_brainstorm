@@ -3064,6 +3064,11 @@ PACK = LanguagePack(
     format_due=format_due,
     count_entries=count_entries,
     reminder_words=ReminderWords(
+        place_command=r"\b(?:bitte\s+)?erinnere?\s+mich\b",
+        place_clause=(
+            r"\bwenn\s+ich\s+(?:im|in\s+der|in|beim|bei|am)\s+"
+            r"(?P<name>[^,!?]+?)\s+bin\b"
+        ),
         me=("ich",),
         others=("sie", "er"),
         when=r"wenn",
